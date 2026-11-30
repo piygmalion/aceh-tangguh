@@ -6,6 +6,7 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { toDisasterJenisLabel } from "@/lib/sik/jenis-bencana";
 import { findKabupaten, mapLaporanSlugToJenis } from "@/lib/sik/juklak";
 import { allocateKib, resolveTarikh } from "@/lib/sik/kejadian-write";
+import { authorizeLaporanModerasi } from "@/lib/sik/laporan-scope";
 import type { Json } from "@/lib/supabase/types";
 
 export const dynamic = "force-dynamic";
@@ -39,6 +40,8 @@ export async function POST(req: NextRequest) {
     .maybeSingle();
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   if (!laporan) return NextResponse.json({ error: "not found" }, { status: 404 });
+  const scope = authorizeLaporanModerasi(auth.profile, { kabupaten_kota: laporan.kabupaten_kota });
+  if (!scope.ok) return NextResponse.json({ error: scope.error }, { status: scope.status });
   if (laporan.kejadian_id) {
     return NextResponse.json({ kejadian_id: laporan.kejadian_id, existing: true });
   }

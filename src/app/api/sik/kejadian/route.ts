@@ -6,6 +6,7 @@ import { rejectCrossOrigin } from "@/lib/security/origin";
 import { allocateKib, resolveTarikh } from "@/lib/sik/kejadian-write";
 import { memenuhiAmbangBatas } from "@/lib/sik/juklak";
 import { resolveKejadianKabWrite } from "@/lib/sik/kejadian-scope";
+import { authorizeLaporanModerasi } from "@/lib/sik/laporan-scope";
 import type { KejadianDampakRow, KejadianOperasiRow } from "@/lib/sik/db-tables";
 
 export const dynamic = "force-dynamic";
@@ -71,6 +72,20 @@ export async function POST(req: NextRequest) {
     header.kabupaten = kabDecision.kab.nama;
   }
 
+  if (header.laporan_id) {
+    const { data: laporan, error: laporanError } = await auth.supabase
+      .from("laporan_kejadian")
+      .select("kabupaten_kota, kejadian_id")
+      .eq("id", header.laporan_id)
+      .maybeSingle();
+    if (laporanError) return NextResponse.json({ error: laporanError.message }, { status: 500 });
+    if (!laporan) return NextResponse.json({ error: "laporan not found" }, { status: 404 });
+    const laporanDecision = authorizeLaporanModerasi(auth.profile, laporan);
+    if (!laporanDecision.ok) {
+      return NextResponse.json({ error: laporanDecision.error }, { status: laporanDecision.status });
+    }
+  }
+
   let tarikh: string;
   try {
     tarikh = resolveTarikh(header.waktu_kejadian, header.tarikh);
@@ -131,14 +146,21 @@ export async function POST(req: NextRequest) {
   }
 
   if (header.laporan_id) {
-    await auth.supabase
+    const { error: linkError } = await auth.supabase
       .from("laporan_kejadian")
       .update({
         kejadian_id: kejadian.id,
         status: "approved",
         tampil_di_peta: true,
       })
-      .eq("id", header.laporan_id);
+      .eq("id", header.laporan_id)
+      .is("kejadian_id", null);
+    if (linkError) {
+      return NextResponse.json(
+        { error: linkError.message, item: kejadian },
+        { status: 500 },
+      );
+    }
   }
 
   return NextResponse.json({ item: kejadian }, { status: 201 });

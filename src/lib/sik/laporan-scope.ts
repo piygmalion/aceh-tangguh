@@ -1,6 +1,6 @@
 import type { AdminProfile } from "@/lib/auth/types";
 import { findKabupaten } from "@/lib/sik/juklak";
-import { isKabScoped, scopeKabupaten } from "@/lib/sik/roles";
+import { isKabScoped, scopeKabupaten, type ScopeDecision } from "@/lib/sik/roles";
 
 export type LaporanKabFilter = { kode: string; nama: string };
 
@@ -36,6 +36,21 @@ export function matchesLaporanKabScope(
   const row = findKabupaten(kabupatenKota);
   if (!row) return false;
   return row.kode === filter.kode;
+}
+
+/**
+ * Verifikasi laporan atau tautkan ke kejadian. Scope kab dicek lebih dulu (403),
+ * lalu laporan yang sudah tertaut ditolak (409).
+ */
+export function authorizeLaporanModerasi(
+  profile: AdminProfile | null,
+  laporan: { kabupaten_kota: string | null | undefined; kejadian_id?: string | null },
+): ScopeDecision {
+  if (!matchesLaporanKabScope(profile, laporan.kabupaten_kota)) {
+    return { ok: false, status: 403, error: "forbidden" };
+  }
+  if (laporan.kejadian_id) return { ok: false, status: 409, error: "laporan sudah tertaut" };
+  return { ok: true };
 }
 
 /** Tabel reports warisan tidak punya kolom kab — kab ditolak. */
