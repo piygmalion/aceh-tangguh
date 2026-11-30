@@ -645,13 +645,13 @@ Tindak lanjut data: `public.anggaran_analisis`, `public.anggaran_kegiatan`, dan 
 | BE-80 | backend | Tabel `weather_forecasts` | jurnal/be-80/BE-80.md | selesai |
 | BE-81 | backend | TTL cache cuaca 4 jam | jurnal/be-81/BE-81.md | selesai |
 | BE-82 | backend | Cabut truncate pada weather_forecasts | jurnal/be-82/BE-82.md | selesai |
-| BE-83 | backend | pg_cron primer refresh cache cuaca | jurnal/be-83/BE-83.md | draf PR |
+| BE-83 | backend | pg_cron primer refresh cache cuaca | jurnal/be-83/BE-83.md | selesai |
 
 DATA-4 tidak dikode 5 September 2026. Naskah AN-3 tetap siap salin; Status kirim = belum terkirim; jawaban tertulis belum ada. `src/lib/tatonas/parse.ts` tidak disentuh. Jangan menebak kode perangkat. Jangan menandai `siap-kode` sampai jawaban masuk di AN-3.
 
-BE-78 menambah migrasi `20261027_overlay_live_pg_cron.sql` dan belum diterapkan. Backend menerapkan setelah GO. Pemilik mengisi Vault `overlay_cron_secret` dengan nilai yang sama dengan `OVERLAY_CRON_SECRET` di Vercel; nilai tidak ditulis di sini. Workflow GitHub tetap cadangan.
+BE-78: migrasi `20261027_overlay_live_pg_cron.sql` sudah diterapkan ke produksi (tercatat `20261029080656 overlay_live_pg_cron`). Lihat tindak lanjut 30 November 2026. Workflow GitHub tetap cadangan.
 
-BE-83 adalah draf PR, belum diterapkan di live (menunggu apply #140, Vault `weather_cron_secret`, dan GO). Nilai secret tidak ditulis di sini. Workflow GitHub menjadi cadangan tiap 6 jam plus `workflow_dispatch`.
+BE-83: migrasi `20261029_weather_refresh_cron.sql` sudah diterapkan ke produksi (tercatat `20261029081708 weather_refresh_cron`). Lihat tindak lanjut 30 November 2026. Workflow GitHub menjadi cadangan tiap 6 jam plus `workflow_dispatch`.
 
 BE-85 adalah draf yang menunggu pemeriksaan Data dan GO pemilik.
 
@@ -808,3 +808,14 @@ Fondasi visual-1. Judul tampilan Plus Jakarta Sans 800 lewat `--font-display`, t
 | --- | --- | --- | --- | --- |
 | INS-49 | frontend | visual-1 Kontur Pesisir | jurnal/INS-49.md | selesai |
 
+## Tindak lanjut 30 November 2026 — pg_cron BE-78 / BE-83
+
+Pemilik memberi GO menerapkan migrasi pg_cron BE-78 dan BE-83. Pemeriksaan baca-saja ke proyek `whojoxrbcdyotrpolgav` menemukan keduanya **sudah diterapkan** pada 29 Oktober 2026, sehingga tidak ada migrasi yang dijalankan ulang. Kalimat "belum diterapkan" di atas sudah dikoreksi.
+
+- `supabase_migrations`: `20261029080656 overlay_live_pg_cron` dan `20261029081708 weather_refresh_cron`.
+- `cron.job`: `overlay-live-refresh` `*/15 * * * *` aktif; `weather-refresh-hourly` `7 * * * *` aktif.
+- Vault: nama `overlay_cron_secret` dan `weather_cron_secret` ada dan tidak kosong. Nilai tidak dibaca ke log dan tidak ditulis di sini.
+- `cron.job_run_details` 48 jam terakhir: overlay 192 run `succeeded`, cuaca 48 run `succeeded`.
+- `net._http_response` 24 jam terakhir (yang masih tersimpan): 29 × HTTP 200, 1 × HTTP 504 pada 08.15 UTC (siklus overlay). Satu timeout terisolasi, tidak berulang pada siklus berikutnya.
+
+Sisa: pemantauan otomatis cron (SRS KF-AKS-12) belum ada. DATA-4 tetap tertahan.

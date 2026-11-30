@@ -4,13 +4,13 @@ Sistem Informasi Kebencanaan Aceh
 
 | Butir | Isi |
 | --- | --- |
-| Versi | 0.1 (draf untuk tinjauan pemilik) |
+| Versi | 0.2 (draf untuk tinjauan pemilik) |
 | Tanggal | 30 November 2026 |
 | Pemilik | Pygmalion Indonesia |
 | Struktur | Mengikuti ISO/IEC/IEEE 29148:2018, bagian SRS |
-| Dasar | Kode di cabang `main` per 30 November 2026, `docs/pengembangan/STATUS.md`, brief `00-protokol.md` sampai `07-konsep-caching.md` |
+| Dasar | Kode di cabang `main` per 30 November 2026, `docs/pengembangan/STATUS.md`, brief `00-protokol.md` sampai `07-konsep-caching.md`, rencana akselerasi PR draf #155, #157, #159–#162 |
 
-Dokumen ini adalah SRS **as-built**: menuliskan kebutuhan yang sudah diwujudkan kode, ditambah kebutuhan yang tercatat tertahan atau draf. Kebutuhan yang belum diputuskan pemilik ditandai **TBD** dan tidak diisi dengan angka karangan.
+Dokumen ini adalah SRS **as-built** ditambah kebutuhan **terencana**. Bagian 3.2–3.6 menuliskan kebutuhan yang sudah diwujudkan kode atau tercatat tertahan/draf. Bagian 3.7 memuat kebutuhan dari rencana akselerasi 11 November 2026. Target kinerja, ketersediaan, dan aksesibilitas ditetapkan 30 November 2026 atas instruksi pemilik (§3.3, §3.5.2, §3.5.3).
 
 ---
 
@@ -75,7 +75,7 @@ Di luar lingkup:
 
 ### 2.1 Perspektif produk
 
-SIK Aceh adalah aplikasi Next.js 14 (App Router) yang berjalan di Vercel region `sin1`. Basis data, autentikasi, dan penyimpanan memakai Supabase (proyek `whojoxrbcdyotrpolgav`). Geometri disimpan sebagai berkas di `public/fixtures` dan `public/tiles` (PMTiles), bukan PostGIS. Tugas berkala dijalankan oleh GitHub Actions; `pg_cron` direncanakan menjadi penjadwal primer (BE-78, BE-83).
+SIK Aceh adalah aplikasi Next.js 14 (App Router) yang berjalan di Vercel region `sin1`. Basis data, autentikasi, dan penyimpanan memakai Supabase (proyek `whojoxrbcdyotrpolgav`). Geometri disimpan sebagai berkas di `public/fixtures` dan `public/tiles` (PMTiles), bukan PostGIS. Penyegaran overlay hidup dan cuaca dijadwalkan `pg_cron` di Supabase sebagai penjadwal primer (BE-78, BE-83; aktif di produksi). Tugas berkala lain (DIBI, SiPongi, Daily Brief, GC media) dijalankan GitHub Actions, yang juga menjadi cadangan overlay dan cuaca.
 
 ```
 Hulu publik (BMKG, MAGMA, Sipongi, Tatonas, DIBI, InaRISK, NASA, Open-Meteo)
@@ -125,6 +125,7 @@ Browser: MapLibre + PMTiles, TanStack Query (L3)
 ### 2.5 Asumsi dan ketergantungan
 
 - Hulu publik (BMKG, MAGMA, Sipongi, DIBI, InaRISK, NASA GIBS/FIRMS) tersedia tanpa kontrak SLA. Kegagalan hulu harus terlihat sebagai basi atau 503, bukan data kosong.
+- Target RPO basis data (§3.5.2) mengandaikan backup harian Supabase aktif pada paket proyek. Target RPO yang lebih ketat memerlukan Point-in-Time Recovery (keputusan biaya pemilik).
 - Pemetaan `loggerKind` Tatonas bergantung pada jawaban tertulis penyedia (AN-3, DATA-4 **Tertahan**).
 - Profil staf kab/kota harus diisi operator sebelum akun dipakai (G16).
 
@@ -225,7 +226,7 @@ Browser: MapLibre + PMTiles, TanStack Query (L3)
 | KF-LAP-5 | Setiap laporan memperoleh nomor laporan dan status: `draft`, `submitted`, `in_review`, `approved`, `rejected`, `needs_info`, `archived`. | W | Ada | `status.ts` |
 | KF-LAP-6 | Laporan yang disetujui tampil di peta tanpa PII. Anon hanya membaca kolom publik. | W | Ada | `KEJADIAN_PUBLIC_COLUMNS` |
 | KF-LAP-7 | Media laporan yatim dibersihkan oleh cron GC. | S | Ada | `laporan-media-gc.yml` |
-| KF-LAP-8 | Pesan WhatsApp "laporan diterima" diantrekan di `notifikasi_wa` dan dikirim oleh cron hari kerja 08.00 WIB. Pengiriman nonaktif bila `LAPORAN_WA_URL` atau `LAPORAN_CRON_SECRET` belum diisi. | S | Ada | `laporan-wa.yml`, `whatsapp.ts` |
+| KF-LAP-8 | Cron dan otomasi WhatsApp laporan (`laporan-wa.yml`, `LAPORAN_WA_URL`). Kode antrean `notifikasi_wa` masih ada di repo, tetapi variabel tidak diisi dan fitur ini tidak dikembangkan, dipantau, atau dijadikan backlog. | — | **Di luar lingkup** (keputusan pemilik 11 November 2026, 01.02 WIB) | #155, #157 |
 
 #### 3.2.5 Moderasi (MOD)
 
@@ -327,8 +328,8 @@ Matriks modul bawaan (`defaultModuleAllowed`; `super_admin` mendapat semua modul
 | ID | Kebutuhan | Prio | Status | Jejak |
 | --- | --- | --- | --- | --- |
 | KF-ING-1 | Overlay hidup disegarkan cron ke L1 dengan `expires_at` dan ledger `overlay_live_refresh`. GET publik hanya SELECT. | W | Ada | BE-4, BE-14, BE-16 |
-| KF-ING-2 | `pg_cron` menjadi penjadwal primer overlay dan GitHub Actions menjadi cadangan. | S | Draf (migrasi belum diterapkan) | BE-78 |
-| KF-ING-3 | Cache cuaca BMKG disegarkan dengan TTL 4 jam. `pg_cron` direncanakan sebagai penjadwal primer. | W | Ada / Draf | BE-81, BE-83 |
+| KF-ING-2 | `pg_cron` job `overlay-live-refresh` (`*/15 * * * *`) menjadi penjadwal primer overlay, dengan GitHub Actions sebagai cadangan. Job tidak memanggil rute bila secret Vault kosong. | W | Ada (diterapkan 29 Oktober 2026, diverifikasi 30 November 2026) | BE-78 |
+| KF-ING-3 | Cache cuaca BMKG disegarkan dengan TTL 4 jam. `pg_cron` job `weather-refresh-hourly` (`7 * * * *`) menjadi penjadwal primer, dengan GitHub Actions tiap 6 jam sebagai cadangan. | W | Ada (diterapkan 29 Oktober 2026, diverifikasi 30 November 2026) | BE-81, BE-83 |
 | KF-ING-4 | Fixture DIBI dan SiPongi disegarkan otomatis lewat commit bot. | W | Ada | `dibi-refresh.yml`, `sipongi-refresh.yml` |
 | KF-ING-5 | Ingest memvalidasi checksum dan ambang ETL sebelum menulis. | W | Ada | DATA-2 |
 | KF-ING-6 | Baris overlay kedaluwarsa dipurge oleh fungsi yang tidak dapat dieksekusi anon. | W | Ada | DATA-1, G11 |
@@ -339,7 +340,12 @@ Matriks modul bawaan (`defaultModuleAllowed`; `super_admin` mendapat semua modul
 | --- | --- | --- |
 | KNF-KIN-1 | Data publik dibaca melalui lapisan cache L1 → L2 (`unstable_cache` + `revalidateTag` setelah tulis) → L3 (TanStack Query). Hulu tidak dipanggil pada jalur GET publik. | Ada |
 | KNF-KIN-2 | Peta memakai PMTiles dan LOD (R3P per kab, distribusi desa) agar tidak memuat seluruh geometri desa sekaligus. | Ada |
-| KNF-KIN-3 | Target waktu muat halaman, Core Web Vitals, dan beban konkuren. | **TBD** |
+| KNF-KIN-3 | Core Web Vitals halaman publik (beranda, `/peta`, `/data-bencana`, `/analisis-data`) pada persentil ke-75 perangkat seluler: LCP ≤ 2,5 detik, INP ≤ 200 ms, CLS ≤ 0,1. | Ditetapkan |
+| KNF-KIN-4 | Lighthouse seluler (profil bawaan, server produksi lokal `npm run build && npm run start`): skor Performance ≥ 80 untuk beranda dan halaman data, ≥ 70 untuk `/peta`. | Ditetapkan |
+| KNF-KIN-5 | Peta `/peta` siap berinteraksi (peta dasar dan lapisan bawaan terlihat) ≤ 4 detik pada profil 4G Lighthouse. Ubin PMTiles ≤ 500 KB per ubin dan arsip < 50 MB (gate B1). | Ditetapkan |
+| KNF-KIN-6 | Waktu respons API pada p95 dari region `sin1`: GET publik yang dilayani cache L2 ≤ 500 ms; GET staf dan GET publik tanpa cache ≤ 1,5 detik; POST laporan (tanpa unggah berkas) ≤ 2 detik. | Ditetapkan |
+| KNF-KIN-7 | Uji beban sebelum rilis besar: 100 pengguna serentak pada beranda dan `/peta` selama 10 menit tanpa respons 5xx di luar 503 overlay yang sah, dengan p95 tetap memenuhi KNF-KIN-6. | Ditetapkan |
+| KNF-KIN-8 | Kesegaran data: overlay hidup ≤ 30 menit sejak tulis terakhir (dua siklus `pg_cron`); cache cuaca ≤ 4 jam (TTL); fixture DIBI dan SiPongi ≤ 3 hari kerja. Data yang melewati batas ini wajib ditandai basi (KNF-AND-2). | Ditetapkan |
 
 ### 3.4 Kebutuhan basis data logis
 
@@ -368,8 +374,11 @@ Matriks modul bawaan (`defaultModuleAllowed`; `super_admin` mendapat semua modul
 | KNF-AND-1 | Kegagalan hulu tidak pernah dilaporkan sebagai keberhasilan. FeatureCollection kosong akibat sumber gagal adalah kesalahan. | Ada |
 | KNF-AND-2 | Data basi diberi tanda `stale`, dan UI membedakan segar, basi, gagal, dan kosong sah. | Ada |
 | KNF-AND-3 | Fixture L0 dipakai bila L1 kosong atau hulu belum pernah sukses. | Ada |
-| KNF-AND-4 | Pemantauan keterlambatan cron. | Draf (#158 usulan, #163) |
-| KNF-AND-5 | Target uptime, RTO, dan RPO. | **TBD** |
+| KNF-AND-4 | Pemantauan keterlambatan cron dan kesegaran data, termasuk Tatonas, tanpa mencetak secret dan tanpa menulis baris. | Direncanakan (P1-4, K3, D5; #158, #163) |
+| KNF-AND-5 | Ketersediaan bulanan ≥ **99,5%** (henti maksimum ±3 jam 39 menit per bulan) untuk halaman publik, `GET /api/peringatan-dini`, dan POST laporan. Konsol staf ≥ 99,5% pada jam kerja WIB. Diukur oleh pemantau eksternal tiap 5 menit ke `/id` dan satu rute API publik. Henti hulu yang ditangani sesuai KNF-AND-1 tidak dihitung sebagai henti. | Ditetapkan |
+| KNF-AND-6 | **RTO** (waktu pulih): aplikasi web ≤ 30 menit, lewat rollback ke deployment Vercel sebelumnya; basis data ≤ 4 jam, lewat pemulihan backup Supabase; penjadwal `pg_cron` ≤ 1 jam, dengan GitHub Actions sebagai cadangan selama itu. | Ditetapkan |
+| KNF-AND-7 | **RPO** (kehilangan data maksimum): basis data operasional (laporan, kejadian, Destana, SDB, CMS) ≤ 24 jam, dari backup harian. Target berikutnya ≤ 15 menit bila PITR diaktifkan pemilik. Data overlay dan cuaca RPO tidak berlaku karena dapat dibangun ulang dari hulu. Fixture, ubin, dan migrasi RPO nol karena ada di git. | Ditetapkan |
+| KNF-AND-8 | Uji pemulihan basis data ke proyek non-produksi minimal sekali per triwulan, dengan hasil dicatat di jurnal. | Ditetapkan |
 
 #### 3.5.3 Kebergunaan dan aksesibilitas (KNF-GUN)
 
@@ -378,7 +387,10 @@ Matriks modul bawaan (`defaultModuleAllowed`; `super_admin` mendapat semua modul
 | KNF-GUN-1 | Lantai ukuran huruf 13 px dan kontras sesuai Peudeung v2. | Ada (`type-floor.test.ts`) |
 | KNF-GUN-2 | Tata letak responsif dengan acuan 390 px dan 1440 px. | Ada |
 | KNF-GUN-3 | Elemen dekoratif memakai `aria-hidden`. Popup dan dialog dapat dioperasikan dengan papan ketik. | Ada sebagian (FE-16, INS-49) |
-| KNF-GUN-4 | Target kepatuhan WCAG formal (mis. 2.1 AA). | **TBD** |
+| KNF-GUN-4 | Seluruh halaman publik dan konsol staf memenuhi **WCAG 2.1 Level AA**. Kriteria 2.2 AA yang relevan ikut dipenuhi: ukuran target minimum 24×24 px (chip status sudah 44 px), fokus tidak tertutup, dan bantuan konsisten. | Ditetapkan |
+| KNF-GUN-5 | Peta interaktif tidak menjadi satu-satunya jalur informasi. Setiap informasi peta punya padanan teks atau tabel: daftar kejadian, kartu PD, dan tabel `sr-only` pada grafik. | Ditetapkan |
+| KNF-GUN-6 | Gerak dan animasi menghormati `prefers-reduced-motion`. Kontras teks ≥ 4,5:1, teks besar dan elemen status ≥ 3:1, pada tema terang dan gelap. | Ditetapkan |
+| KNF-GUN-7 | Verifikasi aksesibilitas: axe-core di uji Playwright tanpa pelanggaran `serious` atau `critical`; uji papan ketik dan pembaca layar (NVDA di desktop, TalkBack di Android) pada setiap rilis visual besar. | Ditetapkan (otomasi direncanakan P1-1, U1, U7) |
 
 #### 3.5.4 Pemeliharaan dan portabilitas (KNF-PEL)
 
@@ -394,6 +406,80 @@ Matriks modul bawaan (`defaultModuleAllowed`; `super_admin` mendapat semua modul
 - **Lokalisasi:** semua teks baru wajib ada di `messages/id.json` dan `messages/en.json`. Tanggal staf mengikuti locale (larangan `toLocaleString("id-ID")` di daftar, detail, dan calon).
 - **Atribusi:** kredit foto di `public/media/CREDITS.md` dan atribusi peta dasar wajib tampil.
 - **Integritas data resmi:** kode Tatonas, zona KRB, dan angka korban tidak boleh dikarang.
+
+### 3.7 Kebutuhan terencana dari rencana akselerasi
+
+Sumber: `docs/project/RENCANA_AKSELERASI.md` (#155), `RENCANA_AKSELERASI_TEMUAN_AUDIT.md` (#157), `RENCANA_TAHAPAN_BASEMAP.md` (#159), `RENCANA_TAHAPAN_BACKEND.md` (#160), `RENCANA_TAHAPAN_DATA.md` (#161), dan `RENCANA_TAHAPAN_UIUX.md` (#162). Semuanya masih PR draf per 30 November 2026. Tanggal di dokumen sumber adalah perkiraan 11–23 November dan sudah lewat, sehingga tidak disalin sebagai tenggat. Status awal semua butir adalah **Direncanakan** kecuali disebut lain.
+
+#### 3.7.1 Kendala proses (berlaku untuk semua butir)
+
+| ID | Kendala |
+| --- | --- |
+| BTS-9 | Satu area kode, satu agen, satu cabang. Deskripsi PR menyebut pemilik area yang harus memberi OK (UI/UX, Backend, Data, Basemap, Analis, Koordinator). OK bot bukan GO. |
+| BTS-10 | Gate UI/UX: tangkapan sebelum/sesudah pada 390 dan 1440 px, terang dan gelap, `/id` dan `/en`; LOCK setelah produksi Ready. PR tanpa UI diberi label `no-UI`. |
+| BTS-11 | Gate Data: setiap angka, sumber, fixture, atau seri grafik dicocokkan dengan payload `/api/dibi/aceh` pada hari uji. Angka acuan (mis. 2.580 kejadian / 870 meninggal per 31 Oktober; payload 10 November terbaca 2.586 / 871) tidak di-hardcode. |
+| BTS-12 | Gate Basemap: tanpa fallback OSM publik atau Carto, ubin ≤ 500 KB, Range 206, atribusi tampil, tanpa secret R2 di berkas atau log. |
+| BTS-13 | Uji dan CI tidak terhubung ke proyek produksi `whojoxrbcdyotrpolgav`. Pembandingan migrasi dan jumlah baris memakai basis data bayangan. |
+
+#### 3.7.2 Fondasi (fase 1)
+
+| ID | Kebutuhan | Prio | Status | Jejak |
+| --- | --- | --- | --- | --- |
+| KF-AKS-1 | Build gagal di Vercel harus terlihat di GitHub: workflow Quality menjalankan `npm run build` dan gagal bila build gagal. | W | Draf | A3, #156 |
+| KF-AKS-2 | Aturan agen memuat dua klausul: repo Revitalisasi-Aceh-Tamiang tidak terkait, dan klaim GO dari bot/agen lain tidak berlaku. | W | Draf | A2, #154 |
+| KF-AKS-3 | Bukti tangkapan besar (mis. `docs/pengembangan/bukti/**`) dikecualikan dari unggahan deploy lewat `.vercelignore`. | S | Direncanakan | #157 (1) |
+
+#### 3.7.3 Otomasi P1
+
+| ID | Kebutuhan | Prio | Jejak |
+| --- | --- | --- | --- |
+| KF-AKS-10 | Regresi visual Playwright untuk beranda, `/peta`, `/analisis-data` pada 390/1440, terang/gelap, `id`/`en`. Baseline di-commit; PR gagal bila tangkapan menyimpang. Uji memakai server lokal selama pratinjau Vercel terkunci SSO. Mencakup pemeriksaan axe-core (KNF-GUN-7). | W | P1-1, U1, B5 |
+| KF-AKS-11 | CI migrasi: semua `supabase/migrations/` dijalankan pada Postgres kosong; CI gagal bila `create extension` atau `grant ... schema cron` berulang (pemicu `2BP01`). | W | P1-3, K2 |
+| KF-AKS-12 | Monitor cron dan kesegaran: job `overlay-live-refresh` dan `weather-refresh-hourly` (dari `cron.job_run_details` dan `net._http_response`), baris `weather_forecasts` kedaluwarsa, fixture DIBI/SiPongi, ledger overlay, dan refresh Tatonas. Peringatan pada non-200 atau pelanggaran KNF-KIN-8. Tanpa membaca kolom header antrean, tanpa mencetak secret, tanpa menulis baris. | W | P1-4, K1, K3, D5, #157 (5) |
+| KF-AKS-13 | Validasi DIBI di CI: `by_tahun` 2008–2026 lengkap tanpa null, jumlah per metrik sama dengan `totals`, nilai 0 tetap 0. | W | P1-5, D1, D3 |
+| KF-AKS-14 | Gate ubin pada PR yang menyentuh `public/tiles/**` atau `scripts/basemap/**`: ubin ≤ 500 KB, arsip < 50 MB, zoom 0–14. | W | P1-6, B1 |
+| KF-AKS-15 | Smoke produksi baca-saja setelah deploy: Range `/tiles/aceh-osm.pmtiles` = 206, `Cache-Control: public, max-age=86400, stale-while-revalidate=604800`, tanpa permintaan OSM publik/Carto, atribusi tampil. Smoke tidak memicu deploy. | W | P1-6, B2 |
+
+#### 3.7.4 Otomasi P2
+
+| ID | Kebutuhan | Prio | Jejak |
+| --- | --- | --- | --- |
+| KF-AKS-20 | Lint token UI: tolak hex di luar token, teks < 13 px, dan kontras status < 3:1. | S | P2, U7 |
+| KF-AKS-21 | Uji kontrak auth dan RLS: API staf 401 tanpa login; `jawaban_json` tidak terbaca non-staf. Memakai fixture atau basis bayangan. | W | P2, K4 |
+| KF-AKS-22 | Uji fail-closed MAGMA dan cuaca: sumber gagal menghasilkan kosong atau basi, tanpa data lama dan tanpa event rekaan. | W | P2, K5 |
+| KF-AKS-23 | Validasi kode wilayah: buang awalan "Kota"/"Kabupaten" sebelum join; kode desa Kemendagri 2022; koordinat di luar Aceh diberi `coord_quality`, tidak dihapus. | W | P2, D6 |
+| KF-AKS-24 | Jumlah baris `kejadian_bencana`, `profil_desa`, `marker_features` sebelum dan sesudah migrasi dibandingkan di basis bayangan. | S | P2, D7 |
+
+#### 3.7.5 Otomasi P3 dan usulan
+
+| ID | Kebutuhan | Prio | Jejak |
+| --- | --- | --- | --- |
+| KF-AKS-30 | Fixture status tiruan (AWAS, SIAGA, tertunda, kosong) hanya untuk uji visual, tanpa angka korban karangan. | O | P3 |
+| KF-AKS-31 | Laporan baca-saja selisih migrasi repo vs produksi, tanpa `db push`; perbaikan `docs/vercel.md` bagian 4. | S | P3, K6 |
+| KF-AKS-32 | Perbaikan marker berkoordinat salah (catatan Data: 138), hanya dari sumber terverifikasi. | S | D8 — butuh GO |
+| KF-AKS-33 | Usulan setelah P1: triage build gagal (issue/komentar otomatis), Dependabot/Renovate tanpa auto-merge, templat PR tertaut Linear `INS-xx`, changelog otomatis, laporan harian pengembangan, cek tautan/Lighthouse, dan penyelarasan Node 22 pada workflow cron. | O | #155 "Usulan setelah P1" |
+
+#### 3.7.6 Peta dasar
+
+| ID | Kebutuhan | Prio | Status | Jejak |
+| --- | --- | --- | --- | --- |
+| KF-BM-1 | Re-tiling bulanan (`0 19 1 * *`, Planetiler, cek ukuran, PR draf `bm/retile-YYYY-MM`). PR pembuka harus memicu Quality, sehingga token bawaan `GITHUB_TOKEN` tidak cukup. | S | Draf, butuh GO merge | B3, #151, #157 (3) |
+| KF-BM-2 | Arsip PMTiles bertanggal `aceh-osm-YYYY-MM.pmtiles` plus manifes (ukuran, sha256, tanggal ekstrak OSM, rentang zoom), di luar repo git. | S | Butuh GO (lokasi arsip) | B4 |
+| KF-BM-3 | Peta dasar mengikuti tema gelap aplikasi. | S | Butuh GO | B6 |
+| KF-BM-4 | Peta dasar dilayani dari Cloudflare R2 lewat `NEXT_PUBLIC_BASEMAP_PMTILES_URL`, dengan Range 206 dan CORS dari origin produksi. | O | Butuh GO (billing R2) | B7, K7 |
+
+#### 3.7.7 Visual
+
+| ID | Kebutuhan | Prio | Status | Jejak |
+| --- | --- | --- | --- | --- |
+| KF-VIS-1 | Ukuran tampilan H1 tetap 3,5rem. Nilai 4rem dari SPEK hanya dipakai bila pemilik memutuskan. | W | Ada | U0, #153 |
+| KF-VIS-2 | Visual-2 hero: batang `by_tahun` 2008–2026 dari `/api/dibi/aceh` dengan skala linear; sparkline per metrik dengan batas atas = nilai tertinggi kedua × 1,15; tahun 2025 diberi tanda potong dan label; tabel `sr-only`. | W | Direncanakan | U2, D4 |
+| KF-VIS-3 | Visual-3 (bento layanan + teaser peta), visual-4 (foto drone + motif kontur, maksimal satu motif per halaman, `aria-hidden`), visual-5 (PD, risiko, cuaca, sumber), dan visual-6–8 (berita, masuk, footer, nav, gerak, halaman dalam). | S | Sebagian ada (FE-70, FE-71); sisanya direncanakan | U3–U6 |
+| KF-VIS-4 | Motif Pintu Aceh dan pucuk rebung hanya setelah kajian budaya dan tidak boleh mirip bendera partai. | — | Tertahan | #155, U4 |
+
+#### 3.7.8 Keputusan yang tetap memerlukan GO pemilik
+
+Proteksi cabang `main` (cron saat ini push langsung ke `main`, sehingga perlu allowlist bot atau pengalihan ke PR), aktivasi Bugbot, snapshot environment agen, pembersihan ±90 cabang basi, akses pratinjau Vercel ber-SSO, merge dan deploy, lokasi arsip PMTiles, tema gelap peta dasar, billing R2, kartu Linear otomasi, visual-2, dan motif budaya.
 
 ---
 
@@ -412,15 +498,17 @@ Matriks ketertelusuran: kolom **Jejak** di §3.2 menautkan setiap KF ke tiket da
 
 ## 5. Isu terbuka (perlu keputusan pemilik)
 
-1. Target kinerja (KNF-KIN-3), ketersediaan (KNF-AND-5), dan aksesibilitas (KNF-GUN-4).
-2. Kebijakan PDP dan retensi laporan/PII (KNF-KAM-7, §3.4).
-3. GO penerapan migrasi `pg_cron` BE-78 dan BE-83 beserta pengisian Vault.
-4. Nasib PR rencana akselerasi #155 dan tahapan #159–#162, yang dapat menambah kebutuhan ke SRS ini.
-5. DATA-4 menunggu jawaban tertulis penyedia Tatonas.
-6. Kebutuhan G32 (AI Daily Brief): perlu naskah sebelum dikode.
+1. Kebijakan PDP dan retensi laporan/PII (KNF-KAM-7, §3.4).
+2. Paket backup Supabase: pastikan backup harian aktif untuk KNF-AND-7, dan putuskan apakah PITR diaktifkan.
+3. Pemantau uptime eksternal untuk KNF-AND-5 belum dipilih.
+4. Merge PR draf rencana akselerasi #155, #157, #159–#162. Isinya sudah tercermin di §3.7.
+5. Selisih rencana dan kode: rencana U2 menyebut enam sparkline, sedangkan uji `fe-67-visual-2.test.ts` di `main` mengunci lima sparkline dan ubin Hilang kosong. Butuh keputusan UI/UX + Data sebelum KF-VIS-2 dikode.
+6. DATA-4 menunggu jawaban tertulis penyedia Tatonas.
+7. Kebutuhan G32 (AI Daily Brief): perlu naskah sebelum dikode.
 
 ## Riwayat revisi
 
 | Versi | Tanggal | Perubahan |
 | --- | --- | --- |
 | 0.1 | 30 November 2026 | Draf pertama as-built dari kode dan STATUS.md |
+| 0.2 | 30 November 2026 | Menetapkan target kinerja, ketersediaan (uptime, RTO, RPO), dan WCAG 2.1 AA; menambah §3.7 dari rencana akselerasi; `pg_cron` BE-78/BE-83 ditandai aktif; cron WhatsApp laporan dikeluarkan dari lingkup |
