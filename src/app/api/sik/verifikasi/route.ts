@@ -107,7 +107,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: insertErr?.message ?? "insert failed" }, { status: 500 });
   }
 
-  await client
+  const { data: linked, error: linkError } = await client
     .from("laporan_kejadian")
     .update({
       kejadian_id: kejadian.id,
@@ -116,7 +116,20 @@ export async function POST(req: NextRequest) {
       disetujui_at: new Date().toISOString(),
       moderator_id: auth.profile.userId,
     })
-    .eq("id", laporan.id);
+    .eq("id", laporan.id)
+    .is("kejadian_id", null)
+    .select("id");
+  if (linkError || !linked || linked.length === 0) {
+    // Verifikasi lain menautkan laporan ini lebih dulu: buang kejadian ganda.
+    await auth.supabase.from("kejadian_operasi").delete().eq("id", kejadian.id);
+    if (linkError) return NextResponse.json({ error: linkError.message }, { status: 500 });
+    const { data: current } = await client
+      .from("laporan_kejadian")
+      .select("kejadian_id")
+      .eq("id", laporan.id)
+      .maybeSingle();
+    return NextResponse.json({ kejadian_id: current?.kejadian_id ?? null, existing: true });
+  }
 
   if (laporan.desa || laporan.kecamatan) {
     await auth.supabase.from("kejadian_lokasi").insert({
