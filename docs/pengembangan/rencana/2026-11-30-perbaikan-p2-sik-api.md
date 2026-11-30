@@ -19,7 +19,7 @@
 | P2-05 | Low | Terima calon bersamaan → 2 kejadian; pola sama di verifikasi | 3 |
 | P2-06 | Medium | PKD: desa lain bisa `submit` tugas `final` (juga lewat tombol UI desa sendiri) | 4 |
 | P2-07 | Low | PKD: peran legacy `admin` ditolak kunci/evaluasi/final | 4 |
-| P2-08 | Meragukan | `/api/sik/resource` mengubah turunan kejadian `statis`; kontrak kunci statis DB hanya mencakup kejadian, dampak, lokasi | 5 (opsional) |
+| P2-08 | Bukan bug | Data turunan kejadian `statis` tetap bisa diubah — **dikonfirmasi pemilik 30 Nov 2026: tidak ikut terkunci** | — |
 | P2-09 | Medium | `map-kejadian` memakai `toISOString()` (UTC) | 6 |
 | P2-10 | Low | Filter tahun publik pakai zona server; tahun non-angka diam-diam diabaikan | 6 |
 | P2-11 | Low | `waktu_kejadian` tak terparse → 500 | 6 |
@@ -149,12 +149,13 @@ Tabel transisi (status tabel `pkd_tugas`: draft, submitted, locked, in_review, r
 | jawab, submit | desa pemilik (`scopeDesa === kode_desa_kelurahan`), kab pemilik (`matchesKabScope`), provinsi/super | draft, returned |
 | kunci | penilai PKD atau provinsi/super | submitted, in_review |
 | buka | penilai PKD atau provinsi/super | submitted, in_review, locked |
+| buka (dari final) | **hanya** provinsi/super (`isProvinsiOps`) | final |
 | evaluasi | penilai PKD atau provinsi/super | locked, in_review |
 | final | penilai PKD atau provinsi/super | locked, in_review |
 
 Pelaku salah → 403; status asal salah → 409 `"status tugas tidak mengizinkan aksi ini"`. Pemeriksaan peran memakai `isPenilaiPkd(profile) || isProvinsiOps(profile)`.
 
-- [ ] **Step 1: Tes gagal**: desa `kodeDesaKelurahan: "1101012001"` submit tugas desa lain → 403; submit tugas sendiri `final` → 409; submit `draft` → ok; legacy `role: "admin"` kunci `submitted` → ok; `admin_kabkota` kunci → 403; final dari `draft` → 409; evaluasi `locked` oleh penilai → ok.
+- [ ] **Step 1: Tes gagal**: desa `kodeDesaKelurahan: "1101012001"` submit tugas desa lain → 403; submit tugas sendiri `final` → 409; submit `draft` → ok; legacy `role: "admin"` kunci `submitted` → ok; provinsi buka `final` → ok; penilai buka `final` → 403; `admin_kabkota` kunci → 403; final dari `draft` → 409; evaluasi `locked` oleh penilai → ok.
 - [ ] **Step 2: Jalankan** → FAIL.
 - [ ] **Step 3: Implementasi** helper.
 - [ ] **Step 4: Route**: untuk setiap aksi selain `ensure-tugas`, muat `pkd_tugas` (untuk `evaluasi`, lewat `pkd_jawaban.tugas_id`) sebelum menulis; 404 bila tidak ada; panggil helper; tambahkan `.in("status", PKD_STATUS_ASAL[aksi])` pada UPDATE status supaya transisi tetap bersyarat. Ganti tiga perbandingan `auth.profile.role !== "admin_provinsi"`.
@@ -162,24 +163,20 @@ Pelaku salah → 403; status asal salah → 409 `"status tugas tidak mengizinkan
 - [ ] **Step 6: Tes** → PASS; jalankan ulang `src/lib/sik/destana-program.test.ts` dan `src/lib/destana-sot1-ux.test.ts` → PASS.
 - [ ] **Step 7: Commit** `fix(sik): kunci transisi status PKD ke pemilik dan penilai`.
 
-### Task 5: Resource — validasi kunci (P2-12) dan kunci statis opsional (P2-08)
-
-Bagian kunci statis (P2-08) **hanya dikerjakan bila pemilik menjawab "ya" pada pertanyaan 4**. Tanpa itu, task ini hanya mengganti operator `in` dengan `Object.hasOwn`.
+### Task 5: Resource — validasi kunci (P2-12)
 
 **Files:**
-- Modify: `src/lib/sik/resource-scope.ts` (`authorizeResourceRow`, `isSikResourceKey:126`)
+- Modify: `src/lib/sik/resource-scope.ts:126-128` (`isSikResourceKey`)
 - Modify: `src/lib/sik/resource-scope.test.ts`
-- Modify: `src/app/api/sik/resource/route.ts:48-50, 64-75, 109-125, 196-275`
+- Modify: `src/app/api/sik/resource/route.ts:48-50` (`parseResource`)
 
-**Interfaces:**
-- Changes: `authorizeResourceRow(profile, mode, ctx, opts?: { write?: boolean })`; `ctx.header` bertipe `{ kode_kabupaten?; kabupaten?; fase_data?: string | null } | null`. Bila `opts.write` dan `ctx.header?.fase_data === "statis"` dan `!canLockStatis(profile)` → `{ ok: false, status: 409, error: "Data statis terkunci" }`. Pemeriksaan scope kab tetap didahulukan (403 sebelum 409).
-- `isSikResourceKey` memakai `Object.hasOwn(RESOURCE_SCOPE_MODE, value)`; `parseResource` di route memakai `Object.hasOwn(RESOURCES, raw)`.
+`isSikResourceKey` memakai `Object.hasOwn(RESOURCE_SCOPE_MODE, value)`; `parseResource` memakai `Object.hasOwn(RESOURCES, raw)`. Kunci statis untuk data turunan tidak ditambahkan (keputusan pemilik).
 
-- [ ] **Step 1: Tes gagal**: kab, header `fase_data: "statis"`, `write: true` → 409; `write` tidak diset (GET) → ok; provinsi write statis → ok; kab lain + statis → 403; `isSikResourceKey("toString")` dan `("__proto__")` → false.
+- [ ] **Step 1: Tes gagal**: `isSikResourceKey("toString")`, `("__proto__")`, `("constructor")` → false; kunci sah tetap true.
 - [ ] **Step 2: Jalankan** `node --import tsx --test src/lib/sik/resource-scope.test.ts` → FAIL.
-- [ ] **Step 3: Implementasi** di helper; `loadKejadianHeader` memilih `kode_kabupaten, kabupaten, fase_data`; `decideRow` meneruskan `{ write: true }` dari POST/PATCH/DELETE.
-- [ ] **Step 4: Tes** → PASS; `npm run typecheck`.
-- [ ] **Step 5: Commit** `fix(sik): resource menghormati kunci statis dan menolak kunci prototipe`.
+- [ ] **Step 3: Implementasi.**
+- [ ] **Step 4: Tes** → PASS.
+- [ ] **Step 5: Commit** `fix(sik): resource menolak kunci prototipe`.
 
 ### Task 6: Zona waktu dan validasi waktu (P2-09, P2-10, P2-11)
 
@@ -209,14 +206,15 @@ Bagian kunci statis (P2-08) **hanya dikerjakan bila pemilik menjawab "ya" pada p
 
 - [ ] **Step 1:** `npm run lint` → tanpa error baru; `npm run typecheck` → 0 error; `npm test` → semua lulus (≥ 1081 + tes baru).
 - [ ] **Step 2:** `npm run build` → sukses (rute berubah).
-- [ ] **Step 3:** Jalankan ulang repro hunt yang tidak masuk git, untuk memastikan semuanya berubah hijau: `TSX_TSCONFIG_PATH=./tsconfig.test.json node --import tsx --experimental-test-module-mocks --test qa-bug-hunt/repros/p2__kab_scope_write.test.ts qa-bug-hunt/repros/p2__routes_misc.test.ts` dan `TZ=UTC ... qa-bug-hunt/repros/p2__tz_and_keys.test.ts` → PASS, kecuali kasus P2-08 bila bagian opsional Task 5 tidak dikerjakan.
+- [ ] **Step 3:** Jalankan ulang repro hunt yang tidak masuk git, untuk memastikan semuanya berubah hijau: `TSX_TSCONFIG_PATH=./tsconfig.test.json node --import tsx --experimental-test-module-mocks --test qa-bug-hunt/repros/p2__kab_scope_write.test.ts qa-bug-hunt/repros/p2__routes_misc.test.ts` dan `TZ=UTC ... qa-bug-hunt/repros/p2__tz_and_keys.test.ts` → PASS Kasus P2-08 di `p2__tz_and_keys.test.ts` tetap gagal karena pemilik memutuskan perilaku itu benar; catat sebagai diterima.
 - [ ] **Step 4:** Cek manual konsol staf di `/id/admin/sik/kejadian` dan `/en/admin/sik/kejadian` (buat, ubah, terima calon), bila ada sesi staf lokal.
 - [ ] **Step 5:** Tinjauan kode wajib menurut `AGENTS.md` (perbaikan data dan otorisasi) memakai `docs/agents/skills/requesting-code-review/SKILL.md`; perbaiki temuan Critical/Important.
 - [ ] **Step 6:** Perbarui `docs/pengembangan/STATUS.md` dengan satu bagian tindak lanjut P2, lalu buka PR draf berbahasa Indonesia. Jangan merge.
 
-## Pertanyaan untuk pemilik sebelum implementasi
+## Keputusan pemilik (30 November 2026)
 
-1. **Tabel transisi PKD (Task 4)** disusun dari enum status dan alur route, bukan dari dokumen resmi. Mohon konfirmasi, terutama apakah `final` boleh dibuka kembali oleh provinsi (rencana ini: tidak).
-2. **Fase `dinamis → statis` langsung** tanpa `diajukan` saat ini diizinkan untuk provinsi. Rencana ini tidak mengubahnya; beri tahu bila harus wajib lewat `diajukan`.
-3. **RLS tabel SIK hanya `is_staff()`** (`supabase/migrations/20260907_sik_operasional.sql:800`). Akibatnya staf kab yang sama tetap bisa menulis lintas kab langsung lewat PostgREST dengan JWT sesinya; perbaikan di rencana ini menutup celah API dan konsistensi aplikasi, bukan batas keamanan penuh. Pengecualian: P2-01 tetap High karena rute verifikasi memakai service client (melewati RLS). Batas keamanan penuh memerlukan migrasi RLS baru dengan persetujuan tertulis di PR. Usulan: rencana terpisah setelah rencana ini.
-4. **P2-08 (kunci statis untuk korban/pengungsi/kerusakan):** kontrak DB saat ini hanya mengunci `kejadian_operasi`, `kejadian_dampak`, dan `kejadian_lokasi` (`20260908_juklak_pelaporan.sql:121-170`), dan UI tidak mengirim status terkunci ke pengelola resource. Apakah tabel turunan lain juga harus ikut terkunci saat statis?
+1. Tugas PKD berstatus `final` **boleh dibuka kembali oleh provinsi** (dan super admin); penilai tidak.
+2. Fase `dinamis → statis` **tidak wajib** lewat `diajukan`; perilaku sekarang dipertahankan.
+3. Pembatasan per kab di tingkat database (RLS) dibuat sebagai **rencana terpisah**. Catatan: staf yang sama tetap bisa menulis lintas kab langsung lewat PostgREST sampai rencana itu selesai; P2-01 tertutup penuh karena memakai service client.
+4. Data korban, pengungsi, dan kerusakan **tidak ikut terkunci** saat kejadian statis; P2-08 bukan bug.
+5. Implementasi disetujui; dikerjakan di PR draf terpisah.
