@@ -42,7 +42,7 @@
 1. **Super admin / provinsi tidak boleh ikut terkunci.** Semua gerbang kab baru harus `ok` untuk non-kab. Test: setiap helper baru punya kasus `admin_provinsi` dan `super_admin` = ok.
 2. **Kab menulis nama kab, bukan kode** (`kabupaten: "Aceh Besar"`). Harus diperlakukan sama dengan kodenya. Test di Task 1: input nama kab milik sendiri = ok, nama kab lain = 403.
 3. **PATCH tanpa field kab** (hanya ubah nama kejadian) oleh kab tidak boleh 403 dan tidak boleh mengalokasi ulang KIB. Test di Task 1.
-4. **Klaim terima gagal di tengah** (insert kejadian error setelah calon diklaim): calon harus kembali ke `draf`. Test di Task 3.
+4. **Klaim terima gagal di tengah** (insert kejadian error setelah calon diklaim): klaim harus dilepas (`decided_at` kembali null) dan calon tetap `draf`; klaim yang lebih tua dari 120 detik boleh diambil alih. Test di Task 3.
 5. **Laporan tanpa kab katalog** (`kabupaten_kota` tak dikenal) diverifikasi oleh kab = 403, oleh provinsi = ok. Test di Task 2.
 
 ---
@@ -75,7 +75,7 @@ Aturan `resolveKejadianKabWrite`: input kosong → kab scope sendiri (kab) atau 
 - [ ] **Step 2: Jalankan, pastikan gagal.** `TSX_TSCONFIG_PATH=./tsconfig.test.json node --import tsx --test src/lib/sik/kejadian-scope.test.ts` → FAIL (modul tidak ada).
 - [ ] **Step 3: Implementasi helper** di `kejadian-scope.ts` memakai `isKabScoped`, `scopeKabupaten` (`roles.ts`) dan `findKabupaten` (`juklak.ts`).
 - [ ] **Step 4: Pasang di POST.** Ganti blok `if (kabScope && !header.kode_kabupaten) ...` + `findKabupaten` dengan `resolveKejadianKabWrite`; 403 bila `!ok`; isi `header.kode_kabupaten`/`header.kabupaten` dari `decision.kab` bila ada.
-- [ ] **Step 5: Pasang di PATCH.** Setelah cek `matchesKabScope(current)` dan statis: bila `"kode_kabupaten" in header || "kabupaten" in header`, panggil `resolveKejadianKabWrite`; 403 bila `!ok`; normalisasi header. Hitung `tarikh` baru (`resolveTarikh`) bila `waktu_kejadian`/`tarikh` berubah. Bila `kibPerluAlokasiUlang(current, gabungan)`, panggil `allocateKib` (pola POST, `kejadian/route.ts:74-90`) dan sertakan `kib`, `kib_index`, `tarikh` di update.
+- [ ] **Step 5: Pasang di PATCH.** Setelah cek `matchesKabScope(current)` dan statis: bila `"kode_kabupaten" in header || "kabupaten" in header`, panggil `resolveKejadianKabWrite`; 403 bila `!ok`; normalisasi header. Hitung `tarikh` baru (`resolveTarikh`) bila `waktu_kejadian`/`tarikh` berubah. Bila `kibPerluAlokasiUlang(current, gabungan)`, panggil `allocateKib` (pola POST, `kejadian/route.ts:74-90`) dengan `excludeId: params.id` (parameter yang sudah ada di `kejadian-write.ts:23`) supaya nomor milik kejadian ini sendiri tidak dihitung, lalu sertakan `kib`, `kib_index`, `tarikh` di update.
 - [ ] **Step 6: Jalankan tes** → PASS; `npm run typecheck` → 0 error.
 - [ ] **Step 7: Commit** `fix(sik): tolak tulis kejadian lintas kab dan alokasi ulang KIB`.
 
@@ -103,13 +103,20 @@ Aturan `resolveKejadianKabWrite`: input kosong → kab scope sendiri (kab) atau 
 
 **Files:**
 - Modify: `src/app/api/sik/calon-kejadian/[id]/terima/route.ts:42-156`
+- Modify: `src/app/api/sik/calon-kejadian/[id]/tolak/route.ts` (syarat klaim)
 - Modify: `src/app/api/sik/verifikasi/route.ts:70-120`
 - Create: `src/lib/sik/klaim.ts`, `src/lib/sik/klaim.test.ts`
 
 **Interfaces:**
 - Produces: `klaimLaluTulis<T>(langkah: { klaim: () => Promise<boolean>; tulis: () => Promise<T | null>; lepas: () => Promise<void> }): Promise<{ ok: true; value: T } | { ok: false; reason: "sudah_diklaim" | "tulis_gagal" }>`. Urutan: `klaim` false → `sudah_diklaim`; `tulis` null/throw → panggil `lepas`, `tulis_gagal`.
 
-Alur terima: **klaim** = `update({ status: "diterima", decided_by, decided_at, updated_at }).eq("id").eq("status","draf").select("id").maybeSingle()` → true bila baris kembali; **tulis** = insert `kejadian_operasi` + lokasi; **lepas** = `update({ status: "draf", decided_by: null, decided_at: null }).eq("id")`. Setelah sukses, update `kejadian_id`, `kabupaten`, `kode_kabupaten`. Klaim gagal → 409 `"bukan draf"`.
+Alur terima. Status **tidak** boleh menjadi `diterima` sebelum `kejadian_id` ada, karena constraint `overlay_calon_kejadian_kejadian_id_status_check` (`supabase/migrations/20260915_overlay_calon_kejadian.sql:31-35`) menolaknya. Klaim memakai kolom `decided_at`/`decided_by` sambil status tetap `draf`:
+- **klaim** = `update({ decided_by: userId, decided_at: now }).eq("id").eq("status","draf").or(\`decided_at.is.null,decided_at.lt.${now - 120 s}\`).select("id").maybeSingle()` → true bila baris kembali. Batas 120 detik membuat klaim dari proses yang mati tidak mengunci calon selamanya.
+- **tulis** = insert `kejadian_operasi` + lokasi.
+- **lepas** = `update({ decided_by: null, decided_at: null }).eq("id").eq("decided_by", userId).eq("status","draf")`.
+- Setelah tulis sukses: `update({ status: "diterima", kejadian_id, kabupaten, kode_kabupaten, updated_at }).eq("id").eq("status","draf").eq("decided_by", userId)`; bila 0 baris (calon ditolak di tengah jalan), hapus kejadian yang baru dibuat lalu kembalikan 409.
+- Klaim gagal → 409 `"bukan draf"`.
+- Rute tolak (`src/app/api/sik/calon-kejadian/[id]/tolak/route.ts`) ikut memakai syarat klaim yang sama (`decided_at` kosong atau lebih tua dari 120 detik), supaya tolak tidak memotong terima yang sedang berjalan.
 
 Alur verifikasi: tidak ada status klaim yang cocok tanpa migrasi, jadi kompensasi di akhir: setelah insert kejadian, update laporan `.is("kejadian_id", null)`; bila 0 baris, hapus kejadian yang baru dibuat dan kembalikan `{ kejadian_id: <yang tersimpan>, existing: true }`.
 
