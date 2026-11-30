@@ -4,7 +4,7 @@ Sistem Informasi Kebencanaan Aceh
 
 | Butir | Isi |
 | --- | --- |
-| Versi | 0.2 (draf untuk tinjauan pemilik) |
+| Versi | 0.3 (draf untuk tinjauan pemilik) |
 | Tanggal | 30 November 2026 |
 | Pemilik | Pygmalion Indonesia |
 | Struktur | Mengikuti ISO/IEC/IEEE 29148:2018, bagian SRS |
@@ -222,7 +222,7 @@ Browser: MapLibre + PMTiles, TanStack Query (L3)
 | KF-LAP-1 | Publik dapat mengirim laporan kejadian berisi identitas (nama 2–120 karakter, NIK 16 digit, telepon/email opsional), lokasi (lat 1,5–6,5; lon 95–98,5; kab wajib; kec/desa opsional), jenis bencana, jawaban kuesioner, addendum ≤500 karakter, dan persetujuan wajib. | W | Ada | `src/lib/laporan/schemas.ts` |
 | KF-LAP-2 | Publik dapat mengirim laporan penanganan berisi tipe, tanggal, fase (`tanggap_darurat`, `penanganan`, `rehabilitasi`), status kebutuhan sisa, deskripsi 50–5000 karakter, pelaku, jenis bantuan, estimasi penerima, dan rating 1–5. | W | Ada | idem |
 | KF-LAP-3 | Formulir menyediakan cascade kab → kec → desa dan pengambilan lokasi GPS. | W | Ada | FE-56, `wilayah-cascade.ts`, `gps-lokasi.ts` |
-| KF-LAP-4 | Publik dapat mengunggah foto ≤10 MB. Jenis berkas divalidasi lewat magic bytes, dan metadata EXIF dibuang. | W | Ada | BE-2, `magic-bytes.ts`, `strip-image-meta.ts` |
+| KF-LAP-4 | Publik dapat mengunggah foto atau video ≤10 MB. Jenis berkas divalidasi lewat magic bytes. Metadata (EXIF/GPS) dibuang dari JPEG, PNG, dan WebP; video MP4/MOV belum dibersihkan (cacat P4-06, Low). | W | Ada | BE-2, `magic-bytes.ts`, `strip-image-meta.ts` |
 | KF-LAP-5 | Setiap laporan memperoleh nomor laporan dan status: `draft`, `submitted`, `in_review`, `approved`, `rejected`, `needs_info`, `archived`. | W | Ada | `status.ts` |
 | KF-LAP-6 | Laporan yang disetujui tampil di peta tanpa PII. Anon hanya membaca kolom publik. | W | Ada | `KEJADIAN_PUBLIC_COLUMNS` |
 | KF-LAP-7 | Media laporan yatim dibersihkan oleh cron GC. | S | Ada | `laporan-media-gc.yml` |
@@ -496,7 +496,35 @@ Matriks ketertelusuran: kolom **Jejak** di §3.2 menautkan setiap KF ke tiket da
 
 ---
 
-## 5. Isu terbuka (perlu keputusan pemilik)
+## 5. Cacat terbuka terhadap kebutuhan berstatus "Ada"
+
+Sumber: bug hunt seluruh codebase 30 November 2026. Daftar ini hanya memuat temuan yang direproduksi dengan tes gagal **dan** lolos uji silang independen (verdict NYATA). Severity sudah memakai hasil uji silang. Temuan yang dinilai SALAH atau MERAGUKAN tidak dicantumkan. Laporan lengkap berada di folder kerja `qa-bug-hunt/` (tidak masuk git).
+
+| Kebutuhan | Cacat | Severity |
+| --- | --- | --- |
+| KF-ING-1, KNF-AND-1 | Cron overlay menjalankan lima hulu berurutan tanpa batas waktu total; simulasi ±140 detik melewati `maxDuration` 60 detik, sehingga layer terakhir, purge, dan revalidasi tidak berjalan (P5-06) | High |
+| KNF-AND-1, KNF-AND-2 | Upsert peringatan maritim gagal setelah delete, tetapi status ditulis `ok` (P6-02); BMKG sebagian gagal menghapus gempa dan tercatat sebagai sepi sah (P5-01, Medium); galat tulis cache maritim senyap (P5-05, Low) | High |
+| KF-BER-3, KNF-KIN-8 | Slot cuaca "terkini" dipilih dari jam BMKG yang diparse tanpa zona WIB, sehingga di server UTC tergeser hingga 7 jam (P6-01) | High |
+| KF-LAP-7 | GC media hanya membaca 1000 laporan pertama; media yang masih dirujuk laporan lain dapat terhapus permanen (P4-05) | High |
+| KF-DB-1, KF-DB-2 | Pengiriman WhatsApp Daily Brief berhenti di 50 pelanggan per hari (P7-01); pos Tatonas AMAN dilaporkan "melewati ambang" (P7-03); jendela gempa hari kalender, bukan 24 jam (P7-05, Medium); kiriman ganda pada pemanggilan tumpang-tindih (P7-02, Low) | High |
+| §3.6 integritas data | `/api/stats/live` dan seed `live_stats` menyajikan "3 kejadian aktif" karangan saat sumber gagal (P7-04) | High |
+| KF-PAN-1, KF-PAN-2 | Regex penyaring email berjalan sebelum pemotongan 160 karakter: body 160 KB memakan ±32 detik CPU per permintaan publik (P8-01) | High |
+| KF-PAN-1 | Validator LLM meloloskan angka korban di luar jendela 3 kata atau ditulis terbilang (P8-02, Medium); konteks live server selalu "tertunda" karena URL relatif (P8-04, Medium) | Medium |
+| KNF-KAM-7 | Nomor telepon/NIK dengan pemisah lolos penyaring PII dan tersimpan di `panduan_unknown` (P8-03) | Medium |
+| KF-KEJ-1, KF-AUT-3 | Verifikasi laporan lintas kab lewat service client (P2-01, High); POST/PATCH kejadian dan tautan `laporan_id` lintas kab (P2-02, P2-03, P2-04, Medium); RLS tabel SIK hanya `is_staff()` | High |
+| KF-DES-1, KF-DES-2 | Tugas PKD `final` dapat dikirim ulang oleh desa mana pun (P2-06, Medium); peran legacy `admin` ditolak kunci/evaluasi/final (P2-07, Low) | Medium |
+| KF-KEJ-2, KF-SDB-2 | Rekap statis menjumlah ganda luka berat dan ringan dari baris berbeda, dan paket SDB mewarisinya (P3-01/P3-02); nilai null menjadi 0 di paket SDB (P3-03) | Medium |
+| KF-KEJ-1, KF-DAT-1 | Tanggal/jam kejadian operasional ditampilkan dalam UTC (P2-09) | Medium |
+| KF-AUT-1 | Mengundang ulang email staf yang belum konfirmasi menghapus undangan lama (P1-01) | Medium |
+| KF-ING-1, KF-KEJ-7 | Calon yang sudah ditolak muncul lagi sebagai draf pada siklus cron berikutnya (P5-03) | Medium |
+| BTS-4 | Pemilahan "Aceh" untuk Tatonas dan gempa BMKG memakai bbox, sehingga titik di Langkat, Sumatera Utara ikut masuk (P5-04) | Medium |
+| KF-DAT-2 | Filter `/api/krb?kabupaten=Pidie` ikut menghitung Pidie Jaya; dipakai Panduan (P9-01) | Medium |
+| KF-PETA-2, KF-PETA-3 | Mematikan lapisan marker terakhir mengembalikan tiga lapisan bawaan (P10-01) | Medium |
+| KF-LAP-1 | Baris PII pelapor yatim tertinggal bila insert laporan gagal (P4-07) | Medium |
+
+Rencana perbaikan kelompok KF-KEJ/KF-DES/KF-AUT: `docs/pengembangan/rencana/2026-11-30-perbaikan-p2-sik-api.md`. Kelompok lain belum punya rencana.
+
+## 6. Isu terbuka (perlu keputusan pemilik)
 
 1. Kebijakan PDP dan retensi laporan/PII (KNF-KAM-7, §3.4).
 2. Paket backup Supabase: pastikan backup harian aktif untuk KNF-AND-7, dan putuskan apakah PITR diaktifkan.
@@ -511,4 +539,5 @@ Matriks ketertelusuran: kolom **Jejak** di §3.2 menautkan setiap KF ke tiket da
 | Versi | Tanggal | Perubahan |
 | --- | --- | --- |
 | 0.1 | 30 November 2026 | Draf pertama as-built dari kode dan STATUS.md |
+| 0.3 | 30 November 2026 | Menambah §5 cacat terbuka dari bug hunt yang lolos uji silang; koreksi KF-LAP-4 (video belum dibersihkan metadatanya) |
 | 0.2 | 30 November 2026 | Menetapkan target kinerja, ketersediaan (uptime, RTO, RPO), dan WCAG 2.1 AA; menambah §3.7 dari rencana akselerasi; `pg_cron` BE-78/BE-83 ditandai aktif; cron WhatsApp laporan dikeluarkan dari lingkup |
