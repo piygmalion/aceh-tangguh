@@ -3,6 +3,9 @@ import { describe, it } from "node:test";
 import { destanaLevelFromIndex, hitungIndeksKetangguhan, nilaiRespon } from "./pkd";
 import { toDisasterJenisLabel } from "./jenis-bencana";
 import { canAccessModule, normalizedRole } from "./roles";
+import { opsToKejadianRow } from "./map-kejadian";
+import { kejadianWizardSchema } from "./schemas";
+import type { KejadianOperasiRow } from "./db-tables";
 import {
   ACEH_KABUPATEN,
   dampakToAmbang,
@@ -13,6 +16,7 @@ import {
   memenuhiAmbangBatas,
   nextKibIndex,
   rekapStatis,
+  waktuWib,
   tarikhFromWaktu,
 } from "./juklak";
 
@@ -227,5 +231,34 @@ describe("Juklak ambang batas and rekap", () => {
 
   it("formats tarikh in Asia/Jakarta", () => {
     assert.equal(tarikhFromWaktu("2026-08-31T17:00:00.000Z"), "2026-09-01");
+  });
+});
+
+describe("WIB date and time (P2-09, P2-11)", () => {
+  it("waktuWib formats in Asia/Jakarta regardless of server TZ", () => {
+    assert.deepEqual(waktuWib("2026-03-10T05:00:00+07:00"), { tanggal: "2026-03-10", jam: "05:00" });
+    assert.deepEqual(waktuWib("2026-03-09T22:30:00Z"), { tanggal: "2026-03-10", jam: "05:30" });
+    assert.equal(waktuWib("bukan tanggal"), null);
+  });
+
+  it("opsToKejadianRow shows the WIB date and hour", () => {
+    const row = opsToKejadianRow({
+      id: "k1",
+      waktu_kejadian: "2026-03-10T05:00:00+07:00",
+      kode_jenis: 107,
+      jenis_bencana: "Gempa Bumi",
+      nama_kejadian: "Gempa",
+      status: "aktif",
+      latitude: 4.5,
+      longitude: 96.5,
+    } as unknown as KejadianOperasiRow);
+    assert.equal(row.hari_tanggal, "2026-03-10");
+    assert.equal(row.jam, "05:00");
+  });
+
+  it("kejadianWizardSchema rejects an unparseable waktu_kejadian", () => {
+    const parsed = kejadianWizardSchema.partial().safeParse({ waktu_kejadian: "kemarin sore" });
+    assert.equal(parsed.success, false);
+    assert.equal(kejadianWizardSchema.partial().safeParse({ waktu_kejadian: "2026-03-10T05:00" }).success, true);
   });
 });

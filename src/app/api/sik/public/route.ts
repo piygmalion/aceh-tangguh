@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
 import { loadPublishedFaqCms } from "@/lib/panduan/faq-cms";
 import { loadKejadianOperasiPublik } from "@/lib/sik/public";
+import { tarikhFromWaktu } from "@/lib/sik/juklak";
 import { permintaanPelatihanSchema } from "@/lib/sik/schemas";
 import { guardPublicPost } from "@/lib/security/public-post";
 
@@ -65,11 +66,18 @@ export async function GET(req: NextRequest) {
   const tahun = req.nextUrl.searchParams.get("tahun");
   const kabupaten = req.nextUrl.searchParams.get("kabupaten")?.trim() ?? "";
   const jenis = req.nextUrl.searchParams.get("jenis")?.trim() ?? "";
-  const nowYear = new Date().getFullYear();
-  const year = tahun ? Number(tahun) : nowYear;
+  if (tahun && !/^\d{4}$/.test(tahun.trim())) {
+    return NextResponse.json({ error: "tahun tidak valid" }, { status: 400 });
+  }
+  const year = tahun ? tahun.trim() : tarikhFromWaktu(new Date().toISOString()).slice(0, 4);
   const filtered = ops.filter((row) => {
-    const y = new Date(row.waktu_kejadian).getFullYear();
-    if (Number.isFinite(year) && y !== year) return false;
+    let y: string;
+    try {
+      y = tarikhFromWaktu(row.waktu_kejadian).slice(0, 4);
+    } catch {
+      return false;
+    }
+    if (y !== year) return false;
     if (kabupaten && row.kabupaten !== kabupaten) return false;
     if (jenis && row.jenis_bencana !== jenis && String(row.kode_jenis) !== jenis) return false;
     return true;
@@ -85,7 +93,7 @@ export async function GET(req: NextRequest) {
       count,
     })),
     items: filtered.slice(0, 12),
-    year,
+    year: Number(year),
   });
 }
 

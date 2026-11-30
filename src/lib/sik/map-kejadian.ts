@@ -1,5 +1,6 @@
 import type { KejadianDampakRow, KejadianOperasiRow } from "@/lib/sik/db-tables";
 import { toDisasterJenisLabel } from "@/lib/sik/jenis-bencana";
+import { waktuWib } from "@/lib/sik/juklak";
 import type { KejadianRow } from "@/lib/kejadian-types";
 
 export function opsToKejadianRow(
@@ -11,16 +12,13 @@ export function opsToKejadianRow(
     jenis: row.jenis_bencana,
     namaKejadian: row.nama_kejadian,
   });
-  const waktu = new Date(row.waktu_kejadian);
-  const hariTanggal = Number.isNaN(waktu.getTime())
-    ? row.waktu_kejadian
-    : waktu.toISOString().slice(0, 10);
+  const wib = waktuWib(row.waktu_kejadian);
 
   return {
     id: `ops-${row.id}`,
     jenis_bencana: jenis,
-    hari_tanggal: hariTanggal,
-    jam: Number.isNaN(waktu.getTime()) ? undefined : waktu.toISOString().slice(11, 16),
+    hari_tanggal: wib?.tanggal ?? row.waktu_kejadian,
+    jam: wib?.jam,
     penyebab: row.penyebab ?? undefined,
     kronologi: row.kronologi ?? row.deskripsi ?? undefined,
     lokasi: {
