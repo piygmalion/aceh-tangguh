@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireStaffApi } from "@/lib/auth/admin";
-import { canAccessModule, isDesaRole, isPenilaiPkd, scopeDesa } from "@/lib/sik/roles";
+import { canAccessModule, isDesaRole, scopeDesa } from "@/lib/sik/roles";
+import { authorizePkdAksi, type PkdAksi, type PkdTugasRef } from "@/lib/sik/pkd-access";
 import { hitungIndeksKetangguhan } from "@/lib/sik/pkd";
 import { rejectCrossOrigin } from "@/lib/security/origin";
 import { createServerClient } from "@/lib/supabase/server";
@@ -110,6 +111,29 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ item: data }, { status: 201 });
   }
 
+  const gate = async (aksi: PkdAksi, tugasId: string) => {
+    if (!tugasId) {
+      return { response: NextResponse.json({ error: "tugas_id required" }, { status: 400 }) };
+    }
+    const { data: tugas, error } = await auth.supabase
+      .from("pkd_tugas")
+      .select("id, kode_desa_kelurahan, kode_kabupaten, kabupaten, status")
+      .eq("id", tugasId)
+      .maybeSingle();
+    if (error) return { response: NextResponse.json({ error: error.message }, { status: 500 }) };
+    if (!tugas) return { response: NextResponse.json({ error: "not found" }, { status: 404 }) };
+    const decision = authorizePkdAksi(auth.profile, aksi, tugas as PkdTugasRef);
+    if (!decision.ok) {
+      return { response: NextResponse.json({ error: decision.error }, { status: decision.status }) };
+    }
+    // Status yang dibaca dipakai sebagai kunci optimistik pada UPDATE berikutnya.
+    return { response: null, status: String(tugas.status) };
+  };
+  const statusBerubah = NextResponse.json(
+    { error: "status tugas tidak mengizinkan aksi ini" },
+    { status: 409 },
+  );
+
   if (action === "jawab") {
     const tugasId = String(json.tugas_id ?? "");
     const pertanyaanId = String(json.pertanyaan_id ?? "");
@@ -118,6 +142,8 @@ export async function POST(req: NextRequest) {
     if (!tugasId || !pertanyaanId) {
       return NextResponse.json({ error: "tugas/pertanyaan required" }, { status: 400 });
     }
+    const gated = await gate("jawab", tugasId);
+    if (gated.response) return gated.response;
     const { data, error } = await auth.supabase
       .from("pkd_jawaban")
       .upsert(
@@ -132,30 +158,47 @@ export async function POST(req: NextRequest) {
 
   if (action === "submit") {
     const tugasId = String(json.tugas_id ?? "");
-    const { error } = await auth.supabase
+    const gated = await gate("submit", tugasId);
+    if (gated.response) return gated.response;
+    const { data, error } = await auth.supabase
       .from("pkd_tugas")
       .update({ status: "submitted", submitted_at: new Date().toISOString() })
-      .eq("id", tugasId);
+      .eq("id", tugasId)
+      .eq("status", gated.status)
+      .select("id");
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    if (!data || data.length === 0) return statusBerubah;
     return NextResponse.json({ ok: true });
   }
 
   if (action === "kunci" || action === "buka") {
-    if (!isPenilaiPkd(auth.profile) && auth.profile.role !== "admin_provinsi") {
-      return NextResponse.json({ error: "forbidden" }, { status: 403 });
-    }
     const tugasId = String(json.tugas_id ?? "");
+    const gated = await gate(action, tugasId);
+    if (gated.response) return gated.response;
     const status = action === "kunci" ? "locked" : "returned";
-    const { error } = await auth.supabase.from("pkd_tugas").update({ status }).eq("id", tugasId);
+    const { data, error } = await auth.supabase
+      .from("pkd_tugas")
+      .update({ status })
+      .eq("id", tugasId)
+      .eq("status", gated.status)
+      .select("id");
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    if (!data || data.length === 0) return statusBerubah;
     return NextResponse.json({ ok: true });
   }
 
   if (action === "evaluasi") {
-    if (!isPenilaiPkd(auth.profile) && auth.profile.role !== "admin_provinsi") {
-      return NextResponse.json({ error: "forbidden" }, { status: 403 });
-    }
     const id = String(json.jawaban_id ?? "");
+    if (!id) return NextResponse.json({ error: "jawaban_id required" }, { status: 400 });
+    const { data: jawabanRow, error: jawabanError } = await auth.supabase
+      .from("pkd_jawaban")
+      .select("tugas_id")
+      .eq("id", id)
+      .maybeSingle();
+    if (jawabanError) return NextResponse.json({ error: jawabanError.message }, { status: 500 });
+    if (!jawabanRow) return NextResponse.json({ error: "not found" }, { status: 404 });
+    const gated = await gate("evaluasi", String(jawabanRow.tugas_id ?? ""));
+    if (gated.response) return gated.response;
     const evaluasi = json.evaluasi === "tolak" ? "tolak" : "terima";
     const rekomendasi = typeof json.rekomendasi === "string" ? json.rekomendasi : null;
     const { error } = await auth.supabase
@@ -167,10 +210,9 @@ export async function POST(req: NextRequest) {
   }
 
   if (action === "final") {
-    if (!isPenilaiPkd(auth.profile) && auth.profile.role !== "admin_provinsi") {
-      return NextResponse.json({ error: "forbidden" }, { status: 403 });
-    }
     const tugasId = String(json.tugas_id ?? "");
+    const gated = await gate("final", tugasId);
+    if (gated.response) return gated.response;
     const [{ data: jawaban }, { data: pertanyaan }] = await Promise.all([
       auth.supabase.from("pkd_jawaban").select("ya, pertanyaan_id").eq("tugas_id", tugasId),
       auth.supabase.from("pkd_pertanyaan").select("id, indikator_nomor"),
@@ -194,11 +236,13 @@ export async function POST(req: NextRequest) {
         finalized_at: new Date().toISOString(),
       })
       .eq("id", tugasId)
+      .eq("status", gated.status)
       .select("*")
-      .single();
+      .maybeSingle();
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    if (!tugas) return statusBerubah;
     const kodeDesa =
-      typeof tugas?.kode_desa_kelurahan === "string" ? tugas.kode_desa_kelurahan : null;
+      typeof tugas.kode_desa_kelurahan === "string" ? tugas.kode_desa_kelurahan : null;
     if (kodeDesa) {
       await auth.supabase
         .from("profil_desa")

@@ -31,7 +31,10 @@ export const kejadianWizardSchema = z.object({
   jenis_bencana: z.string().trim().min(2).max(120),
   nama_kejadian: z.string().trim().min(2).max(200),
   slug_nama: z.string().trim().max(120).optional().nullable(),
-  waktu_kejadian: z.string().min(8),
+  waktu_kejadian: z
+    .string()
+    .min(8)
+    .refine((v) => !Number.isNaN(Date.parse(v)), "waktu_kejadian tidak valid"),
   tarikh: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().nullable(),
   penyebab: optStr,
   kronologi: optStr,

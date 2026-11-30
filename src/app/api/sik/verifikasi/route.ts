@@ -6,6 +6,7 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { toDisasterJenisLabel } from "@/lib/sik/jenis-bencana";
 import { findKabupaten, mapLaporanSlugToJenis } from "@/lib/sik/juklak";
 import { allocateKib, resolveTarikh } from "@/lib/sik/kejadian-write";
+import { authorizeLaporanModerasi } from "@/lib/sik/laporan-scope";
 import type { Json } from "@/lib/supabase/types";
 
 export const dynamic = "force-dynamic";
@@ -39,6 +40,8 @@ export async function POST(req: NextRequest) {
     .maybeSingle();
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   if (!laporan) return NextResponse.json({ error: "not found" }, { status: 404 });
+  const scope = authorizeLaporanModerasi(auth.profile, { kabupaten_kota: laporan.kabupaten_kota });
+  if (!scope.ok) return NextResponse.json({ error: scope.error }, { status: scope.status });
   if (laporan.kejadian_id) {
     return NextResponse.json({ kejadian_id: laporan.kejadian_id, existing: true });
   }
@@ -104,7 +107,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: insertErr?.message ?? "insert failed" }, { status: 500 });
   }
 
-  await client
+  const { data: linked, error: linkError } = await client
     .from("laporan_kejadian")
     .update({
       kejadian_id: kejadian.id,
@@ -113,7 +116,24 @@ export async function POST(req: NextRequest) {
       disetujui_at: new Date().toISOString(),
       moderator_id: auth.profile.userId,
     })
-    .eq("id", laporan.id);
+    .eq("id", laporan.id)
+    .is("kejadian_id", null)
+    .select("id");
+  if (linkError || !linked || linked.length === 0) {
+    // Verifikasi lain menautkan laporan ini lebih dulu: buang kejadian ganda.
+    const { error: cleanupError } = await auth.supabase
+      .from("kejadian_operasi")
+      .delete()
+      .eq("id", kejadian.id);
+    if (cleanupError) console.error("[sik/verifikasi] gagal menghapus kejadian ganda", cleanupError.message);
+    if (linkError) return NextResponse.json({ error: linkError.message }, { status: 500 });
+    const { data: current } = await client
+      .from("laporan_kejadian")
+      .select("kejadian_id")
+      .eq("id", laporan.id)
+      .maybeSingle();
+    return NextResponse.json({ kejadian_id: current?.kejadian_id ?? null, existing: true });
+  }
 
   if (laporan.desa || laporan.kecamatan) {
     await auth.supabase.from("kejadian_lokasi").insert({

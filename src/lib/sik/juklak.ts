@@ -201,6 +201,23 @@ export function nextKibIndex(existingKibs: readonly string[]): number {
   return next;
 }
 
+/** Tanggal `YYYY-MM-DD` dan jam `HH:mm` di zona Asia/Jakarta; null bila tak terparse. */
+export function waktuWib(iso: string): { tanggal: string; jam: string } | null {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(d);
+  const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? "";
+  return { tanggal: `${get("year")}-${get("month")}-${get("day")}`, jam: `${get("hour")}:${get("minute")}` };
+}
+
 export function tarikhFromWaktu(isoOrLocal: string): string {
   const d = new Date(isoOrLocal);
   if (Number.isNaN(d.getTime())) throw new Error("waktu_kejadian tidak valid");

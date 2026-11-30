@@ -3,6 +3,8 @@ import { requireOpsApi } from "@/lib/auth/admin";
 import { authorizeKejadianDelete, matchesKabScope } from "@/lib/sik/roles";
 import { kejadianWizardSchema } from "@/lib/sik/schemas";
 import { rejectCrossOrigin } from "@/lib/security/origin";
+import { allocateKib, resolveTarikh } from "@/lib/sik/kejadian-write";
+import { kibPerluAlokasiUlang, resolveKejadianKabWrite } from "@/lib/sik/kejadian-scope";
 import type { KejadianDampakRow, KejadianLokasiRow, KejadianOperasiRow } from "@/lib/sik/db-tables";
 
 export const dynamic = "force-dynamic";
@@ -71,9 +73,56 @@ export async function PATCH(
     return NextResponse.json({ error: "Data statis terkunci. Buka kunci lewat walidata." }, { status: 409 });
   }
 
+  const update: Record<string, unknown> = { ...header };
+  if ("kode_kabupaten" in header || "kabupaten" in header) {
+    const kabDecision = resolveKejadianKabWrite(auth.profile, header);
+    if (!kabDecision.ok) {
+      return NextResponse.json({ error: kabDecision.error }, { status: kabDecision.status });
+    }
+    if (kabDecision.kab) {
+      update.kode_kabupaten = kabDecision.kab.kode;
+      update.kabupaten = kabDecision.kab.nama;
+    }
+  }
+
+  if (header.waktu_kejadian !== undefined || header.tarikh !== undefined) {
+    try {
+      update.tarikh = resolveTarikh(header.waktu_kejadian ?? current.waktu_kejadian, header.tarikh);
+    } catch {
+      return NextResponse.json({ error: "waktu_kejadian tidak valid" }, { status: 400 });
+    }
+  }
+
+  const nextKib = {
+    kode_kabupaten: update.kode_kabupaten as string | null | undefined,
+    kode_jenis: update.kode_jenis as number | null | undefined,
+    tarikh: update.tarikh as string | undefined,
+  };
+  const currentKib = {
+    ...current,
+    tarikh: current.tarikh ?? safeTarikh(current.waktu_kejadian),
+  };
+  if (kibPerluAlokasiUlang(currentKib, nextKib)) {
+    let allocated: { kib: string; kib_index: number } | null = null;
+    const tarikhKib = nextKib.tarikh ?? currentKib.tarikh;
+    try {
+      if (!tarikhKib) throw new Error("tarikh tidak tersedia");
+      allocated = await allocateKib(auth.supabase, {
+        kodeKabupaten: nextKib.kode_kabupaten ?? current.kode_kabupaten,
+        kodeJenis: nextKib.kode_jenis === undefined ? current.kode_jenis : nextKib.kode_jenis,
+        tarikh: tarikhKib,
+        excludeId: params.id,
+      });
+    } catch {
+      allocated = null;
+    }
+    update.kib = allocated?.kib ?? null;
+    update.kib_index = allocated?.kib_index ?? null;
+  }
+
   const { data, error } = await auth.supabase
     .from("kejadian_operasi")
-    .update({ ...header, updated_at: new Date().toISOString() })
+    .update({ ...update, updated_at: new Date().toISOString() })
     .eq("id", params.id)
     .select("*")
     .maybeSingle();
@@ -117,4 +166,12 @@ export async function DELETE(
   const { error } = await auth.supabase.from("kejadian_operasi").delete().eq("id", params.id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ ok: true });
+}
+
+function safeTarikh(waktu: string): string | null {
+  try {
+    return resolveTarikh(waktu);
+  } catch {
+    return null;
+  }
 }

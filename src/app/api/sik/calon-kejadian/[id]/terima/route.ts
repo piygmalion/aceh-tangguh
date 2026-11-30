@@ -12,6 +12,7 @@ import {
   resolveWaktuTerima,
 } from "@/lib/overlay-calon";
 import type { KejadianOperasiRow, OverlayCalonKejadianRow } from "@/lib/sik/db-tables";
+import { filterKlaimBebas, klaimLaluTulis } from "@/lib/sik/klaim";
 
 export const dynamic = "force-dynamic";
 
@@ -81,47 +82,76 @@ export async function POST(
     return NextResponse.json({ error: "waktu_kejadian tidak valid" }, { status: 400 });
   }
 
-  let kib: string | null = null;
-  let kibIndex: number | null = null;
-  try {
-    const allocated = await allocateKib(auth.supabase, {
-      kodeKabupaten: kab.kode_kabupaten,
-      kodeJenis: jenis.kode,
-      tarikh,
-    });
-    if (allocated) {
-      kib = allocated.kib;
-      kibIndex = allocated.kib_index;
-    }
-  } catch {
-    kib = null;
-    kibIndex = null;
-  }
+  const userId = auth.profile.userId;
+  const lepasKlaim = async () => {
+    await auth.supabase
+      .from("overlay_calon_kejadian")
+      .update({ decided_by: null, decided_at: null })
+      .eq("id", calon.id)
+      .eq("status", "draf")
+      .eq("decided_by", userId);
+  };
+  const hasil = await klaimLaluTulis<KejadianOperasiRow>({
+    klaim: async () => {
+      const { data: claimed, error: claimError } = await auth.supabase
+        .from("overlay_calon_kejadian")
+        .update({ decided_by: userId, decided_at: new Date().toISOString() })
+        .eq("id", calon.id)
+        .eq("status", "draf")
+        .or(filterKlaimBebas())
+        .select("id")
+        .maybeSingle();
+      return !claimError && Boolean(claimed);
+    },
+    tulis: async () => {
+      let kib: string | null = null;
+      let kibIndex: number | null = null;
+      try {
+        const allocated = await allocateKib(auth.supabase, {
+          kodeKabupaten: kab.kode_kabupaten,
+          kodeJenis: jenis.kode,
+          tarikh,
+        });
+        if (allocated) {
+          kib = allocated.kib;
+          kibIndex = allocated.kib_index;
+        }
+      } catch {
+        kib = null;
+        kibIndex = null;
+      }
 
-  const insert = buildKejadianInsertFromCalon({
-    calon,
-    jenis_bencana: jenis.jenis,
-    kode_jenis: jenis.kode,
-    nama_kejadian: nama.nama,
-    slug_nama: nama.slug_nama,
-    waktu_kejadian: waktu,
-    tarikh,
-    kabupaten: kab.kabupaten ?? null,
-    kode_kabupaten: kab.kode_kabupaten ?? null,
-    created_by: auth.profile.userId,
-    kib,
-    kib_index: kibIndex,
+      const insert = buildKejadianInsertFromCalon({
+        calon,
+        jenis_bencana: jenis.jenis,
+        kode_jenis: jenis.kode,
+        nama_kejadian: nama.nama,
+        slug_nama: nama.slug_nama,
+        waktu_kejadian: waktu,
+        tarikh,
+        kabupaten: kab.kabupaten ?? null,
+        kode_kabupaten: kab.kode_kabupaten ?? null,
+        created_by: userId,
+        kib,
+        kib_index: kibIndex,
+      });
+
+      const { data: created, error: insertError } = await auth.supabase
+        .from("kejadian_operasi")
+        .insert(insert)
+        .select("*")
+        .single();
+      if (insertError || !created) return null;
+      return created as KejadianOperasiRow;
+    },
+    lepas: lepasKlaim,
   });
-
-  const { data: created, error: insertError } = await auth.supabase
-    .from("kejadian_operasi")
-    .insert(insert)
-    .select("*")
-    .single();
-  if (insertError || !created) {
-    return NextResponse.json({ error: insertError?.message ?? "insert failed" }, { status: 500 });
+  if (!hasil.ok) {
+    return hasil.reason === "sudah_diklaim"
+      ? NextResponse.json({ error: "bukan draf" }, { status: 409 })
+      : NextResponse.json({ error: "insert failed" }, { status: 500 });
   }
-  const kejadian = created as KejadianOperasiRow;
+  const kejadian = hasil.value;
 
   const lokasi = lokasiDariSnapshot(asProperties(calon.properties_snapshot), {
     kabupaten: kab.kabupaten ?? null,
@@ -141,7 +171,7 @@ export async function POST(
     .update({
       status: "diterima",
       kejadian_id: kejadian.id,
-      decided_by: auth.profile.userId,
+      decided_by: userId,
       decided_at: decidedAt,
       kabupaten: kab.kabupaten ?? null,
       kode_kabupaten: kab.kode_kabupaten ?? null,
@@ -149,10 +179,22 @@ export async function POST(
     })
     .eq("id", calon.id)
     .eq("status", "draf")
+    .eq("decided_by", userId)
     .select("*")
     .maybeSingle();
   if (updateError || !updated) {
-    return NextResponse.json({ error: updateError?.message ?? "calon update failed" }, { status: 500 });
+    // Klaim hilang (mis. kedaluwarsa lalu diambil alih atau ditolak) atau update gagal:
+    // buang kejadian yatim dan lepas klaim agar calon tidak terkunci 120 detik.
+    const { error: cleanupError } = await auth.supabase
+      .from("kejadian_operasi")
+      .delete()
+      .eq("id", kejadian.id);
+    if (cleanupError) console.error("[sik/calon/terima] gagal menghapus kejadian yatim", cleanupError.message);
+    await lepasKlaim();
+    return NextResponse.json(
+      { error: updateError?.message ?? "calon sudah diputuskan" },
+      { status: updateError ? 500 : 409 },
+    );
   }
 
   return NextResponse.json({

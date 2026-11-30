@@ -6,6 +6,7 @@ import type { AdminProfile } from "../auth/types";
 import type { AdminRole } from "../supabase/types";
 import {
   authorizeLaporanList,
+  authorizeLaporanModerasi,
   authorizeLegacyReports,
   matchesLaporanKabScope,
 } from "./laporan-scope";
@@ -121,5 +122,51 @@ describe("AN-22 / AN-23 moderasi + staf kab", () => {
     assert.match(sql, /idx_admin_kabkota_kode/);
     assert.match(sql, /admin_kabkota/);
     assert.equal(/revoke\s+all\s+on\s+function\s+public\.(is_staff|is_ops)/i.test(sql), false);
+  });
+});
+
+describe("authorizeLaporanModerasi (P2-01, P2-04)", () => {
+  const kab = staff("admin_kabkota", { kode: KAB_A });
+
+  it("rejects a laporan from another kab", () => {
+    assert.deepEqual(authorizeLaporanModerasi(kab, { kabupaten_kota: "Banda Aceh" }), {
+      ok: false,
+      status: 403,
+      error: "forbidden",
+    });
+  });
+
+  it("accepts a laporan from the actor's kab by name or code", () => {
+    assert.deepEqual(authorizeLaporanModerasi(kab, { kabupaten_kota: "Aceh Selatan" }), { ok: true });
+    assert.deepEqual(authorizeLaporanModerasi(kab, { kabupaten_kota: KAB_A }), { ok: true });
+  });
+
+  it("rejects an unknown kab for kab actors and accepts it for provinsi", () => {
+    const laporan = { kabupaten_kota: "Antah Berantah" };
+    assert.equal(authorizeLaporanModerasi(kab, laporan).ok, false);
+    assert.deepEqual(authorizeLaporanModerasi(staff("admin_provinsi"), laporan), { ok: true });
+    assert.deepEqual(authorizeLaporanModerasi(staff("super_admin"), laporan), { ok: true });
+  });
+
+  it("returns 409 when the laporan is already linked", () => {
+    assert.deepEqual(
+      authorizeLaporanModerasi(staff("admin_provinsi"), { kabupaten_kota: "Banda Aceh", kejadian_id: "k-1" }),
+      { ok: false, status: 409, error: "laporan sudah tertaut" },
+    );
+  });
+
+  it("checks scope before the link state", () => {
+    const decision = authorizeLaporanModerasi(kab, { kabupaten_kota: "Banda Aceh", kejadian_id: "k-1" });
+    assert.equal(decision.ok, false);
+    assert.equal(!decision.ok && decision.status, 403);
+  });
+});
+
+describe("POST /api/sik/kejadian laporan_id memakai service client", () => {
+  it("membaca dan menautkan laporan_kejadian lewat createServiceClient", () => {
+    // kejadian_id tidak termasuk GRANT kolom untuk authenticated (20260904_harden_laporan_auth_select.sql).
+    const src = readFileSync(join(process.cwd(), "src/app/api/sik/kejadian/route.ts"), "utf8");
+    assert.match(src, /const laporanClient = createServiceClient\(\) \?\? auth\.supabase;/);
+    assert.doesNotMatch(src, /auth\.supabase\s*\.from\("laporan_kejadian"\)/);
   });
 });

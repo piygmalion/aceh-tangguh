@@ -3,6 +3,7 @@ import { requireOpsApi } from "@/lib/auth/admin";
 import { rejectCrossOrigin } from "@/lib/security/origin";
 import { authorizeCalonTolak } from "@/lib/overlay-calon";
 import type { OverlayCalonKejadianRow } from "@/lib/sik/db-tables";
+import { filterKlaimBebas } from "@/lib/sik/klaim";
 
 export const dynamic = "force-dynamic";
 
@@ -46,10 +47,15 @@ export async function POST(
     })
     .eq("id", calon.id)
     .eq("status", "draf")
+    .or(filterKlaimBebas())
     .select("*")
     .maybeSingle();
-  if (updateError || !updated) {
-    return NextResponse.json({ error: updateError?.message ?? "update failed" }, { status: 500 });
+  if (updateError) {
+    return NextResponse.json({ error: updateError.message }, { status: 500 });
+  }
+  if (!updated) {
+    // Status sudah dicek draf di atas, jadi 0 baris berarti operator lain sedang menerima calon ini.
+    return NextResponse.json({ error: "calon sedang diproses operator lain" }, { status: 409 });
   }
 
   return NextResponse.json({ item: updated as OverlayCalonKejadianRow });

@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireOpsApi } from "@/lib/auth/admin";
+import { createServiceClient } from "@/lib/supabase/server";
 import { matchesKabScope, scopeKabupaten } from "@/lib/sik/roles";
 import { kejadianWizardSchema } from "@/lib/sik/schemas";
 import { rejectCrossOrigin } from "@/lib/security/origin";
 import { allocateKib, resolveTarikh } from "@/lib/sik/kejadian-write";
-import { findKabupaten, memenuhiAmbangBatas } from "@/lib/sik/juklak";
+import { memenuhiAmbangBatas } from "@/lib/sik/juklak";
+import { resolveKejadianKabWrite } from "@/lib/sik/kejadian-scope";
+import { authorizeLaporanModerasi } from "@/lib/sik/laporan-scope";
 import type { KejadianDampakRow, KejadianOperasiRow } from "@/lib/sik/db-tables";
 
 export const dynamic = "force-dynamic";
@@ -61,16 +64,38 @@ export async function POST(req: NextRequest) {
   }
 
   const { lokasi, fase_data: _fase, is_bencana: _flag, ...header } = parsed.data;
-  const kabScope = scopeKabupaten(auth.profile);
-  if (kabScope && !header.kode_kabupaten) header.kode_kabupaten = kabScope;
-
-  const kab = findKabupaten(header.kode_kabupaten ?? header.kabupaten ?? "");
-  if (kab) {
-    header.kode_kabupaten = kab.kode;
-    header.kabupaten = kab.nama;
+  const kabDecision = resolveKejadianKabWrite(auth.profile, header);
+  if (!kabDecision.ok) {
+    return NextResponse.json({ error: kabDecision.error }, { status: kabDecision.status });
+  }
+  if (kabDecision.kab) {
+    header.kode_kabupaten = kabDecision.kab.kode;
+    header.kabupaten = kabDecision.kab.nama;
   }
 
-  const tarikh = resolveTarikh(header.waktu_kejadian, header.tarikh);
+  // laporan_kejadian.kejadian_id tidak termasuk GRANT kolom untuk authenticated
+  // (20260904_harden_laporan_auth_select.sql), jadi baca dan tautkan lewat service client.
+  const laporanClient = createServiceClient() ?? auth.supabase;
+  if (header.laporan_id) {
+    const { data: laporan, error: laporanError } = await laporanClient
+      .from("laporan_kejadian")
+      .select("kabupaten_kota, kejadian_id")
+      .eq("id", header.laporan_id)
+      .maybeSingle();
+    if (laporanError) return NextResponse.json({ error: laporanError.message }, { status: 500 });
+    if (!laporan) return NextResponse.json({ error: "laporan not found" }, { status: 404 });
+    const laporanDecision = authorizeLaporanModerasi(auth.profile, laporan);
+    if (!laporanDecision.ok) {
+      return NextResponse.json({ error: laporanDecision.error }, { status: laporanDecision.status });
+    }
+  }
+
+  let tarikh: string;
+  try {
+    tarikh = resolveTarikh(header.waktu_kejadian, header.tarikh);
+  } catch {
+    return NextResponse.json({ error: "waktu_kejadian tidak valid" }, { status: 400 });
+  }
   let kib: string | null = null;
   let kibIndex: number | null = null;
   try {
@@ -125,14 +150,26 @@ export async function POST(req: NextRequest) {
   }
 
   if (header.laporan_id) {
-    await auth.supabase
+    const { data: linked, error: linkError } = await laporanClient
       .from("laporan_kejadian")
       .update({
         kejadian_id: kejadian.id,
         status: "approved",
         tampil_di_peta: true,
       })
-      .eq("id", header.laporan_id);
+      .eq("id", header.laporan_id)
+      .is("kejadian_id", null)
+      .select("id");
+    if (linkError || !linked || linked.length === 0) {
+      // Laporan sudah tertaut oleh permintaan lain, atau tautan gagal: buang kejadian baru.
+      const { error: cleanupError } = await auth.supabase
+        .from("kejadian_operasi")
+        .delete()
+        .eq("id", kejadian.id);
+      if (cleanupError) console.error("[sik/kejadian] gagal menghapus kejadian ganda", cleanupError.message);
+      if (linkError) return NextResponse.json({ error: linkError.message }, { status: 500 });
+      return NextResponse.json({ error: "laporan sudah tertaut" }, { status: 409 });
+    }
   }
 
   return NextResponse.json({ item: kejadian }, { status: 201 });
