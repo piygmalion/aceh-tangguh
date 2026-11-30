@@ -9,6 +9,7 @@ import {
   authorizeResourceList,
   authorizeResourceRow,
   RESOURCE_SCOPE_MODE,
+  isSikResourceKey,
 } from "./resource-scope";
 import { matchesKabScope } from "./roles";
 
@@ -124,5 +125,17 @@ describe("AN-20 / AN-21 kab fail-closed", () => {
     assert.match(src, /authorizeResourceList/);
     assert.match(src, /authorizeResourceRow/);
     assert.match(src, /RESOURCE_SCOPE_MODE/);
+  });
+});
+
+describe("isSikResourceKey (P2-12)", () => {
+  it("rejects Object.prototype keys", () => {
+    for (const key of ["toString", "__proto__", "constructor", "hasOwnProperty"]) {
+      assert.equal(isSikResourceKey(key), false, key);
+    }
+  });
+
+  it("still accepts a real resource key", () => {
+    assert.equal(isSikResourceKey("korban"), true);
   });
 });

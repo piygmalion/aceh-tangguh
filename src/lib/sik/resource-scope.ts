@@ -124,5 +124,5 @@ export function authorizeResourceRow(
 }
 
 export function isSikResourceKey(value: string): value is SikResourceKey {
-  return value in RESOURCE_SCOPE_MODE;
+  return Object.hasOwn(RESOURCE_SCOPE_MODE, value);
 }

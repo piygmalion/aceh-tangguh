@@ -47,7 +47,7 @@ type KabRow = { kode_kabupaten?: string | null; kabupaten?: string | null };
 
 function parseResource(raw: string | null): ResourceKey | null {
   if (!raw || !isSikResourceKey(raw)) return null;
-  return raw in RESOURCES ? (raw as ResourceKey) : null;
+  return Object.hasOwn(RESOURCES, raw) ? (raw as ResourceKey) : null;
 }
 
 function asId(value: unknown): string | null {
