@@ -98,13 +98,19 @@ export async function PATCH(
     kode_jenis: update.kode_jenis as number | null | undefined,
     tarikh: update.tarikh as string | undefined,
   };
-  if (kibPerluAlokasiUlang(current, nextKib)) {
+  const currentKib = {
+    ...current,
+    tarikh: current.tarikh ?? safeTarikh(current.waktu_kejadian),
+  };
+  if (kibPerluAlokasiUlang(currentKib, nextKib)) {
     let allocated: { kib: string; kib_index: number } | null = null;
+    const tarikhKib = nextKib.tarikh ?? currentKib.tarikh;
     try {
+      if (!tarikhKib) throw new Error("tarikh tidak tersedia");
       allocated = await allocateKib(auth.supabase, {
         kodeKabupaten: nextKib.kode_kabupaten ?? current.kode_kabupaten,
         kodeJenis: nextKib.kode_jenis === undefined ? current.kode_jenis : nextKib.kode_jenis,
-        tarikh: nextKib.tarikh ?? current.tarikh ?? resolveTarikh(current.waktu_kejadian),
+        tarikh: tarikhKib,
         excludeId: params.id,
       });
     } catch {
@@ -160,4 +166,12 @@ export async function DELETE(
   const { error } = await auth.supabase.from("kejadian_operasi").delete().eq("id", params.id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ ok: true });
+}
+
+function safeTarikh(waktu: string): string | null {
+  try {
+    return resolveTarikh(waktu);
+  } catch {
+    return null;
+  }
 }

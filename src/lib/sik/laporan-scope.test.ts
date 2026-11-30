@@ -161,3 +161,12 @@ describe("authorizeLaporanModerasi (P2-01, P2-04)", () => {
     assert.equal(!decision.ok && decision.status, 403);
   });
 });
+
+describe("POST /api/sik/kejadian laporan_id memakai service client", () => {
+  it("membaca dan menautkan laporan_kejadian lewat createServiceClient", () => {
+    // kejadian_id tidak termasuk GRANT kolom untuk authenticated (20260904_harden_laporan_auth_select.sql).
+    const src = readFileSync(join(process.cwd(), "src/app/api/sik/kejadian/route.ts"), "utf8");
+    assert.match(src, /const laporanClient = createServiceClient\(\) \?\? auth\.supabase;/);
+    assert.doesNotMatch(src, /auth\.supabase\s*\.from\("laporan_kejadian"\)/);
+  });
+});

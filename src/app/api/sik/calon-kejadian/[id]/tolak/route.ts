@@ -54,8 +54,8 @@ export async function POST(
     return NextResponse.json({ error: updateError.message }, { status: 500 });
   }
   if (!updated) {
-    // Calon sudah diputuskan atau sedang diterima oleh operator lain.
-    return NextResponse.json({ error: "bukan draf" }, { status: 409 });
+    // Status sudah dicek draf di atas, jadi 0 baris berarti operator lain sedang menerima calon ini.
+    return NextResponse.json({ error: "calon sedang diproses operator lain" }, { status: 409 });
   }
 
   return NextResponse.json({ item: updated as OverlayCalonKejadianRow });

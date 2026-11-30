@@ -83,6 +83,14 @@ export async function POST(
   }
 
   const userId = auth.profile.userId;
+  const lepasKlaim = async () => {
+    await auth.supabase
+      .from("overlay_calon_kejadian")
+      .update({ decided_by: null, decided_at: null })
+      .eq("id", calon.id)
+      .eq("status", "draf")
+      .eq("decided_by", userId);
+  };
   const hasil = await klaimLaluTulis<KejadianOperasiRow>({
     klaim: async () => {
       const { data: claimed, error: claimError } = await auth.supabase
@@ -136,14 +144,7 @@ export async function POST(
       if (insertError || !created) return null;
       return created as KejadianOperasiRow;
     },
-    lepas: async () => {
-      await auth.supabase
-        .from("overlay_calon_kejadian")
-        .update({ decided_by: null, decided_at: null })
-        .eq("id", calon.id)
-        .eq("status", "draf")
-        .eq("decided_by", userId);
-    },
+    lepas: lepasKlaim,
   });
   if (!hasil.ok) {
     return hasil.reason === "sudah_diklaim"
@@ -182,8 +183,14 @@ export async function POST(
     .select("*")
     .maybeSingle();
   if (updateError || !updated) {
-    // Klaim hilang (mis. kedaluwarsa lalu diambil alih atau ditolak): buang kejadian yatim.
-    await auth.supabase.from("kejadian_operasi").delete().eq("id", kejadian.id);
+    // Klaim hilang (mis. kedaluwarsa lalu diambil alih atau ditolak) atau update gagal:
+    // buang kejadian yatim dan lepas klaim agar calon tidak terkunci 120 detik.
+    const { error: cleanupError } = await auth.supabase
+      .from("kejadian_operasi")
+      .delete()
+      .eq("id", kejadian.id);
+    if (cleanupError) console.error("[sik/calon/terima] gagal menghapus kejadian yatim", cleanupError.message);
+    await lepasKlaim();
     return NextResponse.json(
       { error: updateError?.message ?? "calon sudah diputuskan" },
       { status: updateError ? 500 : 409 },

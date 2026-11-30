@@ -121,7 +121,11 @@ export async function POST(req: NextRequest) {
     .select("id");
   if (linkError || !linked || linked.length === 0) {
     // Verifikasi lain menautkan laporan ini lebih dulu: buang kejadian ganda.
-    await auth.supabase.from("kejadian_operasi").delete().eq("id", kejadian.id);
+    const { error: cleanupError } = await auth.supabase
+      .from("kejadian_operasi")
+      .delete()
+      .eq("id", kejadian.id);
+    if (cleanupError) console.error("[sik/verifikasi] gagal menghapus kejadian ganda", cleanupError.message);
     if (linkError) return NextResponse.json({ error: linkError.message }, { status: 500 });
     const { data: current } = await client
       .from("laporan_kejadian")

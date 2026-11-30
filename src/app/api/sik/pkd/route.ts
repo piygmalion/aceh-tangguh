@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireStaffApi } from "@/lib/auth/admin";
 import { canAccessModule, isDesaRole, scopeDesa } from "@/lib/sik/roles";
-import { authorizePkdAksi, PKD_STATUS_ASAL, type PkdAksi, type PkdTugasRef } from "@/lib/sik/pkd-access";
+import { authorizePkdAksi, type PkdAksi, type PkdTugasRef } from "@/lib/sik/pkd-access";
 import { hitungIndeksKetangguhan } from "@/lib/sik/pkd";
 import { rejectCrossOrigin } from "@/lib/security/origin";
 import { createServerClient } from "@/lib/supabase/server";
@@ -126,7 +126,8 @@ export async function POST(req: NextRequest) {
     if (!decision.ok) {
       return { response: NextResponse.json({ error: decision.error }, { status: decision.status }) };
     }
-    return { response: null };
+    // Status yang dibaca dipakai sebagai kunci optimistik pada UPDATE berikutnya.
+    return { response: null, status: String(tugas.status) };
   };
   const statusBerubah = NextResponse.json(
     { error: "status tugas tidak mengizinkan aksi ini" },
@@ -163,7 +164,7 @@ export async function POST(req: NextRequest) {
       .from("pkd_tugas")
       .update({ status: "submitted", submitted_at: new Date().toISOString() })
       .eq("id", tugasId)
-      .in("status", [...PKD_STATUS_ASAL.submit])
+      .eq("status", gated.status)
       .select("id");
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
     if (!data || data.length === 0) return statusBerubah;
@@ -179,7 +180,7 @@ export async function POST(req: NextRequest) {
       .from("pkd_tugas")
       .update({ status })
       .eq("id", tugasId)
-      .in("status", [...PKD_STATUS_ASAL[action]])
+      .eq("status", gated.status)
       .select("id");
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
     if (!data || data.length === 0) return statusBerubah;
@@ -235,7 +236,7 @@ export async function POST(req: NextRequest) {
         finalized_at: new Date().toISOString(),
       })
       .eq("id", tugasId)
-      .in("status", [...PKD_STATUS_ASAL.final])
+      .eq("status", gated.status)
       .select("*")
       .maybeSingle();
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });

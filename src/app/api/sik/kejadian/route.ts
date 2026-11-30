@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireOpsApi } from "@/lib/auth/admin";
+import { createServiceClient } from "@/lib/supabase/server";
 import { matchesKabScope, scopeKabupaten } from "@/lib/sik/roles";
 import { kejadianWizardSchema } from "@/lib/sik/schemas";
 import { rejectCrossOrigin } from "@/lib/security/origin";
@@ -72,8 +73,11 @@ export async function POST(req: NextRequest) {
     header.kabupaten = kabDecision.kab.nama;
   }
 
+  // laporan_kejadian.kejadian_id tidak termasuk GRANT kolom untuk authenticated
+  // (20260904_harden_laporan_auth_select.sql), jadi baca dan tautkan lewat service client.
+  const laporanClient = createServiceClient() ?? auth.supabase;
   if (header.laporan_id) {
-    const { data: laporan, error: laporanError } = await auth.supabase
+    const { data: laporan, error: laporanError } = await laporanClient
       .from("laporan_kejadian")
       .select("kabupaten_kota, kejadian_id")
       .eq("id", header.laporan_id)
@@ -146,7 +150,7 @@ export async function POST(req: NextRequest) {
   }
 
   if (header.laporan_id) {
-    const { error: linkError } = await auth.supabase
+    const { data: linked, error: linkError } = await laporanClient
       .from("laporan_kejadian")
       .update({
         kejadian_id: kejadian.id,
@@ -154,12 +158,17 @@ export async function POST(req: NextRequest) {
         tampil_di_peta: true,
       })
       .eq("id", header.laporan_id)
-      .is("kejadian_id", null);
-    if (linkError) {
-      return NextResponse.json(
-        { error: linkError.message, item: kejadian },
-        { status: 500 },
-      );
+      .is("kejadian_id", null)
+      .select("id");
+    if (linkError || !linked || linked.length === 0) {
+      // Laporan sudah tertaut oleh permintaan lain, atau tautan gagal: buang kejadian baru.
+      const { error: cleanupError } = await auth.supabase
+        .from("kejadian_operasi")
+        .delete()
+        .eq("id", kejadian.id);
+      if (cleanupError) console.error("[sik/kejadian] gagal menghapus kejadian ganda", cleanupError.message);
+      if (linkError) return NextResponse.json({ error: linkError.message }, { status: 500 });
+      return NextResponse.json({ error: "laporan sudah tertaut" }, { status: 409 });
     }
   }
 

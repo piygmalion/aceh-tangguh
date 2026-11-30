@@ -6,6 +6,7 @@ import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { Skeleton } from "@/components/ui/skeleton";
 import { destanaLevelLabel, PKD_REKOMENDASI_GENERIK } from "@/lib/sik/pkd";
+import { PKD_STATUS_ASAL, type PkdAksi } from "@/lib/sik/pkd-access";
 import { TYPE_FLOOR_CLASS } from "@/lib/type-floor";
 import { cn } from "@/lib/utils";
 
@@ -36,13 +37,23 @@ type Jawaban = {
 
 export function DestanaAdminPanel({
   isDesa,
+  isKab = false,
   isPenilai,
+  isProvinsi = false,
   kodeDesa,
 }: {
   isDesa: boolean;
+  /** admin_kabkota: boleh mengisi/mengirim tugas desa di kabnya (server memeriksa pemilik). */
+  isKab?: boolean;
   isPenilai: boolean;
+  /** Provinsi/super: satu-satunya yang boleh membuka kembali tugas final. */
+  isProvinsi?: boolean;
   kodeDesa: string | null;
 }) {
+  const boleh = (aksi: PkdAksi, status: string) => PKD_STATUS_ASAL[aksi].includes(status);
+  const bolehBuka = (status: string) =>
+    status === "final" ? isProvinsi : isPenilai && boleh("buka", status);
+  const bolehIsi = isDesa || isKab || isProvinsi;
   const [tugas, setTugas] = useState<Tugas[]>([]);
   const [pertanyaan, setPertanyaan] = useState<Pertanyaan[]>([]);
   const [jawaban, setJawaban] = useState<Jawaban[]>([]);
@@ -78,7 +89,12 @@ export function DestanaAdminPanel({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
-    if (!res.ok) setError("Aksi gagal");
+    if (res.ok) {
+      setError(null);
+    } else {
+      const detail = (await res.json().catch(() => null)) as { error?: unknown } | null;
+      setError(typeof detail?.error === "string" ? `Aksi gagal: ${detail.error}` : "Aksi gagal");
+    }
     await load();
   }
 
@@ -165,31 +181,33 @@ export function DestanaAdminPanel({
                     >
                       {active === row.id ? "Tutup" : "Indikator"}
                     </Button>
-                    {isDesa && (row.status === "draft" || row.status === "returned") ? (
+                    {bolehIsi && boleh("submit", row.status) ? (
                       <Button size="sm" onClick={() => void action({ action: "submit", tugas_id: row.id })}>
                         Submit mandiri
                       </Button>
                     ) : null}
-                    {isPenilai ? (
-                      <>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => void action({ action: "buka", tugas_id: row.id })}
-                        >
-                          Buka
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => void action({ action: "kunci", tugas_id: row.id })}
-                        >
-                          Kunci
-                        </Button>
-                        <Button size="sm" onClick={() => void action({ action: "final", tugas_id: row.id })}>
-                          Finalisasi
-                        </Button>
-                      </>
+                    {bolehBuka(row.status) ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => void action({ action: "buka", tugas_id: row.id })}
+                      >
+                        Buka
+                      </Button>
+                    ) : null}
+                    {isPenilai && boleh("kunci", row.status) ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => void action({ action: "kunci", tugas_id: row.id })}
+                      >
+                        Kunci
+                      </Button>
+                    ) : null}
+                    {isPenilai && boleh("final", row.status) ? (
+                      <Button size="sm" onClick={() => void action({ action: "final", tugas_id: row.id })}>
+                        Finalisasi
+                      </Button>
                     ) : null}
                   </div>
                 </div>
@@ -223,7 +241,7 @@ export function DestanaAdminPanel({
                               <input
                                 type="checkbox"
                                 checked={Boolean(ans?.ya)}
-                                disabled={row.status === "locked" || row.status === "final"}
+                                disabled={!bolehIsi || !boleh("jawab", row.status)}
                                 onChange={(e) => {
                                   void action({
                                     action: "jawab",
@@ -235,7 +253,7 @@ export function DestanaAdminPanel({
                               />
                               Ya
                             </label>
-                            {isPenilai && ans ? (
+                            {isPenilai && ans && boleh("evaluasi", row.status) ? (
                               <>
                                 <Button
                                   size="sm"
