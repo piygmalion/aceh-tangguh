@@ -165,7 +165,7 @@ export function DestanaAdminPanel({
                     >
                       {active === row.id ? "Tutup" : "Indikator"}
                     </Button>
-                    {isDesa ? (
+                    {isDesa && (row.status === "draft" || row.status === "returned") ? (
                       <Button size="sm" onClick={() => void action({ action: "submit", tugas_id: row.id })}>
                         Submit mandiri
                       </Button>
