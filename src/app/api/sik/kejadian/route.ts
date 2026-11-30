@@ -4,7 +4,8 @@ import { matchesKabScope, scopeKabupaten } from "@/lib/sik/roles";
 import { kejadianWizardSchema } from "@/lib/sik/schemas";
 import { rejectCrossOrigin } from "@/lib/security/origin";
 import { allocateKib, resolveTarikh } from "@/lib/sik/kejadian-write";
-import { findKabupaten, memenuhiAmbangBatas } from "@/lib/sik/juklak";
+import { memenuhiAmbangBatas } from "@/lib/sik/juklak";
+import { resolveKejadianKabWrite } from "@/lib/sik/kejadian-scope";
 import type { KejadianDampakRow, KejadianOperasiRow } from "@/lib/sik/db-tables";
 
 export const dynamic = "force-dynamic";
@@ -61,16 +62,21 @@ export async function POST(req: NextRequest) {
   }
 
   const { lokasi, fase_data: _fase, is_bencana: _flag, ...header } = parsed.data;
-  const kabScope = scopeKabupaten(auth.profile);
-  if (kabScope && !header.kode_kabupaten) header.kode_kabupaten = kabScope;
-
-  const kab = findKabupaten(header.kode_kabupaten ?? header.kabupaten ?? "");
-  if (kab) {
-    header.kode_kabupaten = kab.kode;
-    header.kabupaten = kab.nama;
+  const kabDecision = resolveKejadianKabWrite(auth.profile, header);
+  if (!kabDecision.ok) {
+    return NextResponse.json({ error: kabDecision.error }, { status: kabDecision.status });
+  }
+  if (kabDecision.kab) {
+    header.kode_kabupaten = kabDecision.kab.kode;
+    header.kabupaten = kabDecision.kab.nama;
   }
 
-  const tarikh = resolveTarikh(header.waktu_kejadian, header.tarikh);
+  let tarikh: string;
+  try {
+    tarikh = resolveTarikh(header.waktu_kejadian, header.tarikh);
+  } catch {
+    return NextResponse.json({ error: "waktu_kejadian tidak valid" }, { status: 400 });
+  }
   let kib: string | null = null;
   let kibIndex: number | null = null;
   try {
