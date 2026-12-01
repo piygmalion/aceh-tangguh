@@ -519,7 +519,7 @@ select.field-input {
 }
 
 .jenis-chip:hover {
-  border-color: color-mix(in srgb, var(--accent-soft) 40%, transparent);
+  border-color: var(--text-dim);
   color: var(--text);
 }
 
@@ -731,7 +731,7 @@ a:focus-visible {
 }
 
 .panduan-tour-highlight {
-  outline: 2px solid var(--accent-soft);
+  outline: 2px solid var(--eyebrow);
   outline-offset: 6px;
   border-radius: 1rem;
   transition: outline-color 0.3s ease;
@@ -1147,6 +1147,13 @@ html[data-theme="dark"] a.text-\[var\(--primary\)\],
 html[data-theme="dark"] a.hover\:text-primary:hover,
 html[data-theme="dark"] a.hover\:text-\[var\(--primary\)\]:hover {
   text-decoration-line: underline;
+}
+
+/* Dark theme: --danger (#c8102e) as text is 2.96:1 on #1a1a1a. Danger text keeps
+   its red meaning with the light red #f25563 (5.18:1 on #1a1a1a, 5.15:1 on #3a0610).
+   Fills keep #c8102e. */
+html[data-theme="dark"] .text-\[var\(--danger\)\] {
+  color: #f25563;
 }
 
 @layer base {

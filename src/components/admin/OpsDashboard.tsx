@@ -318,7 +318,7 @@ export function OpsDashboard({
                   className={cn(
                     "h-full border p-4",
                     INTERACTIVE_SURFACE,
-                    idle ? "opacity-70" : "border-[var(--glass-border)]",
+                    idle ? "border-dashed border-[var(--glass-border)]" : "border-[var(--glass-border)]",
                   )}
                 >
                   <div data-testid={feed.id === "logistik" ? "ops-module-logistik" : undefined}>

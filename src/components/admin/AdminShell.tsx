@@ -115,12 +115,14 @@ export function AdminShell({
           <p className={cn("px-2 pb-2 text-[var(--text-dim)]", TYPE_KICKER_CLASS)}>
             {t("console")}
           </p>
-          <p className="mb-3 truncate px-2 text-sm">
-            {profile.displayName || profile.email}
-            <span className={cn("ml-2 rounded-full bg-[var(--primary-dim)] px-2 py-0.5 font-semibold text-[var(--primary)]", TYPE_KICKER_CLASS)}>
+          <div className="mb-3 px-2">
+            <p className="truncate text-sm" title={profile.displayName || profile.email || undefined}>
+              {profile.displayName || profile.email}
+            </p>
+            <span className={cn("mt-1 inline-flex rounded-full bg-[var(--primary-dim)] px-2 py-0.5 font-semibold text-[var(--link)]", TYPE_KICKER_CLASS)}>
               {t(roleKey(profile.role))}
             </span>
-          </p>
+          </div>
           <nav className="flex gap-1 overflow-x-auto md:flex-col md:overflow-visible" aria-label={t("console")}>
             {visible.map((item) => {
               const Icon = item.icon;
@@ -131,8 +133,8 @@ export function AdminShell({
                   href={item.href}
                   className={`inline-flex w-max max-w-full shrink-0 items-start gap-2 rounded-xl px-3 py-2 text-left text-sm leading-snug transition md:w-full ${
                     active
-                      ? "bg-[var(--primary-dim)] font-medium text-[var(--primary)]"
-                      : "text-[var(--text-dim)] hover:bg-[var(--primary-dim)] hover:text-[var(--primary)]"
+                      ? "bg-[var(--primary-dim)] font-medium text-[var(--link)]"
+                      : "text-[var(--text-dim)] hover:bg-[var(--primary-dim)] hover:text-[var(--link)]"
                   }`}
                 >
                   <Icon size={16} className="mt-0.5 shrink-0" />

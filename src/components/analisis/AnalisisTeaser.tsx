@@ -109,7 +109,7 @@ export function AnalisisTeaser({ filters }: { filters: TeaserFilters }) {
 
 function TeaserKpi({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-[var(--glass-border)] bg-[var(--bg-muted)]/40 px-3 py-3">
+    <div className="rounded-xl border border-[var(--glass-border)] bg-[color:color-mix(in_srgb,var(--bg-muted)_40%,transparent)] px-3 py-3">
       <div className={cn("text-[var(--text-dim)]", TYPE_KICKER_CLASS)}>{label}</div>
       <div className="mt-1 text-xl font-semibold tabular-nums">{value}</div>
     </div>

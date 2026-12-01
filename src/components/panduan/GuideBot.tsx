@@ -619,7 +619,7 @@ export function GuideBot() {
                 <button
                   type="button"
                   onClick={dismissBubble}
-                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[var(--text-dim)] hover:bg-[var(--primary-dim)] hover:text-[var(--primary)]"
+                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[var(--text-dim)] hover:bg-[var(--primary-dim)] hover:text-[var(--link)]"
                   aria-label={t("dismissInvite")}
                 >
                   <X size={14} />

@@ -82,7 +82,7 @@ export function PetaPanel() {
                   className="flex h-full items-start gap-3.5 rounded-2xl border border-[var(--border)] bg-[var(--bg-raised)] p-4 transition hover:border-[var(--primary)] hover:shadow-[var(--shadow)]"
                 >
                   <span
-                    className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[var(--primary-dim)] text-[var(--primary)]"
+                    className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[var(--primary-dim)] text-[var(--link)]"
                     aria-hidden
                   >
                     <Icon size={17} strokeWidth={2} />

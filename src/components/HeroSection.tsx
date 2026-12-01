@@ -119,7 +119,7 @@ function HeroStatusPanel() {
       className="w-full shrink-0 border border-white/10 p-5 lg:w-[320px]"
     >
       <div className="mb-4 flex items-start justify-between gap-3">
-        <p className={cn("mb-0 text-[var(--accent-soft)]", TYPE_KICKER_CLASS)}>
+        <p className={cn("mb-0 text-white/80", TYPE_KICKER_CLASS)}>
           {t("statusTitle")}
         </p>
         <span className="type-stamp shrink-0 text-[0.8125rem] text-white/40">
@@ -228,13 +228,13 @@ export function HeroSection() {
             <div className="max-w-3xl">
               <BlurFade delay={0.05} inView>
                 <div className="mb-5 flex flex-wrap items-center gap-3">
-                  <p className={cn("mb-0 text-[var(--accent-soft)]", TYPE_KICKER_CLASS)}>
+                  <p className={cn("mb-0 text-white/80", TYPE_KICKER_CLASS)}>
                     {t("kicker")}
                   </p>
                   <Badge
                     variant="outline"
                     className={cn(
-                      "gap-2 rounded-full border-[var(--awas)]/40 bg-[var(--awas)]/20 px-3 py-1 font-semibold text-[#F7F7F4]",
+                      "gap-2 rounded-full border-[color:color-mix(in_srgb,var(--awas)_40%,transparent)] bg-[color:color-mix(in_srgb,var(--awas)_20%,transparent)] px-3 py-1 font-semibold text-[#F7F7F4]",
                       TYPE_FLOOR_CLASS
                     )}
                   >

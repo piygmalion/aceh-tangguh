@@ -389,7 +389,7 @@ function RowBlock({
         </td>
       </tr>
       {open && panelKind === "terima" ? (
-        <tr className="border-t border-[var(--border)] bg-[var(--primary-dim)]/30">
+        <tr className="border-t border-[var(--border)] bg-[color:color-mix(in_srgb,var(--primary-dim)_30%,transparent)]">
           <td colSpan={8} className="px-2 py-4">
             <p className="font-medium">{t("formTerimaTitle")}</p>
             <div className="mt-3 grid gap-3 md:grid-cols-2">
@@ -488,7 +488,7 @@ function RowBlock({
         </tr>
       ) : null}
       {open && panelKind === "tolak" ? (
-        <tr className="border-t border-[var(--border)] bg-[var(--primary-dim)]/30">
+        <tr className="border-t border-[var(--border)] bg-[color:color-mix(in_srgb,var(--primary-dim)_30%,transparent)]">
           <td colSpan={8} className="px-2 py-4">
             <p className="font-medium">{t("formTolakTitle")}</p>
             <label className="mt-3 block text-sm">

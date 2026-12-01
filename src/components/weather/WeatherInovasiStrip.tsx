@@ -82,7 +82,7 @@ export function WeatherInovasiStrip() {
               {points.map((row) => (
                 <li
                   key={row.slug}
-                  className="flex flex-col gap-0.5 rounded-lg border border-[var(--glass-border)] bg-[var(--bg-muted)]/40 px-3 py-2"
+                  className="flex flex-col gap-0.5 rounded-lg border border-[var(--glass-border)] bg-[color:color-mix(in_srgb,var(--bg-muted)_40%,transparent)] px-3 py-2"
                 >
                   <p className={cn("font-medium text-[var(--text)]", TYPE_FLOOR_CLASS)}>
                     {row.kabupaten_kota}

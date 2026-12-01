@@ -402,7 +402,7 @@ export function AnggaranDashboard() {
                   aria-selected={view === key}
                   className={`rounded-full px-3 py-1.5 transition ${
                     view === key
-                      ? "bg-[var(--primary-dim)] font-medium text-[var(--primary)]"
+                      ? "bg-[var(--primary-dim)] font-medium text-[var(--link)]"
                       : "text-[var(--text-dim)] hover:text-[var(--text)]"
                   }`}
                   onClick={() => {
@@ -555,8 +555,8 @@ export function AnggaranDashboard() {
               </div>
             </div>
             <div className="rounded-xl bg-[var(--primary-dim)] px-2 py-2">
-              <div className="text-[var(--primary)]">2026</div>
-              <div className="mt-0.5 font-semibold text-[var(--primary)]">
+              <div className="text-[var(--link)]">2026</div>
+              <div className="mt-0.5 font-semibold text-[var(--link)]">
                 {yoy?.kegiatan_2026 ?? "—"} {t("kpi.kegiatanSub")}
               </div>
             </div>
@@ -704,7 +704,7 @@ function FragmentRow({
   return (
     <>
       <tr
-        className="cursor-pointer border-t border-[var(--glass-border)] transition hover:bg-[var(--primary-dim)]/40"
+        className="cursor-pointer border-t border-[var(--glass-border)] transition hover:bg-[color:color-mix(in_srgb,var(--primary-dim)_40%,transparent)]"
         onClick={onToggle}
       >
         <td className="px-4 py-3">
@@ -729,7 +729,7 @@ function FragmentRow({
         </td>
       </tr>
       {open ? (
-        <tr className="border-t border-[var(--glass-border)] bg-[var(--bg-muted)]/60">
+        <tr className="border-t border-[var(--glass-border)] bg-[color:color-mix(in_srgb,var(--bg-muted)_60%,transparent)]">
           <td colSpan={5} className="px-4 py-4">
             <div className="grid gap-3 md:grid-cols-2">
               <div>

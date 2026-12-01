@@ -50,12 +50,12 @@ export function TransparencySection() {
           sizes="40vw"
           className="object-cover object-left"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[var(--bg)] via-[var(--bg)]/80 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[var(--bg)] via-[color:color-mix(in_srgb,var(--bg)_80%,transparent)] to-transparent" />
       </div>
 
       <BlurFade inView>
         <div className="relative max-w-2xl">
-          <p className="type-kicker mb-2 text-[var(--accent-soft)]">{t("kicker")}</p>
+          <p className="type-kicker mb-2 text-[var(--eyebrow)]">{t("kicker")}</p>
           <h2 className="section-h2">
             {t("heading")}
           </h2>

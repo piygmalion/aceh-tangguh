@@ -247,7 +247,7 @@ export function KegiatanSlideshow() {
 
       {canCycle ? (
         <div
-          className="flex flex-wrap items-center justify-center gap-2 bg-[var(--bg-raised)]/80 px-4 py-3"
+          className="flex flex-wrap items-center justify-center gap-2 bg-[color:color-mix(in_srgb,var(--bg-raised)_80%,transparent)] px-4 py-3"
           role="tablist"
           aria-label={t("kegiatanAria")}
         >
@@ -263,7 +263,7 @@ export function KegiatanSlideshow() {
                 "h-2 rounded-full transition-all",
                 i === index
                   ? "w-6 bg-[var(--primary)]"
-                  : "w-2 bg-[var(--text-dim)]/40 hover:bg-[var(--text-dim)]",
+                  : "w-2 bg-[color:color-mix(in_srgb,var(--text-dim)_40%,transparent)] hover:bg-[var(--text-dim)]",
               )}
             />
           ))}

@@ -78,7 +78,7 @@ export function Figure({
   return (
     <p className={cn("flex items-baseline gap-1.5 font-semibold", toneClass)}>
       {prefix ? (
-        <span className={cn("text-[0.8125rem] font-medium", adjunct ?? "opacity-70")}>{prefix}</span>
+        <span className={cn("text-[0.8125rem] font-medium", adjunct)}>{prefix}</span>
       ) : null}
       <span className={cn(sizeClass, size !== "xl" && "leading-[1.12] tracking-[-0.04em]")}>
         <StatNumber value={value} decimals={decimals} />
@@ -87,7 +87,7 @@ export function Figure({
         <span
           className={cn(
             "text-[0.8125rem] font-medium uppercase tracking-[0.08em]",
-            adjunct ?? "opacity-65",
+            adjunct,
           )}
         >
           {unit}

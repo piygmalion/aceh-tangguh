@@ -348,7 +348,7 @@ export function WeatherStrip() {
   return (
     <section
       id="cuaca"
-      className="scroll-mt-28 border-y border-[var(--glass-border)] bg-[var(--bg-raised)]/60 px-4 py-8 backdrop-blur-sm"
+      className="scroll-mt-28 border-y border-[var(--glass-border)] bg-[color:color-mix(in_srgb,var(--bg-raised)_60%,transparent)] px-4 py-8 backdrop-blur-sm"
     >
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

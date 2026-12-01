@@ -17,7 +17,7 @@ export default async function AdminDeniedPage() {
         ) : null}
         <Link
           href="/"
-          className="mt-6 inline-flex rounded-full bg-[var(--primary-dim)] px-4 py-2 text-sm font-medium text-[var(--primary)]"
+          className="mt-6 inline-flex rounded-full bg-[var(--primary-dim)] px-4 py-2 text-sm font-medium text-[var(--link)]"
         >
           {t("backHome")}
         </Link>

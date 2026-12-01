@@ -22,7 +22,7 @@ export function ReportChoiceHub() {
           href="/lapor/kejadian"
           className="glass flex min-h-[280px] flex-col rounded-2xl border border-[var(--glass-border)] p-6 transition hover:!border-[color-mix(in_srgb,var(--accent)_50%,transparent)] md:p-7"
         >
-          <div className="mb-5 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--accent)]/30 bg-[var(--accent-dim)] text-[var(--accent)]">
+          <div className="mb-5 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[color:color-mix(in_srgb,var(--accent)_30%,transparent)] bg-[var(--accent-dim)] text-[var(--accent)]">
             <AlertTriangle size={20} />
           </div>
           <h2 className="text-lg font-semibold tracking-tight">{t("kejadianTitle")}</h2>
@@ -36,9 +36,9 @@ export function ReportChoiceHub() {
         </Link>
         <Link
           href="/lapor/penanganan"
-          className="glass flex min-h-[280px] flex-col rounded-2xl border border-[var(--glass-border)] p-6 transition hover:border-[var(--accent-soft)]/50 md:p-7"
+          className="glass flex min-h-[280px] flex-col rounded-2xl border border-[var(--glass-border)] p-6 transition hover:border-[color:color-mix(in_srgb,var(--primary)_50%,transparent)] md:p-7"
         >
-          <div className="mb-5 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--accent-soft)]/30 bg-[var(--accent-soft)]/15 text-[var(--accent-soft)]">
+          <div className="mb-5 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[color:color-mix(in_srgb,var(--primary)_30%,transparent)] bg-[var(--primary-dim)] text-[var(--eyebrow)]">
             <ClipboardCheck size={20} />
           </div>
           <h2 className="text-lg font-semibold tracking-tight">{t("penangananTitle")}</h2>

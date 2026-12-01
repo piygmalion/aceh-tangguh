@@ -480,7 +480,7 @@ export function KejadianTable() {
         <div className="overflow-x-auto">
           <table className="min-w-[960px] w-full border-collapse text-left text-sm">
             <thead>
-              <tr className={cn("border-b border-[var(--glass-border)] bg-[var(--bg-muted)]/40 text-[var(--text-dim)]", TYPE_KICKER_CLASS)}>
+              <tr className={cn("border-b border-[var(--glass-border)] bg-[color:color-mix(in_srgb,var(--bg-muted)_40%,transparent)] text-[var(--text-dim)]", TYPE_KICKER_CLASS)}>
                 <th className="px-3 py-3 font-semibold">{t("cols.no")}</th>
                 <th className="px-3 py-3 font-semibold">{t("cols.bencana")}</th>
                 <th className="px-3 py-3 font-semibold">{t("cols.waktu")}</th>
@@ -518,7 +518,7 @@ export function KejadianTable() {
                   return (
                     <tr
                       key={row.id}
-                      className="border-b border-[var(--glass-border)]/70 align-top transition hover:bg-[var(--primary-dim)]/40"
+                      className="border-b border-[color:color-mix(in_srgb,var(--glass-border)_70%,transparent)] align-top transition hover:bg-[color:color-mix(in_srgb,var(--primary-dim)_40%,transparent)]"
                     >
                       <td className="px-3 py-3 tabular-nums text-[var(--text-dim)]">
                         {no}
