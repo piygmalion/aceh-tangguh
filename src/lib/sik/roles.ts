@@ -51,10 +51,17 @@ export function overlayFromRows(
   rows: Array<{ role: string; module: string; allowed: boolean }>,
 ): RoleModuleOverlay {
   const map = new Map<string, boolean>();
+  const dariBarisPersis = new Set<string>();
   for (const row of rows) {
     const role = normalizedRole(row.role as AdminRole);
     if (!role || !SIK_MODULES.includes(row.module as SikModule)) continue;
-    map.set(roleModuleKey(role, row.module as SikModule), row.allowed);
+    const key = roleModuleKey(role, row.module as SikModule);
+    // Baris peran persis (mis. admin_provinsi) selalu menang atas baris alias lama
+    // ('admin'), apa pun urutan baris dari database. Sama dengan sik_can di SQL.
+    const persis = row.role === role;
+    if (!persis && dariBarisPersis.has(key)) continue;
+    if (persis) dariBarisPersis.add(key);
+    map.set(key, row.allowed);
   }
   return map;
 }

@@ -59,7 +59,9 @@ function nowJam() {
   return `${h}:${m}`;
 }
 
-const empty: Draft = {
+// Fungsi, bukan konstanta modul: tanggal dan jam bawaan dihitung saat wizard dibuka,
+// bukan sekali saat modul dimuat (tab yang terbuka lama dulu memakai tanggal basi).
+const draftKosong = (): Draft => ({
   kode_jenis: "",
   jenis_bencana: "",
   nama_kejadian: "",
@@ -84,7 +86,7 @@ const empty: Draft = {
   sebaran_dampak: "",
   himbauan: "",
   personil_terlibat: "",
-};
+});
 
 function Field({
   label,
@@ -113,7 +115,7 @@ export function KejadianWizard({
 }) {
   const router = useRouter();
   const [step, setStep] = useState(1);
-  const [draft, setDraft] = useState<Draft>({ ...empty, ...initial });
+  const [draft, setDraft] = useState<Draft>(() => ({ ...draftKosong(), ...initial }));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -135,11 +137,19 @@ export function KejadianWizard({
   }
 
   function captureGps() {
-    if (!navigator.geolocation) return;
-    navigator.geolocation.getCurrentPosition((pos) => {
-      set("latitude", String(pos.coords.latitude.toFixed(6)));
-      set("longitude", String(pos.coords.longitude.toFixed(6)));
-    });
+    if (!navigator.geolocation) {
+      setError("Peramban ini tidak mendukung GPS. Isi koordinat secara manual.");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setError(null);
+        set("latitude", String(pos.coords.latitude.toFixed(6)));
+        set("longitude", String(pos.coords.longitude.toFixed(6)));
+      },
+      () => setError("Lokasi GPS gagal diambil. Izinkan akses lokasi atau isi koordinat manual."),
+      { enableHighAccuracy: true, timeout: 15000 },
+    );
   }
 
   const kibPreview = useMemo(() => {

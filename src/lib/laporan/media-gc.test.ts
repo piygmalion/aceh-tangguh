@@ -43,15 +43,36 @@ test("findOrphanMediaPaths skips young and referenced objects", () => {
 
 test("fetchAllJawaban reads past a server max_rows cap smaller than the page size", async () => {
   const { fetchAllJawaban } = await import("./media-gc");
-  const all = Array.from({ length: 2300 }, (_, i) => ({ jawaban_json: { foto: `kejadian/foto/${i}.jpg` } }));
+  const all = Array.from({ length: 2300 }, (_, i) => ({
+    id: String(i).padStart(5, "0"),
+    jawaban_json: { foto: `kejadian/foto/${i}.jpg` },
+  }));
   const SERVER_MAX_ROWS = 500;
-  const calls: Array<[number, number]> = [];
-  const rows = await fetchAllJawaban(async (from, to) => {
-    calls.push([from, to]);
-    return { data: all.slice(from, Math.min(to + 1, from + SERVER_MAX_ROWS)), error: null };
+  const rows = await fetchAllJawaban(async (afterId, limit) => {
+    const sisa = all.filter((r) => afterId === null || r.id > afterId);
+    return { data: sisa.slice(0, Math.min(limit, SERVER_MAX_ROWS)), error: null };
   });
   assert.equal(rows.length, 2300);
-  assert.deepEqual(calls.at(-1)?.[0], 2300);
+});
+
+test("fetchAllJawaban (keyset) does not skip rows when an earlier row is deleted mid-run", async () => {
+  const { fetchAllJawaban } = await import("./media-gc");
+  const all = Array.from({ length: 6 }, (_, i) => ({
+    id: `id${i}`,
+    jawaban_json: { foto: `kejadian/foto/${i}.jpg` },
+  }));
+  let calls = 0;
+  const rows = await fetchAllJawaban(async (afterId, limit) => {
+    calls += 1;
+    // Setelah halaman pertama, baris id0 dihapus. Offset akan melewatkan id3.
+    if (calls === 2) all.splice(0, 1);
+    const sisa = all.filter((r) => afterId === null || r.id > afterId);
+    return { data: sisa.slice(0, limit), error: null };
+  }, 3);
+  assert.deepEqual(
+    rows.map((r) => (r.jawaban_json as { foto: string }).foto),
+    [0, 1, 2, 3, 4, 5].map((i) => `kejadian/foto/${i}.jpg`),
+  );
 });
 
 test("fetchAllJawaban throws when a page fails, so GC deletes nothing", async () => {
@@ -61,7 +82,7 @@ test("fetchAllJawaban throws when a page fails, so GC deletes nothing", async ()
     fetchAllJawaban(async () => {
       n += 1;
       return n === 1
-        ? { data: [{ jawaban_json: null }], error: null }
+        ? { data: [{ id: "a", jawaban_json: null }], error: null }
         : { data: null, error: { message: "timeout" } };
     }),
     /timeout/,

@@ -98,6 +98,25 @@ async function simpanLaporanTransaksional(
   if (error) throw new LaporanSimpanError(error.message);
 }
 
+/** Laporan sudah tersimpan; gagal antre WA tidak boleh membuat warga melihat galat. */
+async function antreWaTerimaLaporan(
+  laporanTipe: "kejadian" | "penanganan",
+  laporanId: string,
+  telepon: string,
+  payload: Record<string, unknown>,
+) {
+  try {
+    await queueWaNotification(laporanTipe, laporanId, telepon, "laporan_submitted", payload);
+  } catch (err) {
+    console.error(
+      "[laporan] notifikasi WA laporan masuk gagal diantre",
+      laporanTipe,
+      laporanId,
+      err instanceof Error ? err.message : String(err),
+    );
+  }
+}
+
 export async function queueWaNotification(
   laporanTipe: "kejadian" | "penanganan",
   laporanId: string,
@@ -116,7 +135,8 @@ export async function queueWaNotification(
     status: "pending" as const,
   };
   if (writer.kind === "supabase") {
-    await writer.client.from("notifikasi_wa").insert(row);
+    const { error } = await writer.client.from("notifikasi_wa").insert(row);
+    if (error) throw new Error(`antre notifikasi WA: ${error.message}`);
   } else {
     await fileStoreQueueWa({
       ...row,
@@ -180,7 +200,7 @@ export async function submitKejadian(body: KejadianSubmit) {
   }
 
   if (body.pelapor.telepon) {
-    await queueWaNotification("kejadian", id, body.pelapor.telepon, "laporan_submitted", {
+    await antreWaTerimaLaporan("kejadian", id, body.pelapor.telepon, {
       nomor_laporan: nomor,
       jenis: body.jenis_bencana,
     });
@@ -258,7 +278,7 @@ export async function submitPenanganan(body: PenangananSubmit) {
   }
 
   if (body.pelapor.telepon) {
-    await queueWaNotification("penanganan", id, body.pelapor.telepon, "laporan_submitted", {
+    await antreWaTerimaLaporan("penanganan", id, body.pelapor.telepon, {
       nomor_laporan: nomor,
       tipe: body.tipe_laporan,
     });

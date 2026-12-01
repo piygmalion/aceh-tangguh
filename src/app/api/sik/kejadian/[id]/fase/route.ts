@@ -63,6 +63,10 @@ export async function POST(
   }
 
   const next = parsed.data.fase_data;
+  if (item.fase_data === "statis" && next === "statis") {
+    // Mengunci ulang dulu membangun ulang rekap dan menambah baris "diterima" kedua.
+    return NextResponse.json({ error: "Kejadian sudah terkunci statis" }, { status: 409 });
+  }
   if (next === "statis" && !canLockStatis(auth.profile)) {
     return NextResponse.json({ error: "Hanya walidata provinsi yang mengunci data statis" }, { status: 403 });
   }
@@ -102,11 +106,23 @@ export async function POST(
     .from("kejadian_operasi")
     .update(patch)
     .eq("id", params.id)
+    // Hanya bila fase belum diubah orang lain sejak dibaca, supaya audit tidak ganda.
+    .eq("fase_data", item.fase_data)
     .select("*")
     .maybeSingle();
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   // RLS bisa menyaring UPDATE menjadi 0 baris tanpa error; jangan laporkan sukses.
-  if (!updated) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  if (!updated) {
+    const { data: kini } = await auth.supabase
+      .from("kejadian_operasi")
+      .select("fase_data")
+      .eq("id", params.id)
+      .maybeSingle();
+    if (kini && kini.fase_data !== item.fase_data) {
+      return NextResponse.json({ error: "Fase kejadian baru saja diubah. Muat ulang." }, { status: 409 });
+    }
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  }
 
   if (next === "statis") {
     const { error: validasiError } = await insertSdbValidasi(auth.supabase, {
@@ -120,7 +136,8 @@ export async function POST(
         { status: 500 }
       );
     }
-  } else if (item.fase_data === "statis" && next === "diajukan") {
+  } else if (item.fase_data === "statis") {
+    // Setiap buka kunci dicatat, termasuk statis→dinamis dari tombol "Buka kunci".
     const { error: validasiError } = await insertSdbValidasi(auth.supabase, {
       kejadian_id: params.id,
       status: "dikembalikan",

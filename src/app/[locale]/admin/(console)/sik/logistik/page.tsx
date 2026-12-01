@@ -18,9 +18,9 @@ export default async function SikLogistikPage() {
       <SikResourceManager resource="personil" title="Personil" fields={["nama", "jabatan", "keahlian", "kabupaten", "kode_kabupaten", "status"]} />
       <SikResourceManager resource="peralatan" title="Peralatan" fields={["nama", "kategori", "jumlah", "satuan", "kondisi", "kabupaten"]} />
       <SikResourceManager resource="kebutuhan" title="Kebutuhan dasar" fields={["nama", "kategori", "stok", "satuan", "kabupaten"]} />
-      <SikResourceManager resource="distPersonil" title="Distribusi personil" fields={["kejadian_id", "personil_id", "mulai", "selesai"]} />
-      <SikResourceManager resource="distPeralatan" title="Distribusi peralatan" fields={["kejadian_id", "peralatan_id", "jumlah"]} />
-      <SikResourceManager resource="distKebutuhan" title="Distribusi kebutuhan" fields={["kejadian_id", "kebutuhan_id", "jumlah"]} />
+      <SikResourceManager resource="distPersonil" parentFilter="kejadian_id" title="Distribusi personil" fields={["kejadian_id", "personil_id", "mulai", "selesai"]} />
+      <SikResourceManager resource="distPeralatan" parentFilter="kejadian_id" title="Distribusi peralatan" fields={["kejadian_id", "peralatan_id", "jumlah"]} />
+      <SikResourceManager resource="distKebutuhan" parentFilter="kejadian_id" title="Distribusi kebutuhan" fields={["kejadian_id", "kebutuhan_id", "jumlah"]} />
     </div>
   );
 }

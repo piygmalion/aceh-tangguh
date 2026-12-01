@@ -12,6 +12,18 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 const BATCH = 25;
+/**
+ * Klaim baris sebelum kirim, supaya dua pemanggilan cron yang tumpang tindih tidak
+ * mengirim pesan yang sama dua kali. Tabel hanya mengenal status pending/sent/failed/
+ * skipped, jadi klaim memakai sent_at sebagai sewa: baris pending dengan sent_at terisi
+ * sedang dikirim. Sewa yang lebih tua dari batas ini dianggap macet dan boleh diambil lagi.
+ */
+const SEWA_KLAIM_MS = 10 * 60 * 1000;
+
+function filterBelumDiklaim(nowMs: number): string {
+  const batas = new Date(nowMs - SEWA_KLAIM_MS).toISOString();
+  return `sent_at.is.null,sent_at.lt.${batas}`;
+}
 
 export async function POST(request: Request) {
   const secret = process.env.LAPORAN_CRON_SECRET;
@@ -31,6 +43,7 @@ export async function POST(request: Request) {
     .from("notifikasi_wa")
     .select("id, laporan_tipe, laporan_id, nomor_tujuan_enc, template_kode, payload_json, status, created_at, sent_at")
     .eq("status", "pending")
+    .or(filterBelumDiklaim(Date.now()))
     .order("created_at", { ascending: true })
     .limit(BATCH);
 
@@ -43,7 +56,26 @@ export async function POST(request: Request) {
   let failed = 0;
   const errors: string[] = [];
 
+  let skippedClaimed = 0;
+
   for (const row of rows) {
+    const { data: klaim, error: klaimError } = await supabase
+      .from("notifikasi_wa")
+      .update({ sent_at: new Date().toISOString() })
+      .eq("id", row.id)
+      .eq("status", "pending")
+      .or(filterBelumDiklaim(Date.now()))
+      .select("id");
+    if (klaimError) {
+      failed += 1;
+      errors.push(`${row.id}: klaim gagal: ${klaimError.message}`);
+      continue;
+    }
+    if (!klaim?.length) {
+      skippedClaimed += 1;
+      continue;
+    }
+
     try {
       let phone: string | null = null;
       try {
@@ -66,11 +98,20 @@ export async function POST(request: Request) {
       const message = buildWhatsAppMessage(row.template_kode, payload);
       await sendWhatsAppGateway(phone!, message);
 
-      await supabase
-        .from("notifikasi_wa")
-        .update({ status: "sent", sent_at: new Date().toISOString() })
-        .eq("id", row.id);
       sent += 1;
+      const tandai = () =>
+        supabase
+          .from("notifikasi_wa")
+          .update({ status: "sent", sent_at: new Date().toISOString() })
+          .eq("id", row.id);
+      const { error: tandaiError } = await tandai();
+      if (tandaiError) {
+        const ulang = await tandai();
+        if (ulang.error) {
+          console.error("[laporan-wa] pesan terkirim tetapi status gagal ditandai", row.id, ulang.error.message);
+          errors.push(`${row.id}: terkirim, status gagal ditandai: ${ulang.error.message}`);
+        }
+      }
     } catch (err) {
       failed += 1;
       const msg = err instanceof Error ? err.message : String(err);
@@ -79,10 +120,16 @@ export async function POST(request: Request) {
     }
   }
 
-  return NextResponse.json({
+  const body = {
     processed: rows.length,
     sent,
     failed,
+    skipped_claimed: skippedClaimed,
     errors: errors.slice(0, 10),
-  });
+  };
+  // Bila semua gagal, kembalikan galat supaya penjadwal/monitor melihatnya.
+  if (failed > 0 && sent === 0) {
+    return NextResponse.json(body, { status: 502 });
+  }
+  return NextResponse.json(body);
 }

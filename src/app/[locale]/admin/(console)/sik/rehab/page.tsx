@@ -22,10 +22,11 @@ export default async function SikRehabPage() {
       />
       <SikResourceManager
         resource="rehabMonitoring"
+        parentFilter="kebutuhan_id"
         title="Monitoring"
         fields={["kebutuhan_id", "status", "progres_pct", "pelaksana", "catatan", "tanggal"]}
       />
-      <SikResourceManager resource="rehabPenerima" title="Penerima manfaat" fields={["kebutuhan_id", "nama_enc", "desa", "status"]} />
+      <SikResourceManager resource="rehabPenerima" parentFilter="kebutuhan_id" title="Penerima manfaat" fields={["kebutuhan_id", "nama_enc", "desa", "status"]} />
     </div>
   );
 }

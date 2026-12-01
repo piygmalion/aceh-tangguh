@@ -1,10 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireSuperAdminApi } from "@/lib/auth/admin";
 import { rejectCrossOrigin } from "@/lib/security/origin";
-import { SIK_MODULES, SIK_ROLES, defaultModuleAllowed, normalizedRole } from "@/lib/sik/roles";
+import {
+  SIK_MODULES,
+  SIK_ROLES,
+  defaultModuleAllowed,
+  normalizedRole,
+  overlayFromRows,
+} from "@/lib/sik/roles";
 import { authorizeRoleMatrixPatch } from "@/lib/sik/staff-manage";
 import { createServiceClient } from "@/lib/supabase/server";
-import type { AdminRole } from "@/lib/supabase/types";
 
 export const dynamic = "force-dynamic";
 
@@ -39,11 +44,10 @@ export async function GET() {
 
   const matrix = buildFallbackMatrix();
   const { data } = await svc.client.from("admin_role_modules").select("role, module, allowed");
-  for (const row of data ?? []) {
-    const role = normalizedRole(row.role as AdminRole);
-    if (!role) continue;
+  for (const [key, allowed] of Array.from(overlayFromRows(data ?? []))) {
+    const [role, module] = key.split(":");
     matrix[role] ??= {};
-    matrix[role][row.module] = row.allowed;
+    matrix[role][module] = allowed;
   }
 
   return NextResponse.json({

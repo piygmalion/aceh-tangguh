@@ -147,6 +147,8 @@ export function GuideBot() {
   const sessionRef = useRef(session);
   sessionRef.current = session;
   const welcomeLock = useRef(false);
+  /** Naik setiap percakapan dihapus; jawaban yang datang setelahnya dibuang. */
+  const threadGen = useRef(0);
 
   const visible = shouldShowGuideBot(pathname);
 
@@ -290,32 +292,32 @@ export function GuideBot() {
   }, []);
 
   const pushWelcome = useCallback(async () => {
+    const gen = threadGen.current;
+    let welcome: GuideChatItem;
     try {
       const query = welcomeQueryForPath(pathname, locale);
       const match = matchGuideIntent(query, locale, { ...sessionRef.current, faq });
       const ctx = await loadGuideContext(match, locale);
       const answer = composeGuideAnswer(match, ctx, locale);
-      rememberSlots(match);
-      setMessages([
-        {
-          id: nextId("bot"),
-          role: "bot",
-          body: answer.body,
-          answer,
-        },
-      ]);
+      if (threadGen.current !== gen) return;
+      // Sambutan hanya mengisi slot yang belum diisi pertanyaan warga.
+      setSession((prev) => ({
+        kabupaten: prev.kabupaten ?? match.kabupaten,
+        jenis: prev.jenis ?? match.jenis,
+        year: prev.year ?? match.year,
+        lastIntent:
+          prev.lastIntent ??
+          (match.intent === "unknown" ? undefined : (match.intent as GuideSlots["lastIntent"])),
+      }));
+      welcome = { id: nextId("bot"), role: "bot", body: answer.body, answer };
     } catch {
+      if (threadGen.current !== gen) return;
       const fallback = safeFallbackAnswer(locale);
-      setMessages([
-        {
-          id: nextId("bot"),
-          role: "bot",
-          body: fallback.body,
-          answer: fallback,
-        },
-      ]);
+      welcome = { id: nextId("bot"), role: "bot", body: fallback.body, answer: fallback };
     }
-  }, [faq, locale, pathname, rememberSlots]);
+    // Sisipkan di depan, jangan timpa: warga bisa sudah bertanya selagi sambutan dimuat.
+    setMessages((prev) => [welcome, ...prev]);
+  }, [faq, locale, pathname]);
 
   const handleOpen = useCallback(() => {
     dismissBubble();
@@ -331,6 +333,7 @@ export function GuideBot() {
   }, [messages.length, open, pushWelcome, threadReady]);
 
   const handleClearThread = useCallback(() => {
+    threadGen.current += 1;
     clearTanggapiThread();
     setSession({});
     setMessages([]);
@@ -460,6 +463,15 @@ export function GuideBot() {
         ...current,
         { id: nextId("user"), role: "user", body: query },
       ]);
+      const gen = threadGen.current;
+      const tambahBot = (answer: GuideAnswer) => {
+        // Percakapan dihapus selagi jawaban dimuat: jangan tinggalkan balasan yatim.
+        if (threadGen.current !== gen) return;
+        setMessages((current) => [
+          ...current,
+          { id: nextId("bot"), role: "bot", body: answer.body, answer },
+        ]);
+      };
 
       try {
         const match = matchGuideIntent(query, locale, { ...sessionRef.current, faq });
@@ -475,10 +487,7 @@ export function GuideBot() {
         if (match.intent === "tour" && !match.faq) {
           setTourIndex(0);
           const answer = composeTourStep(0, locale);
-          setMessages((current) => [
-            ...current,
-            { id: nextId("bot"), role: "bot", body: answer.body, answer },
-          ]);
+          tambahBot(answer);
           if (answer.tour) goTour(answer.tour.href, answer.tour.hash);
           return;
         }
@@ -493,10 +502,7 @@ export function GuideBot() {
               slots: sessionRef.current,
             });
             if (grounded) {
-              setMessages((current) => [
-                ...current,
-                { id: nextId("bot"), role: "bot", body: grounded.body, answer: grounded },
-              ]);
+              tambahBot(grounded);
               return;
             }
           } catch {
@@ -507,23 +513,14 @@ export function GuideBot() {
         try {
           const ctx = await loadGuideContext(match, locale);
           const answer = composeGuideAnswer(match, ctx, locale);
-          setMessages((current) => [
-            ...current,
-            { id: nextId("bot"), role: "bot", body: answer.body, answer },
-          ]);
+          tambahBot(answer);
         } catch {
           const fallback = composeGuideAnswer(match, { failed: [] }, locale);
-          setMessages((current) => [
-            ...current,
-            { id: nextId("bot"), role: "bot", body: fallback.body, answer: fallback },
-          ]);
+          tambahBot(fallback);
         }
       } catch {
         const fallback = safeFallbackAnswer(locale);
-        setMessages((current) => [
-          ...current,
-          { id: nextId("bot"), role: "bot", body: fallback.body, answer: fallback },
-        ]);
+        tambahBot(fallback);
       } finally {
         setBusy(false);
       }
