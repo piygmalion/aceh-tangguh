@@ -34,8 +34,8 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Unit tests
-        run: npm test
+      - name: Unit tests + cakupan (batas 85% src/lib)
+        run: npm run test:cakupan
 
       - name: Fondasi lokal tanpa produksi
         run: |
