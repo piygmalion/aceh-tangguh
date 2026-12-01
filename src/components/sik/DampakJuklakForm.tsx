@@ -365,9 +365,13 @@ export function DampakJuklakForm({
           <button
             key={t.id}
             type="button"
+            aria-pressed={tab === t.id}
             onClick={() => setTab(t.id)}
-            className={`rounded-full px-3 py-1 text-xs ${
-              tab === t.id ? "bg-[var(--fg)] text-[var(--bg)]" : "border border-[var(--glass-border)]"
+            className={`rounded-full border px-3 py-1 text-xs ${
+              // --fg tidak didefinisikan di globals.css: tab aktif dulu teks gelap di atas latar gelap.
+              tab === t.id
+                ? "border-transparent bg-[var(--accent-dim)] font-medium text-[var(--accent)]"
+                : "border-[var(--glass-border)]"
             }`}
           >
             {t.label}
