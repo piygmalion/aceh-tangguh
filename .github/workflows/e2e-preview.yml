@@ -1,0 +1,58 @@
+name: E2E preview
+
+# Alur E2E lengkap terhadap preview Vercel yang memakai Supabase NON-PRODUKSI.
+# Dijalankan manual. Alur tulis (lapor, verifikasi, susun brief) hanya jalan
+# bila izinkan_tulis dicentang, dan tes berhenti sendiri bila bundle preview
+# memuat ref Supabase produksi (e2e/lingkungan.ts).
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: URL preview Vercel (https://...vercel.app)
+        required: true
+      izinkan_tulis:
+        description: Jalankan alur yang menulis data ke Supabase non-produksi
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      E2E_BASE_URL: ${{ inputs.base_url }}
+      E2E_IZINKAN_TULIS: ${{ inputs.izinkan_tulis && '1' || '0' }}
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+      E2E_STAF_KAB_EMAIL: ${{ secrets.E2E_STAF_KAB_EMAIL }}
+      E2E_STAF_KAB_PASSWORD: ${{ secrets.E2E_STAF_KAB_PASSWORD }}
+      E2E_STAF_KAB_KODE: ${{ vars.E2E_STAF_KAB_KODE }}
+      E2E_STAF_KAB_NAMA: ${{ vars.E2E_STAF_KAB_NAMA }}
+      E2E_STAF_BRIEF_EMAIL: ${{ secrets.E2E_STAF_BRIEF_EMAIL }}
+      E2E_STAF_BRIEF_PASSWORD: ${{ secrets.E2E_STAF_BRIEF_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Browser Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: E2E
+        run: npm run test:e2e
+
+      - name: Laporan Playwright
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-preview
+          path: playwright-report/
+          retention-days: 7
