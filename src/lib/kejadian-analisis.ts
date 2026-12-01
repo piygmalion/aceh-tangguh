@@ -1,3 +1,4 @@
+import { tahunWib } from "@/lib/waktu-wib";
 import { DISASTER_JENIS } from "./disaster-jenis";
 import { buildFacets, filterKejadianRows, parseHariTanggal } from "./kejadian-query";
 import type {
@@ -141,7 +142,7 @@ export function resolveTrendYear(
   rows: KejadianRow[],
   from?: string,
   to?: string,
-  fallbackYear = new Date().getUTCFullYear()
+  fallbackYear = tahunWib()
 ): number {
   const toYear = parseIsoYear(to);
   if (toYear) return toYear;

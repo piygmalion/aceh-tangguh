@@ -54,7 +54,9 @@ async function fetchBmkg(entry) {
   let closest = Infinity;
   for (const slot of slots) {
     if (!slot.local_datetime) continue;
-    const t = new Date(slot.local_datetime.replace(" ", "T")).getTime();
+    // local_datetime BMKG adalah WIB tanpa offset; runner berjalan di UTC (B4).
+    const t = Date.parse(`${slot.local_datetime.trim().replace(" ", "T")}+07:00`);
+    if (Number.isNaN(t)) continue;
     const d = Math.abs(t - now);
     if (d < closest) {
       closest = d;
@@ -98,7 +100,7 @@ async function fetchBmkg(entry) {
       const mid = slotsDay[Math.floor(slotsDay.length / 2)] ?? slotsDay[0];
       const date =
         slotsDay[0]?.local_datetime?.split(" ")[0] ??
-        new Date(Date.now() + dayIndex * 86400000).toISOString().slice(0, 10);
+        new Date(Date.now() + dayIndex * 86400000 + 7 * 3600000).toISOString().slice(0, 10);
       return {
         date,
         temp_min_c: temps.length ? Math.min(...temps) : 0,
