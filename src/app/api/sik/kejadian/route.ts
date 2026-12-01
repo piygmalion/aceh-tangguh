@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireOpsApi } from "@/lib/auth/admin";
+import { requireOpsApi, sanitizeSearch } from "@/lib/auth/admin";
 import { createServiceClient } from "@/lib/supabase/server";
 import { matchesKabScope, scopeKabupaten } from "@/lib/sik/roles";
 import { kejadianWizardSchema } from "@/lib/sik/schemas";
@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
   if (!auth.ok) return auth.response;
 
   const sp = req.nextUrl.searchParams;
-  const q = sp.get("q")?.trim() ?? "";
+  const q = sanitizeSearch(sp.get("q") ?? "");
   const status = sp.get("status")?.trim() ?? "";
   const kabupaten = sp.get("kabupaten")?.trim() ?? "";
   const tahun = sp.get("tahun")?.trim() ?? "";

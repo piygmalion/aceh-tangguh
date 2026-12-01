@@ -89,3 +89,19 @@ describe("InaRISK tile bbox", () => {
     assert.match(url ?? "", /bboxSR=3857/);
   });
 });
+
+describe("summarizeMaritimeFailures", () => {
+  it("meringkas banyak 403 per kode menjadi satu baris", async () => {
+    const { summarizeMaritimeFailures } = await import("./maritime");
+    const failures = [
+      "pelabuhan/XA001: BMKG maritim pelabuhan/XA001 403",
+      "pelabuhan/XA007: BMKG maritim pelabuhan/XA007 403",
+      "perairan/P.A.06: BMKG maritim perairan/P.A.06 403",
+      "perairan/M.01: BMKG maritim unreadable",
+    ];
+    const line = summarizeMaritimeFailures(failures, 30);
+    assert.equal(line.includes("\n"), false);
+    assert.match(line, /^\[maritime-refresh\] 4\/30 kode gagal; 3x BMKG maritim <kode> 403; 1x BMKG maritim unreadable/);
+    assert.match(line, /contoh: pelabuhan\/XA001, pelabuhan\/XA007, perairan\/P\.A\.06$/);
+  });
+});
