@@ -195,9 +195,10 @@ async function readForecastFetchedAt(): Promise<Map<string, string>> {
 
 async function persistForecast(jenis: MaritimeJenis, forecast: MaritimeForecast): Promise<void> {
   const client = createServiceClient();
-  if (!client) return;
+  if (!client) throw new Error("service role tidak tersedia");
   const now = new Date();
-  await client.from("maritime_forecast_cache").upsert({
+  // Galat upsert dulu diabaikan, jadi cron melapor sukses padahal cache kosong (B-P5-06).
+  const { error } = await client.from("maritime_forecast_cache").upsert({
     kode: forecast.code,
     jenis,
     issued: forecast.issued ?? null,
@@ -207,6 +208,7 @@ async function persistForecast(jenis: MaritimeJenis, forecast: MaritimeForecast)
     fetched_at: now.toISOString(),
     expires_at: new Date(now.getTime() + MARITIME_FORECAST_TTL_MS).toISOString(),
   });
+  if (error) throw new Error(`simpan cache gagal: ${error.message}`);
 }
 
 async function readCachedForecast(kode: string): Promise<{

@@ -468,7 +468,13 @@
     "success": "Report sent. Number:",
     "needContact": "Phone or email required for WhatsApp notifications.",
     "emergencyNote": "In an emergency, call the",
-    "emergencyLink": "important numbers"
+    "emergencyLink": "important numbers",
+    "successTitle": "We have received your report",
+    "successBody": "Keep this report number. We will notify you by WhatsApp or email when its status changes.",
+    "anotherReport": "Send another report",
+    "needNik": "NIK must be 16 digits.",
+    "needKabupaten": "Regency/city is required.",
+    "genericError": "The report could not be sent. Check your connection and try again."
   },
   "laporPenanganan": {
     "title": "Report response",
@@ -479,7 +485,8 @@
     "submit": "Submit response report",
     "success": "Report sent. Number:",
     "needContact": "Phone or email required for WhatsApp notifications.",
-    "deskripsiMin": "Response description must be at least 50 characters."
+    "deskripsiMin": "Response description must be at least 50 characters.",
+    "consent": "I agree the report is processed by BPBA and may appear on the public map after approval (identity not shown)."
   },
   "laporForm": {
     "identityTitle": "Reporter identity",

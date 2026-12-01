@@ -3,7 +3,7 @@ import { requireOpsApi } from "@/lib/auth/admin";
 import { authorizeKejadianDelete, matchesKabScope } from "@/lib/sik/roles";
 import { kejadianWizardSchema } from "@/lib/sik/schemas";
 import { rejectCrossOrigin } from "@/lib/security/origin";
-import { allocateKib, resolveTarikh } from "@/lib/sik/kejadian-write";
+import { allocateKib, recomputeIsBencana, resolveTarikh } from "@/lib/sik/kejadian-write";
 import { kibPerluAlokasiUlang, resolveKejadianKabWrite } from "@/lib/sik/kejadian-scope";
 import type { KejadianDampakRow, KejadianLokasiRow, KejadianOperasiRow } from "@/lib/sik/db-tables";
 
@@ -34,7 +34,8 @@ export async function GET(
       .from("kejadian_dampak")
       .select("*")
       .eq("kejadian_id", params.id)
-      .order("tanggal", { ascending: false }),
+      .order("tanggal", { ascending: false })
+      .order("created_at", { ascending: false }),
   ]);
 
   return NextResponse.json({
@@ -73,7 +74,16 @@ export async function PATCH(
     return NextResponse.json({ error: "Data statis terkunci. Buka kunci lewat walidata." }, { status: 409 });
   }
 
-  const update: Record<string, unknown> = { ...header };
+  // Tautan laporan hanya dibuat saat POST atau verifikasi, yang memeriksa kab
+  // laporan dan menautkan dua arah. PATCH tidak boleh menggantinya (P1-06).
+  if (
+    header.laporan_id !== undefined &&
+    (header.laporan_id ?? null) !== (current.laporan_id ?? null)
+  ) {
+    return NextResponse.json({ error: "laporan_id tidak bisa diubah" }, { status: 400 });
+  }
+  const { laporan_id: _laporan, ...headerTanpaLaporan } = header;
+  const update: Record<string, unknown> = { ...headerTanpaLaporan };
   if ("kode_kabupaten" in header || "kabupaten" in header) {
     const kabDecision = resolveKejadianKabWrite(auth.profile, header);
     if (!kabDecision.ok) {
@@ -138,7 +148,15 @@ export async function PATCH(
     }
   }
 
-  return NextResponse.json({ item: data });
+  let item = data as KejadianOperasiRow;
+  if ("status_darurat" in header || "permintaan_bantuan_nasional" in header) {
+    // Status darurat dan permintaan bantuan nasional ikut menentukan ambang
+    // bencana, jadi is_bencana harus dihitung ulang saat keduanya berubah.
+    const isBencana = await recomputeIsBencana(auth.supabase, params.id);
+    if (isBencana !== null) item = { ...item, is_bencana: isBencana };
+  }
+
+  return NextResponse.json({ item });
 }
 
 export async function DELETE(
@@ -163,8 +181,15 @@ export async function DELETE(
     return NextResponse.json({ error: decision.error }, { status: decision.status });
   }
 
-  const { error } = await auth.supabase.from("kejadian_operasi").delete().eq("id", params.id);
+  const { data: terhapus, error } = await auth.supabase
+    .from("kejadian_operasi")
+    .delete()
+    .eq("id", params.id)
+    .select("id");
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (!terhapus || terhapus.length === 0) {
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  }
   return NextResponse.json({ ok: true });
 }
 

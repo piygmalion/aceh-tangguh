@@ -65,11 +65,19 @@ export async function PATCH(
       action: "suspend",
     });
     if (!guard.ok) return NextResponse.json({ error: guard.error }, { status: guard.status });
+  }
+
+  // Penangguhan diterapkan paling akhir, setelah semua validasi dan pembaruan
+  // profil berhasil. Dulu ban diterapkan duluan, jadi patch yang gagal validasi
+  // tetap menangguhkan user sementara UI menampilkan error (C2).
+  const terapkanPenangguhan = async (): Promise<NextResponse | null> => {
+    if (typeof json?.suspended !== "boolean") return null;
     const updated = await svc.client.auth.admin.updateUserById(targetId, {
       ban_duration: json.suspended ? "876000h" : "none",
     });
     if (updated.error) return NextResponse.json({ error: updated.error.message }, { status: 502 });
-  }
+    return null;
+  };
 
   if (demoting || (changingRole && targetId === auth.profile.userId)) {
     const guard = authorizeLastSuperGuard({
@@ -93,7 +101,7 @@ export async function PATCH(
   }
 
   if (!touchesProfile) {
-    return NextResponse.json({ ok: true });
+    return (await terapkanPenangguhan()) ?? NextResponse.json({ ok: true });
   }
 
   let desaLookup: { nama: string; kabupaten?: string | null; kecamatan?: string | null } | null = null;
@@ -158,7 +166,7 @@ export async function PATCH(
     );
   }
 
-  return NextResponse.json({ ok: true });
+  return (await terapkanPenangguhan()) ?? NextResponse.json({ ok: true });
 }
 
 export async function DELETE(

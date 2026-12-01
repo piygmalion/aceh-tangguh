@@ -31,28 +31,39 @@ function asAnalisis(payload: unknown): AnalisisAnggaran | null {
   return rec as unknown as AnalisisAnggaran;
 }
 
-function kegiatanFromRow(row: AnggaranKegiatanRow): KegiatanAnggaran {
+export function kegiatanFromRow(row: AnggaranKegiatanRow): KegiatanAnggaran {
+  // Kolom tabel bisa disunting lewat Database explorer, sedangkan payload JSON
+  // menyimpan salinan impor awal. Kolom yang terisi harus menang, kalau tidak
+  // suntingan tidak pernah tampil (P3-04).
   const payload = asRecord(row.payload) as Partial<KegiatanAnggaran>;
-  const skpd = Array.isArray(payload.skpd)
-    ? payload.skpd
-    : row.skpd
-      ? [row.skpd]
-      : [];
+  const skpdKolom = row.skpd?.trim();
+  const skpdPayload = Array.isArray(payload.skpd) ? payload.skpd : [];
+  const skpd = skpdKolom
+    ? skpdPayload.includes(skpdKolom)
+      ? skpdPayload
+      : [skpdKolom, ...skpdPayload.slice(1)]
+    : skpdPayload;
+  const teks = (kolom: string | null | undefined, cadangan: string | undefined) =>
+    kolom?.trim() || cadangan || "";
   return {
     ...(payload as KegiatanAnggaran),
     id: payload.id || row.id,
-    nama_kegiatan: payload.nama_kegiatan || row.nama || "",
-    fase_penanganan: payload.fase_penanganan || row.fase || "",
-    kategori_kegiatan: payload.kategori_kegiatan || row.kategori || "",
+    nama_kegiatan: teks(row.nama, payload.nama_kegiatan),
+    fase_penanganan: teks(row.fase, payload.fase_penanganan),
+    kategori_kegiatan: teks(row.kategori, payload.kategori_kegiatan),
     program: payload.program || "",
     kegiatan_apba: payload.kegiatan_apba || "",
     penanggung_jawab: payload.penanggung_jawab ?? [],
     skpd,
     kode_rekening: payload.kode_rekening ?? [],
     uraian_anggaran: payload.uraian_anggaran ?? [],
-    jumlah_anggaran_rp: payload.jumlah_anggaran_rp ?? row.total_rp ?? 0,
+    // Data impor menyimpan total_rp 0 sebagai placeholder, jadi 0 tidak menimpa payload.
+    jumlah_anggaran_rp:
+      row.total_rp != null && Number(row.total_rp) > 0
+        ? Number(row.total_rp)
+        : (payload.jumlah_anggaran_rp ?? row.total_rp ?? 0),
     jumlah_item_anggaran: payload.jumlah_item_anggaran ?? 0,
-    tahun_anggaran: payload.tahun_anggaran ?? row.tahun,
+    tahun_anggaran: row.tahun ?? payload.tahun_anggaran,
   };
 }
 

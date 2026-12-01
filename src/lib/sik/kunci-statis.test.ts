@@ -6,6 +6,7 @@ import {
   countStoredDecimalDigits,
   evaluateKunciStatis,
   lacksDampakPadaTanggal,
+  rentangTahunWib,
   todayJakartaYmd,
   type KunciStatisKejadian,
 } from "./kunci-statis";
@@ -122,18 +123,22 @@ describe("evaluateKunciStatis — delapan butir AN-8", () => {
     assert.equal(r.errors.some((e) => e.includes("kode_desa_kelurahan")), false);
   });
 
-  it("butir 6: gagal pada 5.12345 dan string yang sama; jangan mengarang desimal", () => {
-    const angka = evaluateKunciStatis(kejadian({ latitude: 5.12345 }), dampak);
-    assert.equal(angka.ok, false);
-    assert.ok(angka.errors.some((e) => e.includes("latitude")));
+  it("butir 6: angka dari kolom double cukup 4 digit; teks tetap 6 digit", () => {
+    // 5.548290 dibaca kembali sebagai 5.54829 (B3/P5-01).
+    assert.equal(evaluateKunciStatis(kejadian({ latitude: 5.54829 }), dampak).ok, true);
+    assert.equal(evaluateKunciStatis(kejadian({ latitude: 5.5483 }), dampak).ok, true);
+
+    const kasar = evaluateKunciStatis(kejadian({ latitude: 5.548 }), dampak);
+    assert.equal(kasar.ok, false);
+    assert.ok(kasar.errors.some((e) => e.includes("latitude")));
 
     const teks = evaluateKunciStatis(kejadian({ latitude: "5.12345" }), dampak);
     assert.equal(teks.ok, false);
+    assert.equal(evaluateKunciStatis(kejadian({ latitude: "5.548290" }), dampak).ok, true);
 
     assert.equal(countStoredDecimalDigits(5.12345), 5);
     assert.equal(countStoredDecimalDigits("5.12345"), 5);
     assert.equal(countStoredDecimalDigits(3.123456), 6);
-    assert.ok((countStoredDecimalDigits(3.123456) ?? 0) >= 6);
   });
 
   it("butir 6: gagal jika latitude atau longitude null", () => {
@@ -210,5 +215,19 @@ describe("BE-10 sumber rute", () => {
   it("PATCH kejadian dinamis tidak memuat checklist kunci", () => {
     const patch = readFileSync(join(root, "src/app/api/sik/kejadian/[id]/route.ts"), "utf8");
     assert.doesNotMatch(patch, /evaluateKunciStatis/);
+  });
+});
+
+describe("rentangTahunWib (B16)", () => {
+  it("mencakup 31 Desember sampai 23.59 WIB dan menolak tahun tidak sah", () => {
+    assert.deepEqual(rentangTahunWib("2026"), {
+      dari: "2026-01-01T00:00:00+07:00",
+      sampai: "2027-01-01T00:00:00+07:00",
+    });
+    const r = rentangTahunWib(2026)!;
+    const akhirDes = new Date("2026-12-31T22:00:00+07:00").getTime();
+    assert.ok(akhirDes >= new Date(r.dari).getTime() && akhirDes < new Date(r.sampai).getTime());
+    assert.equal(rentangTahunWib("abc"), null);
+    assert.equal(rentangTahunWib(""), null);
   });
 });

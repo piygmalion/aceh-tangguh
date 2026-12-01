@@ -1,6 +1,6 @@
 import type { AdminProfile } from "@/lib/auth/types";
-import { findKabupaten } from "@/lib/sik/juklak";
-import { isKabScoped, scopeKabupaten, type ScopeDecision } from "@/lib/sik/roles";
+import { kabKatalog, kabListOrFilter, kodeKabKatalog } from "@/lib/sik/kab-scope";
+import { isKabScoped, isProvinsiOps, scopeKabupaten, type ScopeDecision } from "@/lib/sik/roles";
 
 export type LaporanKabFilter = { kode: string; nama: string };
 
@@ -10,16 +10,17 @@ export type LaporanListDecision =
 
 function catalogFromScope(profile: AdminProfile | null): LaporanKabFilter | null {
   if (!isKabScoped(profile)) return null;
-  const scope = scopeKabupaten(profile);
-  if (!scope) return null;
-  const kab = findKabupaten(scope);
-  if (!kab) return null;
-  return { kode: kab.kode, nama: kab.nama };
+  return kabKatalog(scopeKabupaten(profile));
 }
 
-/** List/summary GET laporan_*. Kab tanpa profil katalog → 403. */
+/**
+ * List/summary GET laporan_*. Operator provinsi melihat semua, admin kab hanya
+ * kabnya (tanpa profil katalog → 403). Peran lain tidak punya wilayah laporan,
+ * jadi ditolak walau matriks peran memberi modul moderasi (P3-05).
+ */
 export function authorizeLaporanList(profile: AdminProfile | null): LaporanListDecision {
-  if (!isKabScoped(profile)) return { ok: true, filter: null };
+  if (isProvinsiOps(profile)) return { ok: true, filter: null };
+  if (!isKabScoped(profile)) return { ok: false, status: 403, error: "forbidden" };
   const filter = catalogFromScope(profile);
   if (!filter) return { ok: false, status: 403, error: "forbidden" };
   return { ok: true, filter };
@@ -30,12 +31,11 @@ export function matchesLaporanKabScope(
   profile: AdminProfile | null,
   kabupatenKota: string | null | undefined,
 ): boolean {
-  if (!isKabScoped(profile)) return true;
+  if (isProvinsiOps(profile)) return true;
+  if (!isKabScoped(profile)) return false;
   const filter = catalogFromScope(profile);
   if (!filter) return false;
-  const row = findKabupaten(kabupatenKota);
-  if (!row) return false;
-  return row.kode === filter.kode;
+  return kodeKabKatalog(kabupatenKota) === filter.kode;
 }
 
 /**
@@ -62,5 +62,5 @@ export function authorizeLegacyReports(
 }
 
 export function laporanKabOrFilter(filter: LaporanKabFilter): string {
-  return `kabupaten_kota.eq.${filter.kode},kabupaten_kota.eq.${filter.nama}`;
+  return kabListOrFilter(filter, { nama: "kabupaten_kota" });
 }

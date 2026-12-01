@@ -7,6 +7,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { JENIS_BENCANA_JUKLAK } from "@/lib/sik/jenis-bencana";
 import { KrbContextCard } from "@/components/sik/KrbContextCard";
+import { pesanGalatApi } from "@/lib/laporan/api-error";
 import {
   ACEH_KABUPATEN,
   deskripsiPlaceholder,
@@ -58,7 +59,9 @@ function nowJam() {
   return `${h}:${m}`;
 }
 
-const empty: Draft = {
+// Fungsi, bukan konstanta modul: tanggal dan jam bawaan dihitung saat wizard dibuka,
+// bukan sekali saat modul dimuat (tab yang terbuka lama dulu memakai tanggal basi).
+const draftKosong = (): Draft => ({
   kode_jenis: "",
   jenis_bencana: "",
   nama_kejadian: "",
@@ -83,7 +86,7 @@ const empty: Draft = {
   sebaran_dampak: "",
   himbauan: "",
   personil_terlibat: "",
-};
+});
 
 function Field({
   label,
@@ -112,7 +115,7 @@ export function KejadianWizard({
 }) {
   const router = useRouter();
   const [step, setStep] = useState(1);
-  const [draft, setDraft] = useState<Draft>({ ...empty, ...initial });
+  const [draft, setDraft] = useState<Draft>(() => ({ ...draftKosong(), ...initial }));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -134,11 +137,19 @@ export function KejadianWizard({
   }
 
   function captureGps() {
-    if (!navigator.geolocation) return;
-    navigator.geolocation.getCurrentPosition((pos) => {
-      set("latitude", String(pos.coords.latitude.toFixed(6)));
-      set("longitude", String(pos.coords.longitude.toFixed(6)));
-    });
+    if (!navigator.geolocation) {
+      setError("Peramban ini tidak mendukung GPS. Isi koordinat secara manual.");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setError(null);
+        set("latitude", String(pos.coords.latitude.toFixed(6)));
+        set("longitude", String(pos.coords.longitude.toFixed(6)));
+      },
+      () => setError("Lokasi GPS gagal diambil. Izinkan akses lokasi atau isi koordinat manual."),
+      { enableHighAccuracy: true, timeout: 15000 },
+    );
   }
 
   const kibPreview = useMemo(() => {
@@ -158,9 +169,15 @@ export function KejadianWizard({
   }, [draft.kode_kabupaten, draft.kode_jenis, draft.tarikh]);
 
   async function submit() {
-    setBusy(true);
     setError(null);
     const waktu = `${draft.tarikh}T${draft.jam || "00:00"}:00+07:00`;
+    // Tanggal kosong membuat toISOString() melempar RangeError setelah busy
+    // menyala, sehingga tombol simpan macet (B-P6-09).
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(draft.tarikh) || Number.isNaN(Date.parse(waktu))) {
+      setError("Tanggal kejadian wajib diisi dengan benar.");
+      return;
+    }
+    setBusy(true);
     const payload = {
       kode_jenis: draft.kode_jenis === "" ? null : Number(draft.kode_jenis),
       jenis_bencana: draft.jenis_bencana,
@@ -200,15 +217,22 @@ export function KejadianWizard({
           ]
         : [],
     };
-    const res = await fetch("/api/sik/kejadian", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    const data = (await res.json().catch(() => null)) as { item?: { id: string }; error?: string } | null;
+    let res: Response;
+    try {
+      res = await fetch("/api/sik/kejadian", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+    } catch {
+      setBusy(false);
+      setError("Gagal terhubung ke server. Coba lagi.");
+      return;
+    }
+    const data = (await res.json().catch(() => null)) as { item?: { id: string }; error?: unknown } | null;
     setBusy(false);
     if (!res.ok || !data?.item) {
-      setError(typeof data?.error === "string" ? data.error : "Gagal menyimpan");
+      setError(pesanGalatApi(data, "Gagal menyimpan"));
       return;
     }
     router.push({ pathname: "/admin/sik/kejadian/[id]", params: { id: data.item.id } });

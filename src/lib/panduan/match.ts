@@ -14,26 +14,59 @@ const OUT_OF_ACEH = [
   "jawa tengah",
   "bandung",
   "surabaya",
-  "medan",
+  // "medan" (juga berarti "medan sulit") dan "padang" (Padang Tiji di Pidie)
+  // hanya dianggap luar Aceh dalam bentuk kota (C9).
+  "kota medan",
+  "kota padang",
   "sumatera utara",
   "sumatera barat",
-  "padang",
   "palembang",
   "makassar",
   "bali",
   "lombok",
 ];
 
+/**
+ * Kata kunci darurat (A5). Dulu hanya frasa persis seperti "butuh ambulans",
+ * sehingga "perlu ambulans" atau "I need an ambulance" tidak dikenali.
+ * Kata yang umum dipakai di luar keadaan darurat ("tolong", "help") hanya
+ * dihitung dalam frasa permintaan pertolongan.
+ */
 const EMERGENCY = [
-  "saya terluka",
-  "orang terluka",
-  "butuh ambulans",
-  "panggil ambulans",
+  "ambulans",
+  "ambulan",
+  "ambulance",
+  "terluka",
+  "luka parah",
+  "berdarah",
+  "pingsan",
+  "tenggelam",
+  "terjebak",
+  "terseret",
+  "terseret arus",
+  "hanyut",
+  "tertimbun",
+  "tertimpa",
+  "terkubur",
   "evakuasi sekarang",
   "tolong evakuasi",
-  "i am injured",
-  "need ambulance",
+  "minta tolong",
+  "tolong kami",
+  "tolong saya",
+  "tolong bantu",
+  "sos",
+  "injured",
+  "bleeding",
+  "unconscious",
+  "drowning",
+  "trapped",
+  "buried",
   "evacuate now",
+  "help us",
+  "need rescue",
+  "rescue us",
+  "i'm injured",
+  "im injured",
 ];
 
 const FOLLOW_UP = [

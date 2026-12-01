@@ -301,8 +301,16 @@ export function composeDailyBrief(input: ComposeInput): DailyBriefSummary {
       ? `${sipongiCount} hotspot Aceh (medium/tinggi)`
       : null;
 
+  // Hanya pos segar berstatus WASPADA/AWAS yang "melewati ambang" (A2). Dulu
+  // yang dihitung jumlah sorotan (maks 3), termasuk pos AMAN, sehingga brief
+  // pagi selalu mengirim alarm palsu lewat WhatsApp.
+  const tatonasCard = input.peringatan.tatonas;
   const tatonasCount =
-    tatonasAvail === "unavailable" ? null : input.peringatan.tatonas.highlights.length;
+    tatonasAvail === "unavailable"
+      ? null
+      : typeof tatonasCard.alert_count === "number"
+        ? tatonasCard.alert_count
+        : tatonasCard.highlights.filter((h) => h.level === "WASPADA" || h.level === "AWAS").length;
 
   const gempaAvail: FeedAvailability = input.gempa.queryOk
     ? input.gempa.count === 0

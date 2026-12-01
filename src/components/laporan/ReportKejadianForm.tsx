@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, Send } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Send } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -15,50 +15,68 @@ import {
   getKejadianJenisList,
   type JenisBencana,
 } from "@/lib/laporan/definitions";
+import { pesanGalatApi } from "@/lib/laporan/api-error";
 import { fetchPublicApi } from "@/lib/preview/public-api";
 import { cn } from "@/lib/utils";
 
 const STEPS = ["lokasi", "jenis", "pelapor"] as const;
+
+const LOKASI_AWAL: LokasiValue = {
+  latitude: 5.5483,
+  longitude: 95.3238,
+  kabupaten_kota: "Banda Aceh",
+  kecamatan: "",
+  desa: "",
+};
+
+const PELAPOR_KOSONG: ReporterValue = {
+  nama: "",
+  nik: "",
+  telepon: "",
+  email: "",
+  kontak_darurat: "",
+};
 
 export function ReportKejadianForm() {
   const t = useTranslations("laporKejadian");
   const jenisList = getKejadianJenisList();
   const [jenis, setJenis] = useState<JenisBencana>("banjir");
   const [step, setStep] = useState(0);
-  const [lokasi, setLokasi] = useState<LokasiValue>({
-    latitude: 5.5483,
-    longitude: 95.3238,
-    kabupaten_kota: "Banda Aceh",
-    kecamatan: "",
-    desa: "",
-  });
-  const [pelapor, setPelapor] = useState<ReporterValue>({
-    nama: "",
-    nik: "",
-    telepon: "",
-    email: "",
-    kontak_darurat: "",
-  });
+  const [lokasi, setLokasi] = useState<LokasiValue>(LOKASI_AWAL);
+  const [pelapor, setPelapor] = useState<ReporterValue>(PELAPOR_KOSONG);
   const [jawaban, setJawaban] = useState<Record<string, unknown>>({});
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState<string | null>(null);
+  // Galat dan nomor laporan harus terlihat. Dulu status diisi tetapi tidak
+  // pernah dirender, jadi warga tidak tahu laporannya gagal atau berhasil (B-P6-01).
+  const [galat, setGalat] = useState<string | null>(null);
+  const [nomorLaporan, setNomorLaporan] = useState<string | null>(null);
 
   const fields = getKejadianFields(jenis);
   const jenisMeta = jenisList.find((j) => j.kode === jenis);
 
+  function laporanBaru() {
+    setNomorLaporan(null);
+    setGalat(null);
+    setLokasi(LOKASI_AWAL);
+    setPelapor(PELAPOR_KOSONG);
+    setJawaban({});
+    setConsent(false);
+    setStep(0);
+  }
+
   async function submit() {
-    setStatus(null);
+    setGalat(null);
     if (!/^\d{16}$/.test(pelapor.nik)) {
-      setStatus("NIK harus 16 digit.");
+      setGalat(t("needNik"));
       return;
     }
     if (!pelapor.telepon && !pelapor.email) {
-      setStatus(t("needContact"));
+      setGalat(t("needContact"));
       return;
     }
     if (!lokasi.kabupaten_kota.trim()) {
-      setStatus("Kabupaten/kota wajib diisi.");
+      setGalat(t("needKabupaten"));
       return;
     }
     setBusy(true);
@@ -81,24 +99,35 @@ export function ReportKejadianForm() {
           consent: true,
         }),
       });
-      const json = await res.json();
+      const json = await res.json().catch(() => null);
       if (!res.ok) {
-        const err = json.error;
-        const message =
-          typeof err === "string"
-            ? err
-            : err && typeof err === "object" && "message" in err && typeof err.message === "string"
-              ? err.message
-              : "Failed";
-        throw new Error(message);
+        setGalat(pesanGalatApi(json, t("genericError")));
+        return;
       }
-      setStatus(`${t("success")} ${json.nomor_laporan}`);
-      setStep(0);
-    } catch (err) {
-      setStatus(err instanceof Error ? err.message : "Error");
+      setNomorLaporan(String(json?.nomor_laporan ?? ""));
+    } catch {
+      setGalat(t("genericError"));
     } finally {
       setBusy(false);
     }
+  }
+
+  if (nomorLaporan !== null) {
+    return (
+      <div
+        role="status"
+        className="glass flex flex-col items-center gap-4 rounded-2xl border border-input p-6 text-center sm:p-8"
+      >
+        <CheckCircle2 className="size-10 text-primary" aria-hidden />
+        <h2 className="text-xl font-semibold">{t("successTitle")}</h2>
+        <p className="text-sm text-muted-foreground">{t("success")}</p>
+        <p className="font-mono text-2xl font-semibold tracking-wide">{nomorLaporan}</p>
+        <p className="max-w-prose text-sm text-muted-foreground">{t("successBody")}</p>
+        <Button type="button" variant="outline" onClick={laporanBaru}>
+          {t("anotherReport")}
+        </Button>
+      </div>
+    );
   }
 
   return (
@@ -195,6 +224,7 @@ export function ReportKejadianForm() {
                 {t("consent")}
               </FieldLabel>
             </Field>
+            {galat ? <FieldError>{galat}</FieldError> : null}
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
               <Button type="button" variant="ghost" onClick={() => setStep(1)} data-icon="inline-start">
                 <ArrowLeft />

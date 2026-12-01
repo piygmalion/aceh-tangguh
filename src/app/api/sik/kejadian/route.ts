@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { kabScopeOrFilter } from "@/lib/sik/kab-scope";
+import { rentangTahunWib } from "@/lib/sik/kunci-statis";
 import { requireOpsApi, sanitizeSearch } from "@/lib/auth/admin";
 import { createServiceClient } from "@/lib/supabase/server";
-import { matchesKabScope, scopeKabupaten } from "@/lib/sik/roles";
+import { isKabScoped, matchesKabScope, scopeKabupaten } from "@/lib/sik/roles";
 import { kejadianWizardSchema } from "@/lib/sik/schemas";
 import { rejectCrossOrigin } from "@/lib/security/origin";
-import { allocateKib, resolveTarikh } from "@/lib/sik/kejadian-write";
+import { insertKejadianDenganKib, resolveTarikh } from "@/lib/sik/kejadian-write";
 import { memenuhiAmbangBatas } from "@/lib/sik/juklak";
 import { resolveKejadianKabWrite } from "@/lib/sik/kejadian-scope";
 import { authorizeLaporanModerasi } from "@/lib/sik/laporan-scope";
@@ -32,11 +34,11 @@ export async function GET(req: NextRequest) {
     .order("waktu_kejadian", { ascending: false })
     .range(from, to);
 
-  const kabScope = scopeKabupaten(auth.profile);
-  if (kabScope) query = query.or(`kode_kabupaten.eq.${kabScope},kabupaten.eq.${kabScope}`);
+  if (isKabScoped(auth.profile)) query = query.or(kabScopeOrFilter(scopeKabupaten(auth.profile)));
   if (kabupaten) query = query.ilike("kabupaten", `%${kabupaten}%`);
   if (status) query = query.eq("status", status);
-  if (tahun) query = query.gte("waktu_kejadian", `${tahun}-01-01`).lte("waktu_kejadian", `${tahun}-12-31`);
+  const rentang = rentangTahunWib(tahun);
+  if (rentang) query = query.gte("waktu_kejadian", rentang.dari).lt("waktu_kejadian", rentang.sampai);
   if (q) {
     query = query.or(`nama_kejadian.ilike.%${q}%,nomor.ilike.%${q}%,jenis_bencana.ilike.%${q}%`);
   }
@@ -96,44 +98,27 @@ export async function POST(req: NextRequest) {
   } catch {
     return NextResponse.json({ error: "waktu_kejadian tidak valid" }, { status: 400 });
   }
-  let kib: string | null = null;
-  let kibIndex: number | null = null;
-  try {
-    const allocated = await allocateKib(auth.supabase, {
-      kodeKabupaten: header.kode_kabupaten,
-      kodeJenis: header.kode_jenis,
-      tarikh,
-    });
-    if (allocated) {
-      kib = allocated.kib;
-      kibIndex = allocated.kib_index;
-    }
-  } catch {
-    kib = null;
-    kibIndex = null;
-  }
-
   const isBencana = memenuhiAmbangBatas({
     statusDarurat: header.status_darurat ?? false,
     permintaanBantuanNasional: header.permintaan_bantuan_nasional ?? false,
     dampak: null,
   });
 
-  const { data, error } = await auth.supabase
-    .from("kejadian_operasi")
-    .insert({
+  const { data, error } = await insertKejadianDenganKib(
+    auth.supabase,
+    { kodeKabupaten: header.kode_kabupaten, kodeJenis: header.kode_jenis, tarikh },
+    (alokasi) => ({
       ...header,
       tarikh,
-      kib,
-      kib_index: kibIndex,
+      kib: alokasi.kib,
+      kib_index: alokasi.kib_index,
       kode_provinsi: "11",
       fase_data: "dinamis",
       is_bencana: isBencana,
       created_by: auth.profile.userId,
       status: header.status ?? "aktif",
-    })
-    .select("*")
-    .single();
+    }),
+  );
 
   if (error || !data) {
     return NextResponse.json({ error: error?.message ?? "insert failed" }, { status: 500 });

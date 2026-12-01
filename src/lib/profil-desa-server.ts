@@ -3,12 +3,23 @@ import type { TypedSupabaseClient } from "@/lib/supabase/server";
 import type { ProfilDesaRow } from "@/lib/supabase/types";
 
 const PAGE_SIZE = 1000;
+/** Aceh punya ~6.500 desa; 10 halaman cukup dan mencegah pembacaan tanpa batas (C7). */
+const MAX_PAGES = 10;
+
+/**
+ * Cocokkan teks apa adanya di ILIKE: % dan _ dari parameter URL dulu menjadi
+ * wildcard, jadi `kecamatan=%` membaca semua desa (C7).
+ */
+export function escapeLike(value: string): string {
+  return value.replace(/[\\%_]/g, (c) => `\\${c}`);
+}
 
 function kabupatenIlikeFilter(raw: string): string | null {
   const candidates = kabupatenQueryCandidates(raw);
   if (candidates.length === 0) return null;
   return candidates
-    .map((value) => `kabupaten.ilike."${value.replace(/"/g, "")}"`)
+    // Di dalam nilai berkutip PostgREST, garis miring terbalik juga harus di-escape.
+    .map((value) => `kabupaten.ilike."${escapeLike(value.replace(/"/g, "")).replace(/\\/g, "\\\\")}"`)
     .join(",");
 }
 
@@ -43,7 +54,7 @@ async function fetchPage(
         ? kabupatenIlikeFilter(filter.kabupaten)
         : null;
       if (kabFilter) query = query.or(kabFilter);
-      query = query.ilike("kecamatan", filter.kecamatan);
+      query = query.ilike("kecamatan", escapeLike(filter.kecamatan));
       break;
     }
     case "kode_kabupaten":
@@ -61,12 +72,12 @@ async function fetchPage(
       query = query.eq("id", filter.value);
       break;
     case "nama": {
-      query = query.ilike("nama", filter.nama);
+      query = query.ilike("nama", escapeLike(filter.nama));
       const kabFilter = filter.kabupaten
         ? kabupatenIlikeFilter(filter.kabupaten)
         : null;
       if (kabFilter) query = query.or(kabFilter);
-      if (filter.kecamatan) query = query.ilike("kecamatan", filter.kecamatan);
+      if (filter.kecamatan) query = query.ilike("kecamatan", escapeLike(filter.kecamatan));
       break;
     }
   }
@@ -82,7 +93,7 @@ export async function fetchProfilDesaRows(
 ): Promise<{ rows: ProfilDesaRow[]; error: string | null }> {
   const all: ProfilDesaRow[] = [];
   let from = 0;
-  while (true) {
+  for (let halaman = 0; halaman < MAX_PAGES; halaman += 1) {
     const { rows, error } = await fetchPage(client, filter, from, from + PAGE_SIZE - 1);
     if (error) return { rows: [], error };
     all.push(...rows);

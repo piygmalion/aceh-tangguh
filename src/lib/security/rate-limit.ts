@@ -156,15 +156,25 @@ export async function rateLimitAsync(
     : { allowed: false, reason: "too_many_requests" };
 }
 
+const POLA_IP = /^[0-9a-fA-F:.]{2,45}$/;
+
+function ipValid(raw: string | null | undefined): string | null {
+  const v = raw?.split(",")[0]?.trim();
+  return v && POLA_IP.test(v) ? v : null;
+}
+
+/**
+ * IP klien untuk kunci rate limit. Urutan: header yang ditulis Vercel sendiri
+ * (x-vercel-forwarded-for, x-real-ip), baru x-forwarded-for. Nilai yang bukan
+ * bentuk IP ditolak, supaya klien tidak bisa memilih kunci seperti "global".
+ */
 export function clientIp(headers: Headers): string {
-  const forwarded = headers.get("x-forwarded-for");
-  if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first.slice(0, 64);
-  }
-  const real = headers.get("x-real-ip")?.trim();
-  if (real) return real.slice(0, 64);
-  return "unknown";
+  return (
+    ipValid(headers.get("x-vercel-forwarded-for")) ??
+    ipValid(headers.get("x-real-ip")) ??
+    ipValid(headers.get("x-forwarded-for")) ??
+    "unknown"
+  );
 }
 
 export const HOUR_MS = 60 * 60 * 1000;

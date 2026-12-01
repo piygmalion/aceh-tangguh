@@ -583,10 +583,15 @@ function formatCardDate(raw: unknown): string | undefined {
   const text = String(raw).trim();
   const ms = Date.parse(text);
   if (Number.isFinite(ms) && /^\d{4}-\d{2}-\d{2}/.test(text)) {
+    // Tampilkan tanggal WIB. Dulu zona waktu runtime (UTC di server) membuat
+    // cap waktu 17.00-23.59 UTC tampil sebagai hari sebelumnya (B-P6-07).
+    // Tanggal polos (tanpa jam) adalah tanggal kalender, jadi dibaca apa adanya.
+    const polos = /^\d{4}-\d{2}-\d{2}$/.test(text);
     return new Intl.DateTimeFormat("id-ID", {
       day: "numeric",
       month: "short",
       year: "numeric",
+      timeZone: polos ? "UTC" : "Asia/Jakarta",
     }).format(new Date(ms));
   }
   return text;

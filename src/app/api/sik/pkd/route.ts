@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireStaffApi } from "@/lib/auth/admin";
+import { kabKatalog } from "@/lib/sik/kab-scope";
 import { canAccessModule, isDesaRole, isKabScoped, scopeDesa, scopeKabupaten } from "@/lib/sik/roles";
 import { authorizePkdAksi, authorizePkdEnsureTugas, type PkdAksi, type PkdTugasRef } from "@/lib/sik/pkd-access";
 import { hitungIndeksKetangguhan, hitungYaPerIndikator } from "@/lib/sik/pkd";
@@ -7,6 +8,8 @@ import { rejectCrossOrigin } from "@/lib/security/origin";
 import { createServerClient, createServiceClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
+
+const UNIQUE_VIOLATION = "23505";
 
 export async function GET(req: NextRequest) {
   const year = Number(req.nextUrl.searchParams.get("tahun") ?? new Date().getFullYear());
@@ -22,14 +25,28 @@ export async function GET(req: NextRequest) {
     .eq("tahun", year)
     .maybeSingle();
 
-  let tugasQuery = auth.supabase.from("pkd_tugas").select("*").order("nama_desa");
-  if (tahunRow) tugasQuery = tugasQuery.eq("tahun_id", tahunRow.id);
+  if (!tahunRow) {
+    // Tahun belum dibuka: jangan jatuh ke tugas semua tahun (C4/P2-06).
+    const { data: pertanyaan } = await auth.supabase
+      .from("pkd_pertanyaan")
+      .select("*")
+      .order("indikator_nomor")
+      .order("nomor");
+    return NextResponse.json({ tahun: null, tugas: [], pertanyaan: pertanyaan ?? [], jawaban: [] });
+  }
+
+  let tugasQuery = auth.supabase
+    .from("pkd_tugas")
+    .select("*")
+    .eq("tahun_id", tahunRow.id)
+    .order("nama_desa");
   const desaKode = scopeDesa(auth.profile);
   if (desaKode) tugasQuery = tugasQuery.eq("kode_desa_kelurahan", desaKode);
-  const kabKode = scopeKabupaten(auth.profile);
   if (isKabScoped(auth.profile)) {
-    if (!kabKode) return NextResponse.json({ error: "forbidden" }, { status: 403 });
-    tugasQuery = tugasQuery.eq("kode_kabupaten", kabKode);
+    // Profil kab lama bisa berisi nama saja; pkd_tugas menyimpan kode katalog.
+    const kab = kabKatalog(scopeKabupaten(auth.profile));
+    if (!kab) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+    tugasQuery = tugasQuery.eq("kode_kabupaten", kab.kode);
   }
 
   const [{ data: tugas }, { data: pertanyaan }] = await Promise.all([
@@ -93,6 +110,10 @@ export async function POST(req: NextRequest) {
         .select("*")
         .single();
       tahunRow = inserted.data;
+      if (!tahunRow && inserted.error?.code === UNIQUE_VIOLATION) {
+        // Permintaan lain membuat tahun yang sama lebih dulu.
+        tahunRow = (await auth.supabase.from("pkd_tahun").select("*").eq("tahun", year).maybeSingle()).data;
+      }
     }
     if (!tahunRow) return NextResponse.json({ error: "tahun missing" }, { status: 500 });
 
@@ -116,6 +137,16 @@ export async function POST(req: NextRequest) {
       })
       .select("*")
       .single();
+    if (error?.code === UNIQUE_VIOLATION) {
+      // Dua klik atau dua tab bersamaan: kembalikan tugas yang sudah dibuat (P2-09).
+      const again = await auth.supabase
+        .from("pkd_tugas")
+        .select("*")
+        .eq("tahun_id", tahunRow.id)
+        .eq("kode_desa_kelurahan", kode)
+        .maybeSingle();
+      if (again.data) return NextResponse.json({ item: again.data });
+    }
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
     return NextResponse.json({ item: data }, { status: 201 });
   }
@@ -252,14 +283,23 @@ export async function POST(req: NextRequest) {
       // RLS profil_desa hanya mengizinkan UPDATE oleh super_admin, jadi finalisasi oleh
       // provinsi/penilai dulu diam-diam tidak menulis apa pun. Aksi sudah diotorisasi di atas.
       const writer = createServiceClient() ?? auth.supabase;
+      // Tahun Destana = tahun penilaian tugas, bukan tahun saat finalisasi.
+      // Hasil tahun lama tidak boleh menimpa hasil tahun yang lebih baru (B12).
+      const { data: tahunTugas } = await auth.supabase
+        .from("pkd_tahun")
+        .select("tahun")
+        .eq("id", String(tugas.tahun_id))
+        .maybeSingle();
+      const tahunPenilaian = Number(tahunTugas?.tahun) || new Date().getFullYear();
       const { error: profilError } = await writer
         .from("profil_desa")
         .update({
           destana_level: scored.level,
           destana_indeks: scored.indeks,
-          destana_tahun: new Date().getFullYear(),
+          destana_tahun: tahunPenilaian,
         })
-        .eq("kode_desa_kelurahan", kodeDesa);
+        .eq("kode_desa_kelurahan", kodeDesa)
+        .or(`destana_tahun.is.null,destana_tahun.lte.${tahunPenilaian}`);
       if (profilError) console.error("[sik/pkd] gagal memperbarui profil_desa", profilError.message);
     }
     return NextResponse.json({ item: tugas, scored });

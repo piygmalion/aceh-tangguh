@@ -1,3 +1,4 @@
+import { parseWaktuWib, tanggalWib } from "@/lib/waktu-wib";
 import type {
   KabWeatherRegistryEntry,
   WeatherCurrent,
@@ -61,7 +62,9 @@ export async function fetchBmkgForecast(
   let closestDiff = Infinity;
   for (const slot of allSlots) {
     if (!slot.local_datetime) continue;
-    const t = new Date(slot.local_datetime.replace(" ", "T")).getTime();
+    // local_datetime BMKG adalah WIB tanpa offset; server berjalan di UTC (B4).
+    const t = parseWaktuWib(slot.local_datetime);
+    if (t == null) continue;
     const diff = Math.abs(t - now);
     if (diff < closestDiff) {
       closestDiff = diff;
@@ -98,7 +101,7 @@ export async function fetchBmkgForecast(
     const mid = slots[Math.floor(slots.length / 2)] ?? slots[0];
     const date =
       slots[0]?.local_datetime?.split(" ")[0] ??
-      new Date(Date.now() + dayIndex * 86400000).toISOString().slice(0, 10);
+      tanggalWib(Date.now() + dayIndex * 86400000);
     return {
       date,
       temp_min_c: temps.length ? Math.min(...temps) : 0,

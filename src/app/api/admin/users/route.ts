@@ -146,6 +146,7 @@ export async function POST(req: NextRequest) {
     originHeader: req.headers.get("origin"),
     requestHost: requestHost(req),
   });
+  const mulaiUndang = Date.now();
   const invited = await svc.client.auth.admin.inviteUserByEmail(decided.invite.email, {
     data: { display_name: decided.invite.displayName },
     redirectTo,
@@ -156,6 +157,18 @@ export async function POST(req: NextRequest) {
       { status: 502 },
     );
   }
+
+  // GoTrue bisa mengembalikan user lama untuk email yang belum dikonfirmasi.
+  // User itu bukan buatan panggilan ini, jadi tidak boleh dihapus (B7).
+  const { data: profilLama } = await svc.client
+    .from("admin_profiles")
+    .select("user_id")
+    .eq("user_id", invited.data.user.id)
+    .maybeSingle();
+  if (profilLama) {
+    return NextResponse.json({ error: "already_staff" }, { status: 409 });
+  }
+  const dibuatOlehPanggilanIni = userBaruSejak(invited.data.user.created_at, mulaiUndang);
 
   const { error: insertError } = await svc.client.from("admin_profiles").insert({
     user_id: invited.data.user.id,
@@ -168,7 +181,7 @@ export async function POST(req: NextRequest) {
     kecamatan: decided.invite.kecamatan,
   });
   if (insertError) {
-    await svc.client.auth.admin.deleteUser(invited.data.user.id);
+    if (dibuatOlehPanggilanIni) await svc.client.auth.admin.deleteUser(invited.data.user.id);
     const conflict = insertError.code === "23505" || insertError.message.includes("idx_admin_kabkota_kode");
     return NextResponse.json(
       { error: conflict ? "kabupaten_occupied" : insertError.message },
@@ -192,4 +205,11 @@ export async function POST(req: NextRequest) {
     },
     { status: 201 },
   );
+}
+
+/** True bila user dibuat tidak lebih awal dari permintaan undangan ini (toleransi jam 60 detik). */
+function userBaruSejak(createdAt: string | undefined, mulaiMs: number): boolean {
+  const t = Date.parse(createdAt ?? "");
+  if (!Number.isFinite(t)) return false;
+  return t >= mulaiMs - 60_000;
 }

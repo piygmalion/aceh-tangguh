@@ -5,7 +5,7 @@ import { rejectCrossOrigin } from "@/lib/security/origin";
 import { createServiceClient } from "@/lib/supabase/server";
 import { toDisasterJenisLabel } from "@/lib/sik/jenis-bencana";
 import { findKabupaten, mapLaporanSlugToJenis } from "@/lib/sik/juklak";
-import { allocateKib, resolveTarikh } from "@/lib/sik/kejadian-write";
+import { insertKejadianDenganKib, resolveTarikh } from "@/lib/sik/kejadian-write";
 import { authorizeLaporanModerasi } from "@/lib/sik/laporan-scope";
 import type { Json } from "@/lib/supabase/types";
 
@@ -56,52 +56,40 @@ export async function POST(req: NextRequest) {
   const kab = findKabupaten(laporan.kabupaten_kota);
   const waktu = laporan.submitted_at;
   const tarikh = resolveTarikh(waktu);
-  let kib: string | null = null;
-  let kibIndex: number | null = null;
-  try {
-    const allocated = await allocateKib(auth.supabase, {
-      kodeKabupaten: kab?.kode ?? null,
-      kodeJenis: mapped?.kode ?? null,
-      tarikh,
-    });
-    if (allocated) {
-      kib = allocated.kib;
-      kibIndex = allocated.kib_index;
-    }
-  } catch {
-    kib = null;
-  }
-
-  const { data: kejadian, error: insertErr } = await auth.supabase
-    .from("kejadian_operasi")
-    .insert({
-      kode_jenis: mapped?.kode ?? null,
-      jenis_bencana: jenisLabel,
-      nama_kejadian: mapped?.nama
-        ? `${mapped.nama} ${laporan.desa ?? laporan.kabupaten_kota}`
-        : `${jenisLabel} ${laporan.desa ?? laporan.kabupaten_kota}`,
-      slug_nama: mapped?.slugNama ?? null,
-      waktu_kejadian: waktu,
-      tarikh,
-      kib,
-      kib_index: kibIndex,
-      kode_provinsi: "11",
-      fase_data: "dinamis",
-      deskripsi: deskripsi ?? null,
-      kronologi: deskripsi ?? null,
-      kabupaten: kab?.nama ?? laporan.kabupaten_kota,
-      kode_kabupaten: kab?.kode ?? null,
-      kecamatan: laporan.kecamatan,
-      desa_ringkas: laporan.desa,
-      latitude: laporan.latitude,
-      longitude: laporan.longitude,
-      sumber_informasi: "Laporan masyarakat",
-      laporan_id: laporan.id,
-      status: "aktif",
-      created_by: auth.profile.userId,
-    })
-    .select("id")
-    .single();
+  const { data: kejadian, error: insertErr } = await insertKejadianDenganKib<{ id: string }>(
+    auth.supabase,
+    { kodeKabupaten: kab?.kode ?? null, kodeJenis: mapped?.kode ?? null, tarikh },
+    (alokasi) => ({
+        kode_jenis: mapped?.kode ?? null,
+        jenis_bencana: jenisLabel,
+        nama_kejadian: mapped?.nama
+          ? `${mapped.nama} ${laporan.desa ?? laporan.kabupaten_kota}`
+          : `${jenisLabel} ${laporan.desa ?? laporan.kabupaten_kota}`,
+        slug_nama: mapped?.slugNama ?? null,
+        waktu_kejadian: waktu,
+        tarikh,
+        kib: alokasi.kib,
+        kib_index: alokasi.kib_index,
+        kode_provinsi: "11",
+        fase_data: "dinamis",
+        deskripsi: deskripsi ?? null,
+        kronologi: deskripsi ?? null,
+        kabupaten: kab?.nama ?? laporan.kabupaten_kota,
+        kode_kabupaten: kab?.kode ?? null,
+        kecamatan: laporan.kecamatan,
+        desa_ringkas: laporan.desa,
+        latitude: laporan.latitude,
+        longitude: laporan.longitude,
+        sumber_informasi: "Laporan masyarakat",
+        laporan_id: laporan.id,
+        status: "aktif",
+        // Kejadian baru dari laporan belum punya dampak atau status darurat, jadi
+        // belum memenuhi ambang bencana. Default kolom (true) tidak boleh dipakai.
+        is_bencana: false,
+        created_by: auth.profile.userId,
+      }),
+    "id",
+  );
 
   if (insertErr || !kejadian) {
     return NextResponse.json({ error: insertErr?.message ?? "insert failed" }, { status: 500 });

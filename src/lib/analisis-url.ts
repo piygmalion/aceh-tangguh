@@ -1,3 +1,4 @@
+import { WIB_OFFSET_MS } from "@/lib/waktu-wib";
 import { parseAnalisisMetric, type AnalisisMetric } from "./kejadian-analisis";
 import { parseKrbJenis } from "./krb-by-kab";
 
@@ -88,9 +89,12 @@ export function presetRange(
   preset: AnalisisPreset,
   now = new Date()
 ): { from: string; to: string } {
-  const year = now.getUTCFullYear();
-  const month = now.getUTCMonth();
-  const day = now.getUTCDate();
+  // Tanggal WIB, bukan UTC: antara 00.00 dan 07.00 WIB tanggal 1 Januari
+  // "Tahun ini" dulu memilih tahun lalu (B-P6-05).
+  const wib = new Date(now.getTime() + WIB_OFFSET_MS);
+  const year = wib.getUTCFullYear();
+  const month = wib.getUTCMonth();
+  const day = wib.getUTCDate();
   if (preset === "thisYear") {
     return { from: `${year}-01-01`, to: `${year}-12-31` };
   }

@@ -182,7 +182,16 @@ export function resolveOverlayLiveRead(
   }
 
   if (ledger.feature_count === 0) {
-    if (!present) return overlayLiveOk([]);
+    if (!present) {
+      // Kosong hanya berarti "tenang" bila ledger masih dalam TTL (B6). Ledger
+      // kosong yang lama berarti cron berhenti, jadi tandai basi.
+      // Ledger tanpa refreshed_at (baris lama) tetap dianggap segar.
+      const refreshedMs = ledger.refreshed_at ? Date.parse(ledger.refreshed_at) : Number.NaN;
+      const basi = Number.isFinite(refreshedMs) && nowMs - refreshedMs > OVERLAY_WEATHER_LIKE_TTL_MS;
+      return !basi
+        ? overlayLiveOk([])
+        : { status: 200, body: { type: "FeatureCollection", features: [], stale: true } };
+    }
     return resolveOverlayLiveExpires(rows, nowMs);
   }
 
@@ -533,12 +542,45 @@ async function fetchTatonasPoints(): Promise<Feature<Point>[]> {
     );
 }
 
+/**
+ * Lapisan yang tidak pernah sah kosong: gunung api Aceh selalu punya status,
+ * dan pos Tatonas selalu ada. Hasil kosong berarti format sumber berubah, jadi
+ * diperlakukan sebagai kegagalan, bukan perintah menghapus cache (B-P5-05).
+ */
+export const LAPISAN_TIDAK_PERNAH_KOSONG: ReadonlySet<OverlayLiveRefreshKey> = new Set<OverlayLiveRefreshKey>([
+  "magmaVolcanoes",
+  "tatonasStations",
+]);
+
+export function tolakHasilKosongMencurigakan(key: OverlayLiveRefreshKey, features: Feature<Point>[]): void {
+  if (features.length === 0 && LAPISAN_TIDAK_PERNAH_KOSONG.has(key)) {
+    throw new Error(`${key}: sumber mengembalikan 0 fitur, kemungkinan format berubah`);
+  }
+}
+
 async function fetchLiveFeatures(key: OverlayLiveRefreshKey): Promise<Feature<Point>[]> {
-  if (key === "bmkgQuakes") return fetchBmkgTews();
-  if (key === "magmaQuakes") return fetchMagmaQuakes();
-  if (key === "magmaVolcanoes") return fetchMagmaVolcanoes();
-  if (key === "sipongiHotspots") return fetchSipongiPoints();
-  return fetchTatonasPoints();
+  let features: Feature<Point>[];
+  if (key === "bmkgQuakes") features = await fetchBmkgTews();
+  else if (key === "magmaQuakes") features = await fetchMagmaQuakes();
+  else if (key === "magmaVolcanoes") features = await fetchMagmaVolcanoes();
+  else if (key === "sipongiHotspots") features = await fetchSipongiPoints();
+  else features = await fetchTatonasPoints();
+  tolakHasilKosongMencurigakan(key, features);
+  // Id ganda dalam satu upsert ditolak Postgres ("cannot affect row a second
+  // time"), lalu lapisan berhenti diperbarui (B-P5-07).
+  return dedupeFeaturesById(features);
+}
+
+export function dedupeFeaturesById(features: Feature<Point>[]): Feature<Point>[] {
+  const seen = new Set<string>();
+  const out: Feature<Point>[] = [];
+  for (const f of features) {
+    const id = String(f.id ?? "");
+    if (seen.has(id)) continue;
+    seen.add(id);
+    out.push(f);
+  }
+  return out;
 }
 
 type OverlayLiveInsert = {

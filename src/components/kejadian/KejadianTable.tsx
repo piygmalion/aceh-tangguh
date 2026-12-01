@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { selCsv } from "@/lib/csv";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Download, MapPin, Search } from "lucide-react";
@@ -70,11 +71,7 @@ function hasCoords(row: KejadianRow): boolean {
   return typeof lat === "number" && typeof lng === "number" && Number.isFinite(lat) && Number.isFinite(lng);
 }
 
-function escapeCsv(value: unknown): string {
-  const s = value == null ? "" : String(value);
-  if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
-  return s;
-}
+const escapeCsv = selCsv;
 
 function downloadBlob(filename: string, blob: Blob) {
   const url = URL.createObjectURL(blob);

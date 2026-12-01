@@ -2,6 +2,7 @@ import type { AuthSupabaseClient } from "@/lib/supabase/ssr";
 import type { KejadianDampakRow, KejadianOperasiRow } from "@/lib/sik/db-tables";
 import {
   dampakToAmbang,
+  emptyKorbanTerpilah,
   formatKib,
   kibPrefix,
   memenuhiAmbangBatas,
@@ -9,10 +10,14 @@ import {
   normalizeKorbanTerpilah,
   normalizeKerugianRinci,
   rekapStatis,
+  rollupDampakFields,
   tarikhFromWaktu,
+  totalsFromKorbanTerpilah,
   type DampakSnapshot,
+  type KorbanUmur,
   type RekapStatis,
 } from "@/lib/sik/juklak";
+import type { Json } from "@/lib/supabase/json";
 
 export async function allocateKib(
   supabase: AuthSupabaseClient,
@@ -37,6 +42,44 @@ export async function allocateKib(
     .filter((k): k is string => Boolean(k));
   const index = nextKibIndex(existing);
   return { kib: formatKib(prefix, index), kib_index: index };
+}
+
+const UNIQUE_VIOLATION = "23505";
+const MAKS_PERCOBAAN_KIB = 3;
+
+/**
+ * Sisipkan kejadian_operasi dengan KIB baru. Alokasi KIB membaca indeks
+ * tertinggi lalu menyisipkan, jadi dua pembuatan bersamaan bisa mendapat KIB
+ * yang sama dan ditolak indeks unik. Saat itu KIB dialokasikan ulang dan
+ * penyisipan dicoba lagi (P1-07).
+ */
+export async function insertKejadianDenganKib<T = KejadianOperasiRow>(
+  supabase: AuthSupabaseClient,
+  kibInput: { kodeKabupaten: string | null | undefined; kodeJenis: number | null | undefined; tarikh: string },
+  buatBaris: (kib: { kib: string | null; kib_index: number | null }) => Record<string, unknown>,
+  select = "*",
+): Promise<{ data: T | null; error: { message: string; code?: string } | null }> {
+  let hasil: { data: T | null; error: { message: string; code?: string } | null } = {
+    data: null,
+    error: { message: "insert failed" },
+  };
+  for (let percobaan = 0; percobaan < MAKS_PERCOBAAN_KIB; percobaan += 1) {
+    let allocated: { kib: string; kib_index: number } | null = null;
+    try {
+      allocated = await allocateKib(supabase, kibInput);
+    } catch {
+      allocated = null;
+    }
+    const { data, error } = await supabase
+      .from("kejadian_operasi")
+      .insert(buatBaris({ kib: allocated?.kib ?? null, kib_index: allocated?.kib_index ?? null }) as never)
+      .select(select)
+      .single();
+    hasil = { data: (data as T | null) ?? null, error };
+    const bentrokKib = error?.code === UNIQUE_VIOLATION && /kib/i.test(error.message ?? "") && allocated;
+    if (!bentrokKib) return hasil;
+  }
+  return hasil;
 }
 
 export function resolveTarikh(waktu: string, tarikh?: string | null): string {
@@ -145,6 +188,119 @@ export async function refreshIsBencana(
   return isBencana;
 }
 
+/**
+ * Salinan isi baris dampak tanpa kolom identitas, untuk membuat snapshot
+ * tanggal baru dari snapshot sebelumnya.
+ */
+export function salinSnapshotDampak(
+  row: KejadianDampakRow
+): Omit<KejadianDampakRow, "id" | "created_at" | "tanggal" | "created_by" | "kejadian_id"> {
+  const { id, created_at, tanggal, created_by, kejadian_id, ...rest } = row;
+  return rest;
+}
+
+/**
+ * Tulis jumlah pengungsi dari kaji pengungsian ke snapshot dampak tanggal itu.
+ * Kalau tanggal itu belum punya snapshot, snapshot terakhir sebelumnya dibawa
+ * supaya korban jiwa, rumah, dan kerugian tidak jadi nol karena kaji baru.
+ * Angka mengungsi tanggal itu mengikuti total kaji; kategori lain tetap.
+ */
+export async function simpanMengungsiKeDampak(
+  supabase: AuthSupabaseClient,
+  input: { kejadianId: string; tanggal: string; mengungsiUmur: KorbanUmur; userId: string }
+): Promise<void> {
+  const { data: existing } = await supabase
+    .from("kejadian_dampak")
+    .select("*")
+    .eq("kejadian_id", input.kejadianId)
+    .eq("tanggal", input.tanggal)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const current = (existing as KejadianDampakRow | null) ?? null;
+
+  if (current) {
+    const matrix = normalizeKorbanTerpilah(current.korban_terpilah);
+    matrix.mengungsi = input.mengungsiUmur;
+    const rolled = rollupDampakFields({ ...current, korban_terpilah: matrix });
+    await supabase
+      .from("kejadian_dampak")
+      .update({
+        korban_terpilah: matrix as unknown as Json,
+        mengungsi: totalsFromKorbanTerpilah(matrix).mengungsi,
+        meninggal: rolled.meninggal,
+        hilang: rolled.hilang,
+        menderita: rolled.menderita,
+      })
+      .eq("id", current.id);
+    return;
+  }
+
+  const { data: sebelumnya } = await supabase
+    .from("kejadian_dampak")
+    .select("*")
+    .eq("kejadian_id", input.kejadianId)
+    .lt("tanggal", input.tanggal)
+    .order("tanggal", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const dasar = (sebelumnya as KejadianDampakRow | null) ?? null;
+  const matrix = dasar ? normalizeKorbanTerpilah(dasar.korban_terpilah) : emptyKorbanTerpilah();
+  matrix.mengungsi = input.mengungsiUmur;
+  const salinan = dasar ? salinSnapshotDampak(dasar) : {};
+  const rolled = rollupDampakFields({ ...salinan, korban_terpilah: matrix });
+  await supabase.from("kejadian_dampak").insert({
+    ...salinan,
+    kejadian_id: input.kejadianId,
+    tanggal: input.tanggal,
+    korban_terpilah: matrix as unknown as Json,
+    mengungsi: totalsFromKorbanTerpilah(matrix).mengungsi,
+    meninggal: rolled.meninggal,
+    hilang: rolled.hilang,
+    menderita: rolled.menderita,
+    created_by: input.userId,
+  });
+}
+
+/** Baris dampak terbaru: tanggal terakhir, lalu entri terakhir di tanggal itu. */
+export async function loadLatestDampak(
+  supabase: AuthSupabaseClient,
+  kejadianId: string
+): Promise<KejadianDampakRow | null> {
+  const { data } = await supabase
+    .from("kejadian_dampak")
+    .select("*")
+    .eq("kejadian_id", kejadianId)
+    .order("tanggal", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return (data as KejadianDampakRow | null) ?? null;
+}
+
+/**
+ * Hitung ulang is_bencana dari header terkini dan dampak terbaru. Dipanggil
+ * setiap kali dampak, status darurat, atau permintaan bantuan nasional berubah.
+ */
+export async function recomputeIsBencana(
+  supabase: AuthSupabaseClient,
+  kejadianId: string
+): Promise<boolean | null> {
+  const { data: header } = await supabase
+    .from("kejadian_operasi")
+    .select("id, status_darurat, permintaan_bantuan_nasional")
+    .eq("id", kejadianId)
+    .maybeSingle();
+  if (!header) return null;
+  const latest = await loadLatestDampak(supabase, kejadianId);
+  return refreshIsBencana(
+    supabase,
+    header as Pick<KejadianOperasiRow, "id" | "status_darurat" | "permintaan_bantuan_nasional">,
+    latest
+  );
+}
+
 export async function loadDampakSnapshots(
   supabase: AuthSupabaseClient,
   kejadianId: string
@@ -153,7 +309,8 @@ export async function loadDampakSnapshots(
     .from("kejadian_dampak")
     .select("*")
     .eq("kejadian_id", kejadianId)
-    .order("tanggal", { ascending: true });
+    .order("tanggal", { ascending: true })
+    .order("created_at", { ascending: true });
   return ((data ?? []) as KejadianDampakRow[]).map(snapshotFromDampak);
 }
 
