@@ -70,7 +70,8 @@ export function StaffInviteTable() {
     const res = await fetch("/api/admin/users", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, displayName, kodeKabupaten: kode }),
+      // Formulir slot kab/kota selalu mengundang admin_kabkota; API mewajibkan role (P3-03).
+      body: JSON.stringify({ email, displayName, role: "admin_kabkota", kodeKabupaten: kode }),
     });
     const data = (await res.json().catch(() => null)) as { error?: string } | null;
     setPending(null);
