@@ -2,6 +2,7 @@ import type { BrandBasemapId } from "./types";
 import { COLOR_TOKENS } from "./layer-colors";
 import { withBasePath } from "./preview/env";
 import { basemapPmtilesUrl, toMapLibreVectorSourceUrl } from "./tiles-url";
+import { ACEH_BBOX } from "./aceh-scope";
 
 /**
  * Ink scale 50–900 derived from paper #F4F5F0, charcoal #242420, and ink #1A1A17.
@@ -171,6 +172,89 @@ const PLACE_TEXT = [
 
 function roadWidth(stops: [number, number][]): unknown {
   return ["interpolate", ["exponential", 1.4], ["zoom"], ...stops.flat()];
+}
+
+/**
+ * The owned archive is clipped to ACEH_BBOX, so past that rectangle the tiles
+ * stop at jagged tile edges and the land-coloured canvas shows through as a
+ * hard white cut. The coverage mask paints everything outside the bbox in one
+ * muted tone between the preset's land and sea (canvas + a veil of its water
+ * colour) and fades it in over the last `FEATHER_DEG` inside the bbox, so the
+ * edge reads as a soft frame. Pure style: no extra tiles, no new hex.
+ */
+export const COVERAGE_MASK_SOURCE = "aceh-coverage-mask";
+/** Share of the water colour in the mask tone (0 = canvas, 1 = sea). */
+export const COVERAGE_MASK_VEIL = 0.4;
+/** Inner feather width in degrees (~11 km), split into rings. */
+export const COVERAGE_MASK_FEATHER_DEG = 0.1;
+export const COVERAGE_MASK_FEATHER_RINGS = 8;
+
+type Bbox = readonly [number, number, number, number];
+type Ring = [number, number][];
+
+/** Counter-clockwise outer ring. */
+function rectRing([w, s, e, n]: Bbox): Ring {
+  return [
+    [w, s],
+    [e, s],
+    [e, n],
+    [w, n],
+    [w, s],
+  ];
+}
+
+/** Clockwise ring, used as a hole. */
+function holeRing(bbox: Bbox): Ring {
+  return rectRing(bbox).slice().reverse();
+}
+
+function shrink([w, s, e, n]: Bbox, d: number): Bbox {
+  return [w + d, s + d, e - d, n - d];
+}
+
+const WORLD: Bbox = [-180, -85, 180, 85];
+
+/**
+ * GeoJSON for the coverage mask. Non-overlapping polygons, each with the
+ * mask `opacity` it should reach: 1 outside the bbox, then rings that fall
+ * off toward 0 inside it.
+ */
+export function coverageMaskGeoJson(bbox: Bbox = ACEH_BBOX) {
+  const step = COVERAGE_MASK_FEATHER_DEG / COVERAGE_MASK_FEATHER_RINGS;
+  const feature = (outer: Bbox, inner: Bbox, opacity: number) => ({
+    type: "Feature" as const,
+    properties: { opacity: Math.round(opacity * 1000) / 1000 },
+    geometry: { type: "Polygon" as const, coordinates: [rectRing(outer), holeRing(inner)] },
+  });
+  const features = [feature(WORLD, bbox, 1)];
+  for (let k = 1; k <= COVERAGE_MASK_FEATHER_RINGS; k++) {
+    const t = 1 - (k - 0.5) / COVERAGE_MASK_FEATHER_RINGS;
+    // Smoothstep so the fade has no visible first or last ring.
+    features.push(feature(shrink(bbox, (k - 1) * step), shrink(bbox, k * step), t * t * (3 - 2 * t)));
+  }
+  return { type: "FeatureCollection" as const, features };
+}
+
+function coverageMaskLayers(p: Palette): MapLibreLayer[] {
+  const opacity = ["get", "opacity"];
+  return [
+    {
+      id: "basemap-coverage-mask",
+      type: "fill",
+      source: COVERAGE_MASK_SOURCE,
+      paint: { "fill-color": p.background, "fill-antialias": false, "fill-opacity": opacity },
+    },
+    {
+      id: "basemap-coverage-veil",
+      type: "fill",
+      source: COVERAGE_MASK_SOURCE,
+      paint: {
+        "fill-color": p.water,
+        "fill-antialias": false,
+        "fill-opacity": ["*", COVERAGE_MASK_VEIL, opacity],
+      },
+    },
+  ];
 }
 
 function layersFor(p: Palette): MapLibreLayer[] {
@@ -359,6 +443,7 @@ function layersFor(p: Palette): MapLibreLayer[] {
         "line-width": ["interpolate", ["linear"], ["zoom"], 3, 1.1, 12, 2.8],
       },
     },
+    ...coverageMaskLayers(p),
     {
       id: "basemap-label-water",
       type: "symbol",
@@ -507,6 +592,7 @@ export function buildBrandBasemapStyle(
         url: tiles.url,
         attribution: tiles.attribution,
       },
+      [COVERAGE_MASK_SOURCE]: { type: "geojson", data: coverageMaskGeoJson() },
     },
     layers: layersFor(PALETTES[id]),
   };
