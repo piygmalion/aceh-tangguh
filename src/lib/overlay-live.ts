@@ -933,6 +933,7 @@ export async function loadOverlayVector(key: OverlayLayerKey): Promise<FeatureCo
     inariskBahayaBanjir: "public/fixtures/overlays/bahaya-banjir-aceh.geojson",
     inariskBahayaKarhutla: "public/fixtures/overlays/bahaya-karhutla-aceh.geojson",
     inariskBahayaGunungApi: "public/fixtures/overlays/bahaya-gunungapi-aceh.geojson",
+    wilayahSungai: "public/fixtures/overlays/wilayah-sungai-aceh.geojson",
     maritimeWaters: "public/fixtures/overlays/perairan-aceh.geojson",
     seismicSensors: "public/fixtures/overlays/sensor-seismic-aceh.geojson",
     maritimePorts: "public/fixtures/overlays/pelabuhan-aceh.geojson",

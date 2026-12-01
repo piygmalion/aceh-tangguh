@@ -184,7 +184,7 @@ export const MAP_LAYERS_CATALOG: MapLayerCatalogEntry[] = [
     kind: "marker",
     title_id: "Fasilitas kesehatan",
     title_en: "Health facilities",
-    description: "Fasyankes terdampak; sebagian koordinat approx ke sentroid kab.",
+    description: "Fasyankes: penilaian dampak BPBA ditambah puskesmas dan rumah sakit InaRISK BNPB (Agu 2026).",
     source_path: "/fixtures/markers.geojson",
     source_type: "geojson",
     pmtiles_path: null,

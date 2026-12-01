@@ -12,7 +12,7 @@ export type OverlayKind = "point" | "fill" | "line" | "raster";
 export type OverlayCatalogEntry = {
   key: OverlayLayerKey;
   kind: OverlayKind;
-  group: "maritime" | "live" | "faults" | "bahaya";
+  group: "maritime" | "live" | "faults" | "bahaya" | "hidrologi";
   color: string;
 };
 
@@ -33,6 +33,7 @@ export const OVERLAY_LAYER_KEYS: OverlayLayerKey[] = [
   "inariskBahayaBanjir",
   "inariskBahayaKarhutla",
   "inariskBahayaGunungApi",
+  "wilayahSungai",
 ];
 
 export const OVERLAY_CATALOG: OverlayCatalogEntry[] = [
@@ -91,6 +92,12 @@ export const OVERLAY_CATALOG: OverlayCatalogEntry[] = [
     kind: "fill",
     group: "bahaya",
     color: COLOR_TOKENS.awas,
+  },
+  {
+    key: "wilayahSungai",
+    kind: "fill",
+    group: "hidrologi",
+    color: COLOR_TOKENS.forest,
   },
 ];
 
@@ -160,6 +167,11 @@ export const OVERLAY_TOOLBAR_GROUPS: {
       "inariskBahayaGunungApi",
     ],
   },
+  {
+    group: "hidrologi",
+    labelKey: "overlayGroupHidrologi",
+    options: ["wilayahSungai"],
+  },
 ];
 
 /** BMKG Maritim water-region codes covering Aceh operations. */
@@ -190,7 +202,15 @@ export const OVERLAY_STATIC_FIXTURES: Partial<Record<OverlayLayerKey, string>> =
   inariskBahayaBanjir: "/fixtures/overlays/bahaya-banjir-aceh.geojson",
   inariskBahayaKarhutla: "/fixtures/overlays/bahaya-karhutla-aceh.geojson",
   inariskBahayaGunungApi: "/fixtures/overlays/bahaya-gunungapi-aceh.geojson",
+  wilayahSungai: "/fixtures/overlays/wilayah-sungai-aceh.geojson",
 };
+
+/** Map attribution for vector fill overlays. */
+export function overlayAttribution(key: OverlayLayerKey): string {
+  if (key === "maritimeWaters") return "BMKG Maritim";
+  if (key === "wilayahSungai") return "Geoportal Aceh";
+  return "InaRISK BNPB";
+}
 
 export const MARITIME_WAVE_LEGEND: { color: string; labelKey: string }[] = [
   { color: COLOR_TOKENS.sage, labelKey: "waveTenang" },

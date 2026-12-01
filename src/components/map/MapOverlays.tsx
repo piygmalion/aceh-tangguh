@@ -22,6 +22,7 @@ import {
   overlayRasterLayerId,
   overlaySourceId,
   overlaySymbolLayerId,
+  overlayAttribution,
 } from "@/lib/overlay-layers";
 import type { OverlayLayerKey } from "@/lib/types";
 
@@ -218,7 +219,7 @@ function OverlayVector({
       id={overlaySourceId(overlayKey)}
       type="geojson"
       data={geojson}
-      attribution={overlayKey === "maritimeWaters" ? "BMKG Maritim" : "InaRISK BNPB"}
+      attribution={overlayAttribution(overlayKey)}
     >
       <Layer
         id={overlayFillLayerId(overlayKey)}
@@ -226,7 +227,8 @@ function OverlayVector({
         {...before}
         paint={{
           "fill-color": ["coalesce", ["get", "fillColor"], ["get", "color"], color],
-          "fill-opacity": overlayKey === "maritimeWaters" ? 0.42 : 0.16,
+          "fill-opacity":
+            overlayKey === "maritimeWaters" ? 0.42 : overlayKey === "wilayahSungai" ? 0.08 : 0.16,
         }}
       />
       <Layer

@@ -23,7 +23,7 @@ import {
 } from "./coord-quality";
 import { formatStatusLabel, normalizeStatus, statusTone } from "./status-vocab";
 import { isOverlayLayerKey } from "./overlay-layers";
-import { displaySumberEntries } from "./sumber-label";
+import { displaySumberEntries, INARISK_BNPB_SOURCE } from "./sumber-label";
 import { isValidKodeDesa10, readKodeDesa10 } from "./tanggapi-distribusi";
 import type { MarkerLayerKey, OverlayLayerKey } from "./types";
 
@@ -454,6 +454,12 @@ const LAYER_CATALOG: Record<string, LayerCatalog> = {
     layerLabel: "Megathrust",
     fields: [field("kode", "Nama", ["Name", "name", "title"], "optional", "detail")],
   },
+  wilayahSungai: {
+    category: "WILAYAH SUNGAI",
+    categoryKey: "categoryWilayahSungai",
+    layerLabel: "Wilayah sungai",
+    fields: [field("sumber", "Sumber", ["sumber"], "optional", "detail")],
+  },
   irbiKawasan: {
     category: "KAWASAN BERNAMA",
     categoryKey: "categoryKrbKawasan",
@@ -733,7 +739,9 @@ export function toFeatureCard(
           props.sumber_data != null ? props.sumber_data : props.source,
           options.locale,
         )
-      : [];
+      : props.source === INARISK_BNPB_SOURCE
+        ? displaySumberEntries(props.source, options.locale)
+        : [];
   const kodeDesa = readKodeDesa10(props);
   const kecamatan = !isEmptyCardValue(props.kecamatan) ? String(props.kecamatan).trim() : undefined;
   const kabupaten = !isEmptyCardValue(props.kabupaten ?? props.kabupaten_kota)
