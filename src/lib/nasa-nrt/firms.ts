@@ -54,6 +54,12 @@ export function parseFirmsCsv(text: string, fetchedAt: string): FirmsResponse {
   if (!trimmed || /^invalid/i.test(trimmed) || /error/i.test(trimmed.slice(0, 80))) {
     throw new Error("firms csv rejected");
   }
+  // Badan yang bukan CSV FIRMS (halaman HTML perawatan, JSON galat) dulu
+  // dibaca sebagai "0 titik panas, status ok" dan di-cache (C6).
+  const header = trimmed.replace(/^\uFEFF/, "").split(/\r?\n/, 1)[0].toLowerCase().split(",").map((h) => h.trim());
+  if (!header.includes("latitude") || !header.includes("longitude")) {
+    throw new Error("firms csv rejected: header latitude/longitude tidak ada");
+  }
   const rows = parseCsvRows(trimmed);
   const features: FirmsFeature[] = [];
   for (const row of rows) {

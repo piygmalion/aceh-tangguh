@@ -14,7 +14,9 @@ type ScoredKab = {
 
 const HEAVY_RAIN_CODES = new Set([65, 82]);
 const MODERATE_RAIN_CODES = new Set([63, 67, 81]);
-const STORM_CODES = new Set([95, 96, 99]);
+// 95/96/99: badai petir Open-Meteo (WMO). 17 dan 97: "Petir" dan "Hujan Petir"
+// BMKG; kode 17 dulu terlewat sehingga kartu peringatan petir tidak muncul (B-P5-04).
+const STORM_CODES = new Set([17, 95, 96, 97, 99]);
 
 const EXTREME_WORDS =
   /hujan ekstrem|hujan lebat|angin kencang|gelombang|thunderstorm|violent rain|heavy rain|petir/i;

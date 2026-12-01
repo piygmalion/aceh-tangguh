@@ -47,12 +47,34 @@ export async function GET(req: NextRequest) {
       .order("nama")
       .limit(2000);
     if (kab) q = q.eq("kabupaten", kab);
-    const { data } = await q;
+    // Hitungan dari count di database, bukan dari satu halaman daftar: daftar
+    // dibatasi 1.000-2.000 baris padahal Aceh punya ~6.500 desa (B-P2-05).
+    const hitung = (level: string | null) => {
+      let c = client.from("profil_desa").select("id", { count: "exact", head: true });
+      if (kab) c = c.eq("kabupaten", kab);
+      if (level) c = c.eq("destana_level", level);
+      return c;
+    };
+    const [{ data }, total, pratama, madya, utama] = await Promise.all([
+      q,
+      hitung(null),
+      hitung("pratama"),
+      hitung("madya"),
+      hitung("utama"),
+    ]);
     const items = data ?? [];
-    const counts: Record<string, number> = { belum: 0, pratama: 0, madya: 0, utama: 0 };
-    for (const row of items) {
-      const level = (row.destana_level as string | null) ?? "belum";
-      counts[level] = (counts[level] ?? 0) + 1;
+    let counts: Record<string, number>;
+    if ([total, pratama, madya, utama].every((r) => !r.error && typeof r.count === "number")) {
+      const p = pratama.count ?? 0;
+      const m = madya.count ?? 0;
+      const u = utama.count ?? 0;
+      counts = { belum: Math.max(0, (total.count ?? 0) - p - m - u), pratama: p, madya: m, utama: u };
+    } else {
+      counts = { belum: 0, pratama: 0, madya: 0, utama: 0 };
+      for (const row of items) {
+        const level = (row.destana_level as string | null) ?? "belum";
+        counts[level] = (counts[level] ?? 0) + 1;
+      }
     }
     return NextResponse.json({ items, counts });
   }
