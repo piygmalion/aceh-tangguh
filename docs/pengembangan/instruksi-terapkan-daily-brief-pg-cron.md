@@ -8,7 +8,7 @@ Merge PR hanya setelah tiga hal ini ada sekaligus:
 2. Backend OK pada gate server PR ini.
 3. Migrasi di bawah sudah diterapkan, dan baris Vault bernama `daily_brief_cron_secret` sudah ada.
 
-Ambang kesegaran tetap **usulan, belum dikunci** sampai OK Data. Instruksi ini tidak mengunci ambang dan tidak mengubah `vercel.json`, cron laporan WhatsApp, atau job overlay yang sudah hidup.
+Ambang kesegaran mengikuti SRS KNF-KIN-8 (pembaruan 1 Desember 2026). Instruksi ini tidak mengubah `vercel.json`, cron laporan WhatsApp, atau job overlay yang sudah hidup.
 
 ## Yang tidak boleh
 
@@ -21,14 +21,14 @@ Ambang kesegaran tetap **usulan, belum dikunci** sampai OK Data. Instruksi ini t
 
 ## Urutan
 
-Terapkan dari isi berkas di cabang ini sebelum merge. Merge lebih dulu menghapus jadwal Actions Daily Brief di default branch. Job `pg_cron` belum hidup, jadi kiriman otomatis berhenti.
+Pembaruan 1 Desember 2026: jadwal Actions Daily Brief (`0 0 * * *`) dan overlay (`*/15`) tetap ada sebagai cadangan, sesuai SRS KNF-AND-6. Merge tidak menghentikan kiriman walau migrasi belum diterapkan. Bila `pg_cron` dan Actions sama-sama memanggil, klaim `whatsapp_enqueued_at` mencegah kiriman ganda.
 
 1. Vault, lewat dasbor Supabase proyek produksi. Bukan lewat SQL di berkas ini.
 2. Migrasi baru saja.
 3. Bacaan verifikasi di bawah.
 4. Merge #163 hanya setelah langkah 1–3 beres dan GO sudah tertulis.
 
-Overlay sudah punya job `overlay-live-refresh`. Menghapus jadwal Actions overlay baru berlaku saat merge, dan tidak menunggu job Daily Brief.
+Overlay sudah punya job `overlay-live-refresh`. Jadwal Actions overlay tidak dihapus.
 
 ## 1. Baris Vault
 
@@ -112,4 +112,4 @@ from cron.job
 where jobname = 'daily-brief-daily';
 ```
 
-Perintah yang sama ada sebagai komentar di akhir berkas migrasi. Kalau PR sudah ter-merge, mencabut job tidak mengembalikan jadwal Actions. Itu butuh PR susulan, bukan suntingan produksi dari berkas ini.
+Perintah yang sama ada sebagai komentar di akhir berkas migrasi. Jadwal Actions tetap ada, jadi mencabut job tidak menghentikan Daily Brief.

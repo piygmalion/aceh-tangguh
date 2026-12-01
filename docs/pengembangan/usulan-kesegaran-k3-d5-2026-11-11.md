@@ -1,10 +1,12 @@
 # Usulan kesegaran cron — K3 + D5 (11 November 2026)
 
-Status: **usulan, belum dikunci**. Ambang di bawah baru dikunci setelah OK Data. PR draf ini tidak menerapkan migrasi, tidak mengisi secret, tidak menulis basis hidup, dan tidak mengubah `vercel.json`.
+> **Pembaruan 1 Desember 2026:** ambang di kode kini mengikuti SRS KNF-KIN-8: overlay ≤ 30 menit, cuaca ≤ 4 jam, fixture DIBI dan SiPongi ≤ 3 hari kerja WIB. Jadwal Actions Daily Brief dan overlay tidak dihapus (cadangan `pg_cron`, SRS KNF-AND-6). Tabel dan bagian jadwal di bawah adalah usulan asli 11 November.
+
+Status asli: **usulan, belum dikunci**. Ambang di bawah baru dikunci setelah OK Data. PR draf ini tidak menerapkan migrasi, tidak mengisi secret, tidak menulis basis hidup, dan tidak mengubah `vercel.json`.
 
 Selaras dengan #158 (`docs/pengembangan/usulan-pemantauan-cron-2026-11-11.md` dan `scripts/lib/pantau-cron-repo.mjs`). Modul itu tetap menghitung telat Actions dan menggolongkan timeout Tatonas. Modul ini menambah ambang kesegaran dan bacaan status, tanpa memanggil jaringan.
 
-Konstanta: `src/lib/pantau/kesegaran.ts` (`KESEGARAN_USULAN_DATA`, dapat diganti lewat `ambangKesegaran`).
+Konstanta: `src/lib/pantau/kesegaran.ts` (`KESEGARAN_AMBANG`, dapat diganti lewat `ambangKesegaran`).
 
 ## Ambang usulan Data
 

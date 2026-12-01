@@ -1,33 +1,35 @@
 /**
- * Ambang kesegaran K3 + D5.
- * Status: usulan, belum dikunci. Baru dikunci setelah OK Data.
+ * Ambang kesegaran K3 + D5, mengikuti SRS KNF-KIN-8 (ditetapkan 30 November 2026):
+ * overlay hidup <= 30 menit, cache cuaca <= 4 jam (TTL), fixture DIBI dan SiPongi
+ * <= 3 hari kerja (Senin-Jumat, WIB).
  * Fungsi ini murni: tidak membuka jaringan, tidak membaca secret, tidak menulis basis data.
  */
 
-export const KESEGARAN_STATUS_USULAN = "usulan, belum dikunci" as const;
+export const KESEGARAN_STATUS = "ditetapkan SRS KNF-KIN-8" as const;
 
 export type KesegaranAmbang = {
   weatherFetchedMaxMs: number;
   overlayRefreshMaxMs: number;
-  dibiFetchedMaxMs: number;
+  /** Batas umur fixture DIBI/SiPongi dalam hari kerja WIB (Senin-Jumat). */
+  fixtureHariKerjaMax: number;
 };
 
-export const KESEGARAN_USULAN_DATA: KesegaranAmbang & {
-  status: typeof KESEGARAN_STATUS_USULAN;
+export const KESEGARAN_AMBANG: KesegaranAmbang & {
+  status: typeof KESEGARAN_STATUS;
 } = {
-  status: KESEGARAN_STATUS_USULAN,
-  weatherFetchedMaxMs: 2 * 60 * 60 * 1000,
-  overlayRefreshMaxMs: 45 * 60 * 1000,
-  dibiFetchedMaxMs: 4 * 24 * 60 * 60 * 1000,
+  status: KESEGARAN_STATUS,
+  weatherFetchedMaxMs: 4 * 60 * 60 * 1000,
+  overlayRefreshMaxMs: 30 * 60 * 1000,
+  fixtureHariKerjaMax: 3,
 };
 
 export function ambangKesegaran(
   override?: Partial<KesegaranAmbang>,
-): KesegaranAmbang & { status: typeof KESEGARAN_STATUS_USULAN } {
+): KesegaranAmbang & { status: typeof KESEGARAN_STATUS } {
   return {
-    ...KESEGARAN_USULAN_DATA,
+    ...KESEGARAN_AMBANG,
     ...override,
-    status: KESEGARAN_STATUS_USULAN,
+    status: KESEGARAN_STATUS,
   };
 }
 
@@ -46,7 +48,7 @@ function parsed(iso: string | null): number | null {
 export function weatherForecastBasi(
   row: { expiresAt: string | null; fetchedAt: string | null },
   nowMs: number,
-  ambang: KesegaranAmbang = KESEGARAN_USULAN_DATA,
+  ambang: KesegaranAmbang = KESEGARAN_AMBANG,
 ): AlasanKesegaran {
   const alasan: string[] = [];
   const expires = parsed(row.expiresAt);
@@ -72,7 +74,7 @@ export function overlayLedgerBasi(
     layers: OverlayLapisanSampel[];
   },
   nowMs: number,
-  ambang: KesegaranAmbang = KESEGARAN_USULAN_DATA,
+  ambang: KesegaranAmbang = KESEGARAN_AMBANG,
 ): AlasanKesegaran {
   const alasan: string[] = [];
   const refreshed = parsed(sample.refreshedAt);
@@ -88,19 +90,42 @@ export function overlayLedgerBasi(
   return { basi: alasan.length > 0, alasan };
 }
 
-/** Fixture DIBI basi bila fetched_at lebih dari ambang. */
-export function dibiFixtureBasi(
+const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
+const HARI_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Jumlah hari kerja WIB (Senin-Jumat) yang sudah lewat penuh sejak fetchedMs.
+ * Hari pengambilan sendiri tidak dihitung. Contoh: diambil Jumat, dibaca Rabu = 2
+ * (Senin, Selasa). Libur nasional tidak dihitung khusus.
+ */
+export function hariKerjaLewat(fetchedMs: number, nowMs: number): number {
+  const hariAmbil = Math.floor((fetchedMs + WIB_OFFSET_MS) / HARI_MS);
+  const hariIni = Math.floor((nowMs + WIB_OFFSET_MS) / HARI_MS);
+  let jumlah = 0;
+  for (let hari = hariAmbil + 1; hari < hariIni; hari += 1) {
+    // 1970-01-01 adalah Kamis: (hari + 4) % 7 memberi 0 = Minggu.
+    const hariMinggu = (hari + 4) % 7;
+    if (hariMinggu !== 0 && hariMinggu !== 6) jumlah += 1;
+  }
+  return jumlah;
+}
+
+/** Fixture DIBI atau SiPongi basi bila lebih dari ambang hari kerja sudah lewat penuh. */
+export function fixtureBasi(
   fetchedAt: string | null,
   nowMs: number,
-  ambang: KesegaranAmbang = KESEGARAN_USULAN_DATA,
+  ambang: KesegaranAmbang = KESEGARAN_AMBANG,
 ): AlasanKesegaran {
   const fetched = parsed(fetchedAt);
   if (fetched == null) return { basi: true, alasan: ["stempel-tidak-ada"] };
-  if (nowMs - fetched > ambang.dibiFetchedMaxMs) {
+  if (hariKerjaLewat(fetched, nowMs) > ambang.fixtureHariKerjaMax) {
     return { basi: true, alasan: ["fetched-at-lewat-ambang"] };
   }
   return { basi: false, alasan: [] };
 }
+
+/** Nama lama untuk DIBI. */
+export const dibiFixtureBasi = fixtureBasi;
 
 /**
  * Bacaan baris net._http_response: hanya status_code dan timed_out.
