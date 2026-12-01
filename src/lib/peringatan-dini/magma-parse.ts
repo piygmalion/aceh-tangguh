@@ -314,3 +314,72 @@ export function mergeMagmaRaws(groups: MagmaRaw[][]): MagmaRaw[] {
   }
   return out;
 }
+
+/** One volcano from `data.volcanoes` of the public MAGMA maps JSON. */
+export type MagmaVolcano = {
+  id: string;
+  code: string;
+  name: string;
+  regency: string | null;
+  province: string | null;
+  elevation_m: number | null;
+  lon: number;
+  lat: number;
+  /** Upstream level number, 1 (Normal) to 4 (Awas). */
+  level: number | null;
+  status_label: string | null;
+  has_vona: boolean;
+};
+
+function asText(value: unknown): string | null {
+  return typeof value === "string" && value.trim() ? value.trim() : null;
+}
+
+/**
+ * Volcanoes from `/_api/home/maps`. Returns null when the payload has no
+ * `data.volcanoes` array (format changed or not the maps feed), so the caller
+ * can fail instead of saving an empty layer.
+ */
+export function magmaVolcanoesFromMapsPayload(payload: unknown): MagmaVolcano[] | null {
+  const root = asRecord(payload);
+  if (!root || root.success === false) return null;
+  const data = asRecord(root.data);
+  const list = data?.volcanoes;
+  if (!Array.isArray(list)) return null;
+  const out: MagmaVolcano[] = [];
+  for (const item of list) {
+    const row = asRecord(item);
+    if (!row) continue;
+    const lat = asFinite(row.latitude);
+    const lon = asFinite(row.longitude);
+    const name = asText(row.name);
+    if (lat == null || lon == null || !name) continue;
+    const code = asText(row.code) ?? name;
+    out.push({
+      id: asText(row.id) ?? code,
+      code,
+      name,
+      regency: asText(row.regency) ?? asText(row.city),
+      province: asText(row.province),
+      elevation_m: asFinite(row.elevation),
+      lon,
+      lat,
+      level: asFinite(row.status),
+      status_label: asText(row.status_label),
+      has_vona: row.has_vona === true,
+    });
+  }
+  return out;
+}
+
+/**
+ * Aceh volcanoes only. The province text decides when present, since the
+ * Aceh bbox is a rectangle that brushes North Sumatra; bbox only as fallback.
+ */
+export function acehMagmaVolcanoes(list: MagmaVolcano[]): MagmaVolcano[] {
+  return list.filter((v) =>
+    v.province
+      ? /\baceh\b/i.test(v.province)
+      : isAcehRelevant({ lon: v.lon, lat: v.lat, texts: [v.regency] }),
+  );
+}

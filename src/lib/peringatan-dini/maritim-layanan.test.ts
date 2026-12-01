@@ -11,7 +11,7 @@ const indeks = () => import(urlModul("src/lib/maritime-warning-index.ts")) as Pr
 const BULETIN = "src/lib/peringatan-dini/testdata/pdgt-nasional-snippet.md";
 
 async function isiCache() {
-  const f = pasangFetch([{ cocok: "www.bmkg.go.id/cuaca/maritim/peringatan-gelombang-tinggi", body: fixture(BULETIN) }]);
+  const f = pasangFetch([{ cocok: "www.bmkg.go.id/peringatan-dini/gelombang-tinggi", body: fixture(BULETIN) }]);
   try {
     const { refreshMaritimeWarnings } = await maritim();
     const r = await refreshMaritimeWarnings();
@@ -87,7 +87,7 @@ describe("kartu peringatan gelombang dari cache", () => {
 
   it("tanpa service role, cron tetap membaca buletin tetapi tidak menulis", async () => {
     siapkan({ adaService: false });
-    const f = pasangFetch([{ cocok: "peringatan-gelombang-tinggi", body: fixture(BULETIN) }]);
+    const f = pasangFetch([{ cocok: "peringatan-dini/gelombang-tinggi", body: fixture(BULETIN) }]);
     try {
       const { refreshMaritimeWarnings } = await maritim();
       const r = await refreshMaritimeWarnings();

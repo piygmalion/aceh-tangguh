@@ -2,8 +2,13 @@ import { readFile } from "fs/promises";
 import path from "path";
 import type { Feature, FeatureCollection, Point } from "geojson";
 import { isAcehRelevant, isInsideAcehBbox } from "@/lib/peringatan-dini/aceh";
-import { fetchMagmaQuakeRaws } from "@/lib/peringatan-dini/magma-live";
-import { occurredIso, type MagmaRaw } from "@/lib/peringatan-dini/magma-parse";
+import { fetchMagmaQuakeRaws, fetchMagmaVolcanoRows } from "@/lib/peringatan-dini/magma-live";
+import {
+  acehMagmaVolcanoes,
+  occurredIso,
+  type MagmaRaw,
+  type MagmaVolcano,
+} from "@/lib/peringatan-dini/magma-parse";
 import { SIPONGI_OPSROOM, SIPONGI_PETA, magmaUnavailableReason } from "@/lib/peringatan-dini-types";
 import { fetchTatonasDtData } from "@/lib/tatonas/client";
 import { parseTatonasStations } from "@/lib/tatonas/parse";
@@ -363,38 +368,24 @@ function magmaToPoint(raw: MagmaRaw, layer: OverlayLayerKey): Feature<Point> | n
   });
 }
 
-function extractNamedArray(html: string, varName: string): MagmaRaw[] {
-  const start = html.indexOf(`var ${varName} = `);
-  if (start < 0) return [];
-  const bracket = html.indexOf("[", start);
-  if (bracket < 0) return [];
-  let depth = 0;
-  for (let i = bracket; i < html.length; i += 1) {
-    const ch = html[i];
-    if (ch === "[") depth += 1;
-    else if (ch === "]") {
-      depth -= 1;
-      if (depth === 0) {
-        try {
-          const parsed: unknown = JSON.parse(html.slice(bracket, i + 1));
-          return Array.isArray(parsed) ? (parsed as MagmaRaw[]) : [];
-        } catch {
-          return [];
-        }
-      }
-    }
-  }
-  return [];
-}
-
-async function fetchMagmaHtml(): Promise<string> {
-  const res = await fetch("https://magma.esdm.go.id/", {
-    headers: { Accept: "text/html", "User-Agent": UA },
-    signal: AbortSignal.timeout(20_000),
-    cache: "no-store",
+function magmaVolcanoToPoint(v: MagmaVolcano): Feature<Point> {
+  return pointFeature({
+    id: `magma-gunung-${v.code}`,
+    lon: v.lon,
+    lat: v.lat,
+    layer: "magmaVolcanoes",
+    title: `Gunung ${v.name}`,
+    status: v.status_label ?? "",
+    extra: {
+      kode: v.code,
+      level: v.level,
+      status_label: v.status_label,
+      elevasi_m: v.elevation_m,
+      kabupaten: v.regency,
+      vona: v.has_vona,
+      href: "https://magma.esdm.go.id/",
+    },
   });
-  if (!res.ok) throw new Error(`MAGMA ${res.status}`);
-  return res.text();
 }
 
 async function fetchMagmaQuakes(): Promise<Feature<Point>[]> {
@@ -405,23 +396,18 @@ async function fetchMagmaQuakes(): Promise<Feature<Point>[]> {
 }
 
 async function fetchMagmaVolcanoes(): Promise<Feature<Point>[]> {
-  const html = await fetchMagmaHtml();
-  const list = [
-    ...extractNamedArray(html, "markersGunung"),
-    ...extractNamedArray(html, "markersGunungApi"),
-    ...extractNamedArray(html, "markersVolcano"),
-  ];
-  const seen = new Set<string>();
-  const out: Feature<Point>[] = [];
-  for (const raw of list) {
-    const f = magmaToPoint(raw, "magmaVolcanoes");
-    if (!f) continue;
-    const id = String(f.id);
-    if (seen.has(id)) continue;
-    seen.add(id);
-    out.push(f);
+  const list = await fetchMagmaVolcanoRows();
+  const aceh = acehMagmaVolcanoes(list);
+  if (aceh.length === 0) {
+    // Aceh selalu punya gunung api di katalog MAGMA; kosong berarti format berubah.
+    throw new Error(
+      `magmaVolcanoes: ${list.length} gunung api terbaca, tidak satu pun di Aceh (contoh: ${list
+        .slice(0, 3)
+        .map((v) => `${v.name}/${v.province ?? "-"}`)
+        .join(", ")})`,
+    );
   }
-  return out;
+  return aceh.map(magmaVolcanoToPoint);
 }
 
 async function fetchSipongiPoints(): Promise<Feature<Point>[]> {

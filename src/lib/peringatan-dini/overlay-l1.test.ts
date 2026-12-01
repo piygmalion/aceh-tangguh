@@ -94,7 +94,7 @@ describe("AN-52 isolation: GET PD modules do not scrape overlay upstream", () =>
 
   it("enriches MAGMA and Sipongi overlay properties on cron persist", () => {
     const src = read("src/lib/overlay-live.ts");
-    const magmaFn = src.slice(src.indexOf("function magmaToPoint"), src.indexOf("function extractNamedArray"));
+    const magmaFn = src.slice(src.indexOf("function magmaToPoint"), src.indexOf("function magmaVolcanoToPoint"));
     assert.match(magmaFn, /datetime_wib/);
     assert.match(magmaFn, /area/);
     assert.match(magmaFn, /koter/);
