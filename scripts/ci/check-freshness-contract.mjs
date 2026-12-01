@@ -46,7 +46,9 @@ export function assessFreshnessContract(input) {
   /** @type {string[]} */
   const errors = [];
   if (!input.overlay.includes('cron: "*/15 * * * *"')) {
-    errors.push("overlay-live-refresh tidak lagi menjadwalkan */15");
+    errors.push(
+      "overlay-live-refresh tidak lagi menjadwalkan */15 (cadangan pg_cron menurut SRS KNF-AND-6)",
+    );
   }
   if (!input.overlay.includes("overlay-live-refresh")) {
     errors.push("nama job overlay-live-refresh hilang dari workflow");
@@ -80,7 +82,6 @@ export function assessFreshnessContract(input) {
   if (!isIsoTimestamp(input.sipongiFixture.fetched_at)) {
     errors.push("fixture SiPongi tanpa fetched_at");
   }
-  if (input.sipongiFixture.stale !== false) errors.push("fixture SiPongi ditandai stale");
   if (input.sipongiFixture.example !== false) errors.push("fixture SiPongi ditandai example");
   if (!isIsoTimestamp(input.weatherSnapshot.metadata?.fetched_at)) {
     errors.push("snapshot cuaca tanpa fetched_at");
@@ -91,6 +92,20 @@ export function assessFreshnessContract(input) {
     errors.push("jumlah baris snapshot cuaca tidak sama dengan metadata");
   }
   return errors;
+}
+
+/**
+ * Keadaan data, bukan kontrak berkas. Fixture SiPongi bisa di-commit otomatis
+ * dengan stale: true saat umpan hulu gagal; itu tidak boleh memerahkan CI
+ * semua PR, jadi hanya dilaporkan.
+ * @param {{ sipongiFixture: { stale?: unknown } }} input
+ * @returns {string[]}
+ */
+export function freshnessWarnings(input) {
+  /** @type {string[]} */
+  const warnings = [];
+  if (input.sipongiFixture.stale !== false) warnings.push("fixture SiPongi ditandai stale");
+  return warnings;
 }
 
 async function main() {
@@ -115,6 +130,9 @@ async function main() {
     sipongiFixture: JSON.parse(sipongiRaw),
     weatherSnapshot: JSON.parse(weatherRaw),
   });
+  for (const warning of freshnessWarnings({ sipongiFixture: JSON.parse(sipongiRaw) })) {
+    console.warn(`::warning::Kesegaran data (report-only): ${warning}`);
+  }
   if (errors.length > 0) {
     console.error("Kontrak kesegaran gagal");
     for (const error of errors) console.error(`  ${error}`);

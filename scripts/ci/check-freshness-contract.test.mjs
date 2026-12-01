@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { assessFreshnessContract } from "./check-freshness-contract.mjs";
+import { assessFreshnessContract, freshnessWarnings } from "./check-freshness-contract.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
@@ -38,6 +38,20 @@ describe("kontrak kesegaran", () => {
     const ttl = sample();
     ttl.route = "const expiresAt = new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString();";
     assert.match(assessFreshnessContract(ttl).join("\n"), /4 jam/);
+  });
+
+  it("SiPongi stale hanya peringatan, bukan kegagalan", () => {
+    const stale = sample();
+    stale.sipongiFixture.stale = true;
+    assert.deepEqual(assessFreshnessContract(stale), []);
+    assert.deepEqual(freshnessWarnings(stale), ["fixture SiPongi ditandai stale"]);
+    assert.deepEqual(freshnessWarnings(sample()), []);
+  });
+
+  it("jadwal cadangan overlay */15 wajib ada", () => {
+    const tanpa = sample();
+    tanpa.overlay = "name: Overlay\non:\n  workflow_dispatch:\n# overlay-live-refresh\n";
+    assert.match(assessFreshnessContract(tanpa).join("\n"), /\*\/15/);
   });
 
   it("berkas repo memenuhi kontrak tanpa membuka produksi", async () => {
