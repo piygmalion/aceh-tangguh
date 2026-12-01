@@ -23,7 +23,7 @@ export function WeatherKabCard({ forecast }: { forecast: WeatherForecastKab }) {
       : forecast.current.weather_desc_id;
 
   return (
-    <GlassPanel className="flex flex-col gap-3 p-4 transition hover:ring-1 hover:ring-[var(--primary)]/40">
+    <GlassPanel className="flex flex-col gap-3 p-4 transition hover:ring-1 hover:ring-[color:color-mix(in_srgb,var(--primary)_40%,transparent)]">
       <div className="flex items-start justify-between gap-2">
         <div>
           <h3 className="font-semibold tracking-tight">

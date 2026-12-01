@@ -38,7 +38,7 @@ import { cn } from "@/lib/utils";
 import type { DibiAcehResponse } from "@/lib/dibi-types";
 
 const inputClass =
-  "w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-raised)] px-3 py-2 text-sm text-[var(--text)] outline-none [color-scheme:inherit] focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--ring)]/20";
+  "w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg-raised)] px-3 py-2 text-sm text-[var(--text)] outline-none [color-scheme:inherit] focus:border-[var(--ring)] focus:ring-2 focus:ring-[color:color-mix(in_srgb,var(--ring)_20%,transparent)]";
 
 function analisisSearch(params: {
   jenis?: string;
@@ -522,7 +522,7 @@ export function AnalisisWorkspace() {
 
 function Kpi({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-[var(--glass-border)] bg-[var(--bg-muted)]/40 px-3 py-3">
+    <div className="rounded-xl border border-[var(--glass-border)] bg-[color:color-mix(in_srgb,var(--bg-muted)_40%,transparent)] px-3 py-3">
       <div className={cn("text-[var(--text-dim)]", TYPE_KICKER_CLASS)}>{label}</div>
       <div className="mt-1 text-xl font-semibold tabular-nums">{value}</div>
     </div>

@@ -671,7 +671,7 @@ export function R3PChartSection({
     <section className="section-shell reveal scroll-mt-28 py-20 md:py-28" id={sectionId}>
       <BlurFade inView>
         <div className="max-w-3xl">
-          <p className="type-kicker mb-2 text-[var(--accent-soft)]">{t("kicker")}</p>
+          <p className="type-kicker mb-2 text-[var(--eyebrow)]">{t("kicker")}</p>
           <h2 className="section-h2">
             {t("heading")}
           </h2>
@@ -718,7 +718,7 @@ export function R3PChartSection({
                         onClick={() => goTo(i)}
                         className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${
                           i === index
-                            ? "border-[var(--primary)] bg-[var(--primary-dim)] text-[var(--primary)]"
+                            ? "border-[var(--primary)] bg-[var(--primary-dim)] text-[var(--link)]"
                             : "border-[var(--glass-border)] bg-[var(--bg-muted)] text-[var(--text-dim)] hover:text-[var(--text)]"
                         }`}
                       >
@@ -787,7 +787,7 @@ export function R3PChartSection({
                   {current.kpis.map((kpi) => (
                     <div
                       key={kpi.label}
-                      className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-muted)]/60 px-3.5 py-3"
+                      className="rounded-2xl border border-[var(--glass-border)] bg-[color:color-mix(in_srgb,var(--bg-muted)_60%,transparent)] px-3.5 py-3"
                     >
                       <div className={cn("text-[var(--text-dim)]", TYPE_KICKER_CLASS)}>
                         {kpi.label}
@@ -858,7 +858,7 @@ export function R3PChartSection({
                         {current.pie.map((s) => (
                           <li
                             key={s.key}
-                            className="flex items-center justify-between gap-3 rounded-xl border border-[var(--glass-border)] bg-[var(--bg-muted)]/50 px-3 py-2"
+                            className="flex items-center justify-between gap-3 rounded-xl border border-[var(--glass-border)] bg-[color:color-mix(in_srgb,var(--bg-muted)_50%,transparent)] px-3 py-2"
                           >
                             <span className="flex items-center gap-2 text-[var(--text)]">
                               <span

@@ -91,7 +91,7 @@ export function GuidePanel({
               onClick={onClearThread}
               className={cn(
                 TYPE_FLOOR_CLASS,
-                "rounded-full border border-[var(--glass-border)] px-2.5 py-1.5 font-semibold text-[var(--text)] hover:bg-[var(--primary-dim)] hover:text-[var(--primary)]"
+                "rounded-full border border-[var(--glass-border)] px-2.5 py-1.5 font-semibold text-[var(--text)] hover:bg-[var(--primary-dim)] hover:text-[var(--link)]"
               )}
             >
               {t("clearThread")}
@@ -100,7 +100,7 @@ export function GuidePanel({
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--glass-border)] text-[var(--text-dim)] hover:bg-[var(--primary-dim)] hover:text-[var(--primary)]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--glass-border)] text-[var(--text-dim)] hover:bg-[var(--primary-dim)] hover:text-[var(--link)]"
             aria-label={t("close")}
           >
             <X size={18} />

@@ -51,7 +51,7 @@ export function AksiPanel() {
           sizes="100vw"
           className="object-cover opacity-20"
         />
-        <div className="absolute inset-0 bg-[var(--bg-raised)]/92" />
+        <div className="absolute inset-0 bg-[color:color-mix(in_srgb,var(--bg-raised)_92%,transparent)]" />
       </div>
 
       <div className="relative mx-auto max-w-6xl">

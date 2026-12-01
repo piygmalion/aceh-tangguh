@@ -103,9 +103,9 @@ function ImpactCard({
 }) {
   const tones = {
     neutral: "border-[var(--glass-border)]",
-    ok: "border-[var(--primary)]/35",
-    warn: "border-[var(--warn)]/35",
-    danger: "border-[var(--danger)]/35",
+    ok: "border-[color:color-mix(in_srgb,var(--primary)_35%,transparent)]",
+    warn: "border-[color:color-mix(in_srgb,var(--warn)_35%,transparent)]",
+    danger: "border-[color:color-mix(in_srgb,var(--danger)_35%,transparent)]",
   } as const;
   const values = {
     neutral: "text-[var(--text)]",
@@ -115,7 +115,7 @@ function ImpactCard({
   } as const;
   return (
     <div
-      className={`rounded-xl border bg-[var(--bg-muted)]/40 px-3 py-3 ${tones[tone]}`}
+      className={`rounded-xl border bg-[color:color-mix(in_srgb,var(--bg-muted)_40%,transparent)] px-3 py-3 ${tones[tone]}`}
     >
       <div className={cn("text-[var(--text-dim)]", TYPE_KICKER_CLASS)}>
         {label}
@@ -223,8 +223,8 @@ export function KejadianAnalisis({
               aria-pressed={!selectedJenis}
               className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${
                 !selectedJenis
-                  ? "border-[var(--primary)] bg-[var(--primary-dim)] text-[var(--primary)] ring-2 ring-[var(--primary)]/40"
-                  : "border-[var(--glass-border)] bg-[var(--bg-muted)]/50 text-[var(--text)] hover:border-[var(--primary)]"
+                  ? "border-[var(--primary)] bg-[var(--primary-dim)] text-[var(--link)] ring-2 ring-[color:color-mix(in_srgb,var(--primary)_40%,transparent)]"
+                  : "border-[var(--glass-border)] bg-[color:color-mix(in_srgb,var(--bg-muted)_50%,transparent)] text-[var(--text)] hover:border-[var(--primary)]"
               }`}
             >
               <span>{t("total")}</span>
@@ -244,8 +244,8 @@ export function KejadianAnalisis({
                   aria-label={t("selectJenis", { jenis: row.jenis })}
                   className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium transition ${
                     active
-                      ? "border-[var(--primary)] bg-[var(--primary-dim)] text-[var(--text)] ring-2 ring-[var(--primary)]/40"
-                      : "border-[var(--glass-border)] bg-[var(--bg-muted)]/50 text-[var(--text)] hover:border-[var(--primary)]"
+                      ? "border-[var(--primary)] bg-[var(--primary-dim)] text-[var(--text)] ring-2 ring-[color:color-mix(in_srgb,var(--primary)_40%,transparent)]"
+                      : "border-[var(--glass-border)] bg-[color:color-mix(in_srgb,var(--bg-muted)_50%,transparent)] text-[var(--text)] hover:border-[var(--primary)]"
                   }`}
                 >
                   {icon ? (
@@ -270,7 +270,7 @@ export function KejadianAnalisis({
           </div>
 
           <div className="mt-5 grid gap-4 lg:grid-cols-2">
-            <div className="rounded-xl border border-[var(--glass-border)] bg-[var(--bg-muted)]/25 p-3">
+            <div className="rounded-xl border border-[var(--glass-border)] bg-[color:color-mix(in_srgb,var(--bg-muted)_25%,transparent)] p-3">
               <div className="mb-2 text-sm font-medium">{t("byJenis")}</div>
               <div className="h-64 w-full sm:h-72">
                 <ResponsiveContainer width="100%" height="100%">
@@ -320,7 +320,7 @@ export function KejadianAnalisis({
               </div>
             </div>
 
-            <div className="rounded-xl border border-[var(--glass-border)] bg-[var(--bg-muted)]/25 p-3">
+            <div className="rounded-xl border border-[var(--glass-border)] bg-[color:color-mix(in_srgb,var(--bg-muted)_25%,transparent)] p-3">
               <div className="mb-2 text-sm font-medium">
                 {t("monthlyYear", { year: trendYear })}
               </div>

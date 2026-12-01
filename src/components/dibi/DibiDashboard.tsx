@@ -119,7 +119,7 @@ function KpiCard({
   sub?: string;
 }) {
   return (
-    <div className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-muted)]/60 px-3.5 py-3">
+    <div className="rounded-2xl border border-[var(--glass-border)] bg-[color:color-mix(in_srgb,var(--bg-muted)_60%,transparent)] px-3.5 py-3">
       <div className={cn("text-[var(--text-dim)]", TYPE_KICKER_CLASS)}>
         {label}
       </div>

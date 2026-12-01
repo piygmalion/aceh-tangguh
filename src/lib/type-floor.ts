@@ -41,4 +41,4 @@ export const TYPE_STACK =
 
 /** Outline primary CTA — forest, not accent orange. */
 export const OUTLINE_PRIMARY_CLASS =
-  "border-[var(--primary)] text-[var(--primary)] hover:bg-[var(--primary-dim)] hover:text-[var(--primary)]";
+  "border-[var(--primary)] text-[var(--primary)] hover:bg-[var(--primary-dim)] hover:text-[var(--link)]";

@@ -24,7 +24,7 @@ export function GuideMessage({
   if (role === "user") {
     return (
       <div className="flex justify-end" data-guide-message={messageId}>
-        <p className="max-w-[85%] rounded-2xl bg-[var(--primary-dim)] px-3.5 py-2 text-[var(--primary)]">
+        <p className="max-w-[85%] rounded-2xl bg-[var(--primary-dim)] px-3.5 py-2 text-[var(--link)]">
           {body}
         </p>
       </div>

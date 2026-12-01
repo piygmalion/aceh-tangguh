@@ -33,13 +33,13 @@ export function ParticipationSection() {
           sizes="100vw"
           className="object-cover opacity-30 dark:opacity-25"
         />
-        <div className="absolute inset-0 bg-[var(--bg-raised)]/88 backdrop-blur-[2px]" />
+        <div className="absolute inset-0 bg-[color:color-mix(in_srgb,var(--bg-raised)_88%,transparent)] backdrop-blur-[2px]" />
       </div>
 
       <div className="relative mx-auto max-w-6xl">
         <BlurFade inView>
           <div className="max-w-2xl">
-            <p className="type-kicker mb-2 text-[var(--accent-soft)]">{t("kicker")}</p>
+            <p className="type-kicker mb-2 text-[var(--eyebrow)]">{t("kicker")}</p>
             <h2 className="section-h2">
               {t("heading")}
             </h2>

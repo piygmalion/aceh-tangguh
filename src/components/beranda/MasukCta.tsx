@@ -15,13 +15,13 @@ export function MasukCta() {
           <h2 className="type-h2 text-[var(--accent-on-ink)]">
             {t("masuk.title")}
           </h2>
-          <p className="type-lead mt-3 text-[var(--paper)]/75">
+          <p className="type-lead mt-3 text-[color:color-mix(in_srgb,var(--paper)_75%,transparent)]">
             {t("masuk.lead")}
           </p>
         </div>
         <Link
           href="/admin/login"
-          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-[var(--accent)] px-6 text-sm font-semibold text-[var(--accent-fg)] transition hover:bg-[var(--accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--paper)]"
+          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-[var(--paper)] px-6 text-sm font-semibold text-[var(--ink)] transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--paper)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--ink)]"
         >
           {t("masuk.button")}
           <ArrowRight size={16} aria-hidden />

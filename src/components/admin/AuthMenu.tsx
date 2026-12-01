@@ -118,7 +118,8 @@ export function AuthMenu() {
             : cn("text-[var(--primary-fg)]", NAV_UTILITY_HOVER)
         )}
       >
-        <UserRound size={16} strokeWidth={2.2} />
+        <UserRound size={16} strokeWidth={2.2} aria-hidden />
+        <span className="sr-only sm:hidden">{t("account")}</span>
         <span className="hidden truncate sm:inline">
           {me.profile?.displayName || me.user.email || t("account")}
         </span>
@@ -132,7 +133,7 @@ export function AuthMenu() {
             <p className="truncate text-xs text-[var(--text-dim)]">
               {me.user.email}
             </p>
-            <span className={cn("mt-1 inline-flex rounded-full bg-[var(--primary-dim)] px-2 py-0.5 text-[var(--primary)]", TYPE_KICKER_CLASS)}>
+            <span className={cn("mt-1 inline-flex rounded-full bg-[var(--primary-dim)] px-2 py-0.5 text-[var(--link)]", TYPE_KICKER_CLASS)}>
               {roleLabel}
             </span>
           </div>

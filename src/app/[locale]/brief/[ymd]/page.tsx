@@ -34,7 +34,7 @@ export default async function DailyBriefPage({
             {t("backHome")}
           </Link>
         </p>
-        <p className="type-kicker mt-4 text-[var(--accent-soft)]">{t("kicker")}</p>
+        <p className="type-kicker mt-4 text-[var(--eyebrow)]">{t("kicker")}</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight">{t("title")}</h1>
         <p className={cn("mt-3 max-w-2xl text-[var(--text-dim)]", TYPE_FLOOR_CLASS)}>{t("lead")}</p>
         {ymd ? <p className="mt-2 text-sm text-[var(--text-dim)]">{ymd}</p> : null}

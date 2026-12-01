@@ -82,10 +82,10 @@ function CardShell({
     level === "awas"
       ? "hover:ring-[#B42318]/50"
       : level === "siaga"
-        ? "hover:ring-[var(--status-siaga)]/50"
+        ? "hover:ring-[color:color-mix(in_srgb,var(--status-siaga)_50%,transparent)]"
         : level === "waspada"
-          ? "hover:ring-[var(--status-waspada)]/50"
-          : "hover:ring-[var(--status-aman)]/40";
+          ? "hover:ring-[color:color-mix(in_srgb,var(--status-waspada)_50%,transparent)]"
+          : "hover:ring-[color:color-mix(in_srgb,var(--status-aman)_40%,transparent)]";
   const className = cn(
     "glass flex h-[20rem] flex-col gap-2 overflow-hidden rounded-2xl p-4 transition hover:ring-1",
     ring,
@@ -626,7 +626,7 @@ export function PeringatanDiniSection() {
                           "h-2 rounded-full transition-all",
                           i === index
                             ? "w-6 bg-[var(--ink)]"
-                            : "w-2 bg-[var(--text-dim)]/40 hover:bg-[var(--text-dim)]",
+                            : "w-2 bg-[color:color-mix(in_srgb,var(--text-dim)_40%,transparent)] hover:bg-[var(--text-dim)]",
                         )}
                       />
                     ))}

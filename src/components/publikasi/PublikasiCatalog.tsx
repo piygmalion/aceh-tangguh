@@ -247,7 +247,7 @@ export function PublikasiCatalog() {
                       href={item.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-dim)] px-3 py-1.5 text-xs font-medium text-[var(--primary)] transition hover:brightness-110"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-dim)] px-3 py-1.5 text-xs font-medium text-[var(--link)] transition hover:brightness-110"
                     >
                       {t("openOriginal")}
                       <ExternalLink size={12} aria-hidden />
@@ -349,7 +349,7 @@ export function PublikasiCatalog() {
                 href={selected.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-dim)] px-4 py-2 text-sm font-medium text-[var(--primary)] transition hover:brightness-110"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-dim)] px-4 py-2 text-sm font-medium text-[var(--link)] transition hover:brightness-110"
               >
                 {t("openOriginal")}
                 <ExternalLink size={14} aria-hidden />

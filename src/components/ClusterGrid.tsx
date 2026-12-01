@@ -10,7 +10,7 @@ export function ClusterGrid() {
     <section className="section-shell reveal scroll-mt-28 py-20 md:py-28" id="dibi">
       <BlurFade inView>
         <div className="max-w-2xl">
-          <p className="type-kicker mb-2 text-[var(--accent-soft)]">{t("kicker")}</p>
+          <p className="type-kicker mb-2 text-[var(--eyebrow)]">{t("kicker")}</p>
           <h2 className="section-h2">
             {t("heading")}
           </h2>

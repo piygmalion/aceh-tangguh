@@ -157,7 +157,7 @@ export function HeroBoard() {
           animate={masuk.animate}
           transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
         >
-          <p className={cn("flex items-center gap-2.5 text-[var(--accent-soft)]", TYPE_KICKER_CLASS)}>
+          <p className={cn("flex items-center gap-2.5 text-[var(--eyebrow)]", TYPE_KICKER_CLASS)}>
             <span className="relative flex h-2 w-2" aria-hidden title={t("hero.pulse")}>
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-60 motion-reduce:hidden" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent)]" />

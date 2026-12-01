@@ -39,7 +39,7 @@ export default async function AnalisisDataPage({
             {t("seeSumber")}
           </Link>
         </p>
-        <p className="type-kicker mt-4 text-[var(--accent-soft)]">{t("kicker")}</p>
+        <p className="type-kicker mt-4 text-[var(--eyebrow)]">{t("kicker")}</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">
           {t("title")}
         </h1>

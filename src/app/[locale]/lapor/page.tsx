@@ -17,7 +17,7 @@ export default async function LaporPage({
       <SiteNav />
       <main className="mx-auto max-w-6xl px-4 pb-16 pt-28">
         <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-2 text-[0.8125rem] text-[var(--text-dim)]">
-          <Link href="/" className="transition-colors hover:text-[var(--accent-soft)]">
+          <Link href="/" className="transition-colors hover:text-[var(--text)]">
             {t("home")}
           </Link>
           <span aria-hidden className="opacity-50">
