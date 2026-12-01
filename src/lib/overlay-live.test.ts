@@ -196,7 +196,7 @@ describe("overlay live read vs refresh", () => {
   });
 
   it("adds overlay_live_refresh with public SELECT and no staff write policy", (t) => {
-    const sqlPath = path.join(process.cwd(), "supabase/migrations/20260916_overlay_live_refresh.sql");
+    const sqlPath = path.join(process.cwd(), "supabase/migrations/20260905022304_overlay_live_refresh.sql");
     if (!existsSync(sqlPath)) {
       t.skip("20260916 belum di pohon git G14");
       return;

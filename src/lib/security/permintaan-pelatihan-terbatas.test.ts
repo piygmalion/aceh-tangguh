@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 const ROOT = process.cwd();
-const MIGRATION = join(ROOT, "supabase/migrations/20261201_permintaan_pelatihan_terbatas.sql");
+const MIGRATION = join(ROOT, "supabase/migrations/20261201071600_permintaan_pelatihan_terbatas.sql");
 const ROUTE = join(ROOT, "src/app/api/sik/public/route.ts");
 
 describe("permintaan pelatihan publik dibatasi (audit backend 2026-12-01 #5)", () => {

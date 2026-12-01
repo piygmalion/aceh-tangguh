@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 const ROOT = process.cwd();
-const MIGRATION = join(ROOT, "supabase/migrations/20261201_lock_tmp_staging_rpcs.sql");
+const MIGRATION = join(ROOT, "supabase/migrations/20261201071405_lock_tmp_staging_rpcs.sql");
 const FUNCTIONS = [
   "_tmp_apply_profil_desa_values(text)",
   "_tmp_buf_append(text)",
@@ -17,7 +17,7 @@ describe("kunci RPC staging profil desa (audit backend 2026-12-01)", () => {
   const sql = existsSync(MIGRATION) ? readFileSync(MIGRATION, "utf8").toLowerCase() : "";
 
   it("migrasi ada", () => {
-    assert.equal(existsSync(MIGRATION), true, "20261201_lock_tmp_staging_rpcs.sql harus ada");
+    assert.equal(existsSync(MIGRATION), true, "20261201071405_lock_tmp_staging_rpcs.sql harus ada");
   });
 
   it("mencabut EXECUTE keempat fungsi SECURITY DEFINER dari public, anon, authenticated", () => {

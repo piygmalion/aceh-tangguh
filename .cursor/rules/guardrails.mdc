@@ -13,7 +13,7 @@ Jangan ubah hal berikut kecuali tugas dan deskripsi PR menyebut persetujuan itu 
 
 - Domain, termasuk `https://aceh-tangguh.vercel.app`, `SITE_ORIGIN`, dan `PRODUCTION_SITE_ORIGIN`.
 - Nama variabel lingkungan (`.env.example`, `.env.production`, `docs/vercel.md`). Jangan menambah `STATIC_EXPORT`, `GITHUB_PAGES`, atau `NEXT_PUBLIC_BASE_PATH` pada proyek Vercel.
-- Skema basis data dan berkas di `supabase/migrations/`. Migrasi yang sudah ada tidak disunting. Berkas SQL baru tetap butuh persetujuan yang sama.
+- Skema basis data dan berkas di `supabase/migrations/`. Migrasi yang sudah ada tidak disunting. Berkas SQL baru tetap butuh persetujuan yang sama. Nama berkas mengikuti versi di riwayat produksi (`supabase/README.md`).
 - Nama rute: `pathnames` di `src/i18n/routing.ts` dan path di `src/app/api/`.
 - `vercel.json` dan pengaturan deploy Vercel (perintah instal, perintah build, region).
 

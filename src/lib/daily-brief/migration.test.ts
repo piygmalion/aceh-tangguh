@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 const ROOT = process.cwd();
-const MIGRATION = join(ROOT, "supabase/migrations/20260926_daily_brief.sql");
+const MIGRATION = join(ROOT, "supabase/migrations/20260907161417_daily_brief.sql");
 
 describe("DATA-24 daily brief migration", () => {
   it("creates three new tables without touching users or notifikasi_wa", () => {

@@ -4,11 +4,11 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 const ROOT = process.cwd();
-const MIGRATION = join(ROOT, "supabase/migrations/20260920_revoke_definer_write_rpcs.sql");
+const MIGRATION = join(ROOT, "supabase/migrations/20260905035040_revoke_definer_write_rpcs.sql");
 
 describe("revoke RPC definer tulis (AN-16)", () => {
   it("migrasi 20260920 mencabut dua RPC tulis dari Data API", () => {
-    assert.equal(existsSync(MIGRATION), true, "20260920_revoke_definer_write_rpcs.sql harus ada");
+    assert.equal(existsSync(MIGRATION), true, "20260905035040_revoke_definer_write_rpcs.sql harus ada");
     const sql = readFileSync(MIGRATION, "utf8").toLowerCase();
     assert.equal(sql.includes("next_laporan_nomor"), true);
     assert.equal(sql.includes("upsert_marker_features"), true);

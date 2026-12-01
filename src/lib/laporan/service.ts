@@ -37,7 +37,7 @@ export async function allocateNomorLaporan(
   const { data, error } = await client.rpc("next_laporan_nomor", { prefix });
   if (error) {
     throw new LaporanConfigError(
-      `next_laporan_nomor failed: ${error.message}. Apply 20260902_harden_laporan_rls.sql`
+      `next_laporan_nomor failed: ${error.message}. Apply 20260825063415_harden_laporan_rls.sql`
     );
   }
   if (typeof data !== "string" || data.length === 0) {

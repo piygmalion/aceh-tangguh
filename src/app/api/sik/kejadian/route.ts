@@ -74,7 +74,7 @@ export async function POST(req: NextRequest) {
   }
 
   // laporan_kejadian.kejadian_id tidak termasuk GRANT kolom untuk authenticated
-  // (20260904_harden_laporan_auth_select.sql), jadi baca dan tautkan lewat service client.
+  // (20260825063427_harden_laporan_auth_select.sql), jadi baca dan tautkan lewat service client.
   const laporanClient = createServiceClient() ?? auth.supabase;
   if (header.laporan_id) {
     const { data: laporan, error: laporanError } = await laporanClient

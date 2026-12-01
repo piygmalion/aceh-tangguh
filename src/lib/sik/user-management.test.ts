@@ -40,11 +40,11 @@ describe("AN-42 User Management katalog", () => {
   });
 
   it("does not revoke staff SQL helpers and keeps 23-slot unique index", () => {
-    const sql = read("supabase/migrations/20260927_admin_role_modules.sql");
+    const sql = read("supabase/migrations/20260907161438_admin_role_modules.sql");
     assert.match(sql, /admin_role_modules/);
     assert.match(sql, /dailyBrief/);
     assert.equal(/revoke\s+all\s+on\s+function\s+public\.(is_staff|is_ops|is_walidata)/i.test(sql), false);
-    const unique = read("supabase/migrations/20260923_admin_kabkota_kode_unique.sql");
+    const unique = read("supabase/migrations/20261201031311_admin_kabkota_kode_unique.sql");
     assert.match(unique, /idx_admin_kabkota_kode/);
     const tables = read("src/lib/auth/tables.ts");
     assert.equal(tables.includes("admin_profiles"), false);

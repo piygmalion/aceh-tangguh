@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 const ROOT = process.cwd();
-const MIGRATION = join(ROOT, "supabase/migrations/20260924_tilikan_kerusakan_infra.sql");
+const MIGRATION = join(ROOT, "supabase/migrations/20260906110902_tilikan_kerusakan_infra.sql");
 const INGEST = join(ROOT, "scripts/ingest-tilikan-kerusakan.mjs");
 
 describe("tilikan_kerusakan_infra migration", () => {

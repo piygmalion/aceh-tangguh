@@ -68,7 +68,7 @@ describe("maritime slot picker", () => {
 describe("DATA-11 dump upsert_marker_features", () => {
   it("migrasi baru memuat tubuh dump, bukan tebakan kosong", () => {
     const sql = readFileSync(
-      join(process.cwd(), "supabase/migrations/20260922_upsert_marker_features_body.sql"),
+      join(process.cwd(), "supabase/migrations/20260905035000_upsert_marker_features_body.sql"),
       "utf8",
     );
     assert.match(sql, /upsert_marker_features\(rows jsonb\)/);

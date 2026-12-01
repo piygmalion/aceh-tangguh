@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, it } from "node:test";
 
 const ROOT = process.cwd();
-const MIGRATION = "supabase/migrations/20261028_weather_forecasts.sql";
+const MIGRATION = "supabase/migrations/20261028030806_weather_forecasts.sql";
 const ROUTE = "src/app/api/weather/refresh/route.ts";
 const READER = "src/lib/weather/service.ts";
 const SCRIPT = "scripts/refresh-weather-cache.mjs";

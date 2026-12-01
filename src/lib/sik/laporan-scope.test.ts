@@ -116,7 +116,7 @@ describe("AN-22 / AN-23 moderasi + staf kab", () => {
     );
     assert.match(moderasi, /hideLegacy/);
     const sql = readFileSync(
-      join(process.cwd(), "supabase/migrations/20260923_admin_kabkota_kode_unique.sql"),
+      join(process.cwd(), "supabase/migrations/20261201031311_admin_kabkota_kode_unique.sql"),
       "utf8",
     );
     assert.match(sql, /idx_admin_kabkota_kode/);
@@ -164,7 +164,7 @@ describe("authorizeLaporanModerasi (P2-01, P2-04)", () => {
 
 describe("POST /api/sik/kejadian laporan_id memakai service client", () => {
   it("membaca dan menautkan laporan_kejadian lewat createServiceClient", () => {
-    // kejadian_id tidak termasuk GRANT kolom untuk authenticated (20260904_harden_laporan_auth_select.sql).
+    // kejadian_id tidak termasuk GRANT kolom untuk authenticated (20260825063427_harden_laporan_auth_select.sql).
     const src = readFileSync(join(process.cwd(), "src/app/api/sik/kejadian/route.ts"), "utf8");
     assert.match(src, /const laporanClient = createServiceClient\(\) \?\? auth\.supabase;/);
     assert.doesNotMatch(src, /auth\.supabase\s*\.from\("laporan_kejadian"\)/);

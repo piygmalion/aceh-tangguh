@@ -82,7 +82,7 @@ if (service) {
   const { data: buckets } = await client.storage.listBuckets();
   const bucket = buckets?.find((b) => b.id === "laporan-media");
   if (bucket) ok("storage bucket laporan-media");
-  else warn("storage bucket laporan-media", "not found — run 20260826_laporan_production.sql");
+  else warn("storage bucket laporan-media", "not found — run 20260823122008_laporan_production.sql");
 } else {
   fail(
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -107,7 +107,7 @@ for (const { table, label } of rlsTargets) {
   if (isPermissionDenied(error)) {
     ok(`anon INSERT blocked on ${label}`);
   } else if (!error) {
-    fail(`anon INSERT allowed on ${label}`, "apply 20260902_harden_laporan_rls.sql");
+    fail(`anon INSERT allowed on ${label}`, "apply 20260825063415_harden_laporan_rls.sql");
   } else {
     warn(`anon INSERT on ${label}`, error.message);
   }

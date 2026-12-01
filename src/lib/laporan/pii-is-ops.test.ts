@@ -10,7 +10,7 @@ function read(rel: string): string {
 }
 
 describe("laporan PII RLS uses is_ops()", () => {
-  const sql = read("supabase/migrations/20260914_laporan_pii_is_ops.sql");
+  const sql = read("supabase/migrations/20260905023212_laporan_pii_is_ops.sql");
 
   it("is a new migration that only retargets the three PII surfaces", () => {
     assert.match(sql, /laporan_pelapor_select_staff[\s\S]*using \(public\.is_ops\(\)\)/);
@@ -27,9 +27,9 @@ describe("laporan PII RLS uses is_ops()", () => {
   });
 
   it("does not edit older laporan or is_ops migrations", () => {
-    const oldProd = read("supabase/migrations/20260826_laporan_production.sql");
-    const oldHarden = read("supabase/migrations/20260902_harden_laporan_rls.sql");
-    const oldOps = read("supabase/migrations/20260907_sik_operasional.sql");
+    const oldProd = read("supabase/migrations/20260823122008_laporan_production.sql");
+    const oldHarden = read("supabase/migrations/20260825063415_harden_laporan_rls.sql");
+    const oldOps = read("supabase/migrations/20260831133536_sik_operasional.sql");
     assert.match(oldProd, /using \(public\.is_staff\(\)\)/);
     assert.match(oldHarden, /using \(public\.is_staff\(\)\)/);
     assert.match(

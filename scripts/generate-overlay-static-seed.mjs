@@ -5,7 +5,7 @@ const root = process.cwd();
 const jsonPath = path.join(root, "public/fixtures/overlays/overlay-static-rows.json");
 const outPath = path.join(
   root,
-  "supabase/migrations/20260924_overlay_static_seed_from_json.sql",
+  "supabase/migrations/20260906110800_overlay_static_seed_from_json.sql",
 );
 
 const parsed = JSON.parse(readFileSync(jsonPath, "utf8"));
