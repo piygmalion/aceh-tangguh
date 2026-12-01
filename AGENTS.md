@@ -41,6 +41,7 @@ Entri katalog `id: "sik-aceh"` di `src/lib/data-sources.ts` ditampilkan "Data Ke
 
 - `src/app/[locale]/` halaman. `src/app/api/` rute API. Path terlokalisasi di `src/i18n/routing.ts`.
 - `src/components/`, `src/lib/`, `src/hooks/`, `messages/id.json`, `messages/en.json`.
+- Tes route API berada di samping `route.ts` (`route.test.ts`) dan memakai harness `src/test/route.ts`: klien Supabase palsu dari `src/test/supabase-palsu.ts`, logika auth asli, dan kolom dicek terhadap `src/test/skema-kolom.json` (dibuat ulang oleh `PERBARUI_SNAPSHOT=1 npm run test:db`).
 - `public/fixtures/`, `public/tiles/`, `public/media/`.
 - `data/staff/` untuk fixture staf. `data/sik/sik_aceh.db` di-gitignore (`data/sik/README.md`). `data/drive-clean/` ada di pohon data.
 - `supabase/migrations/` — migrasi yang sudah ada tidak disunting. Berkas SQL baru hanya dengan persetujuan tertulis di PR. Nama berkas `<versi>_<nama>.sql` harus sama dengan versi di riwayat produksi; aturan dan cara mencatatnya ada di `supabase/README.md`.
@@ -56,7 +57,8 @@ npm run build        # scripts/run-next-build.mjs → next build
 npm run start
 npm run lint         # next lint
 npm run typecheck    # tsc --noEmit
-npm test             # node:test + tsx; src/lib/**/*.test.ts dan scripts/**/*.test.mjs
+npm test             # node:test + tsx; src/lib/**/*.test.ts, src/app/api/**/*.test.ts, scripts/**/*.test.mjs
+npm run test:db      # RLS/RPC di Postgres lokal; butuh DATABASE_URL_TEST (supabase/README.md)
 ```
 
 Salin `.env.example` ke `.env.local` untuk admin dan tulis laporan. `SUPABASE_SERVICE_ROLE_KEY` serta secret cron hanya di server. Tanpa env, banyak loader jatuh ke fixture.

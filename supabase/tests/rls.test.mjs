@@ -13,6 +13,8 @@ import { ID, isiData } from "./seed.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SNAPSHOT = path.join(here, "snapshot-kebijakan.txt");
+// Daftar kolom per tabel/view; dipakai supabase-palsu di tes route untuk menolak kolom yang tidak ada.
+const SKEMA_KOLOM = path.resolve(here, "../../src/test/skema-kolom.json");
 
 /**
  * Kelas akses setiap tabel public. Tabel baru WAJIB ditambahkan di sini;
@@ -223,6 +225,23 @@ describe("RLS dan RPC Supabase", { skip: lewati }, () => {
         lama,
         "Kebijakan RLS berubah. Bila disengaja, jalankan PERBARUI_SNAPSHOT=1 npm run test:db dan commit snapshot-nya.",
       );
+    });
+    it("skema kolom sama dengan src/test/skema-kolom.json", async () => {
+      const r = await pool.query(
+        `select c.table_name, json_agg(c.column_name order by c.column_name) as kolom
+           from information_schema.columns c
+           join pg_class k on k.relname = c.table_name
+           join pg_namespace n on n.oid = k.relnamespace and n.nspname = c.table_schema
+          where c.table_schema = 'public' and k.relkind in ('r', 'p', 'v')
+          group by c.table_name order by c.table_name`,
+      );
+      const teks = JSON.stringify(Object.fromEntries(r.rows.map((x) => [x.table_name, x.kolom])), null, 1) + "\n";
+      if (process.env.PERBARUI_SNAPSHOT === "1") {
+        fs.writeFileSync(SKEMA_KOLOM, teks);
+        return;
+      }
+      const lama = fs.existsSync(SKEMA_KOLOM) ? fs.readFileSync(SKEMA_KOLOM, "utf8") : "";
+      assert.equal(teks, lama, "Skema berubah. Jalankan PERBARUI_SNAPSHOT=1 npm run test:db dan commit src/test/skema-kolom.json.");
     });
   });
 
