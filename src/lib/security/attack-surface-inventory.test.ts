@@ -77,6 +77,8 @@ describe("inventaris penerimaan produksi G2–G5 (AN-9)", () => {
       "src/app/api/laporan/kejadian/route.ts",
       "src/app/api/laporan/penanganan/route.ts",
       "src/app/api/laporan/upload/route.ts",
+      "src/app/api/laporan/upload/langsung/route.ts",
+      "src/app/api/laporan/upload/periksa/route.ts",
       "src/app/api/sik/public/route.ts",
       "src/app/api/panduan/ask/route.ts",
       "src/app/api/panduan/unknown/route.ts",

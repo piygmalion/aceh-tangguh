@@ -32,11 +32,25 @@ export function detectMimeFromMagic(bytes: Uint8Array): string | null {
   if (ascii(bytes, 0, 4) === "RIFF" && ascii(bytes, 8, 4) === "WEBP") {
     return "image/webp";
   }
+  if (ascii(bytes, 0, 4) === "GIF8") return "image/gif";
   if (ascii(bytes, 4, 4) === "ftyp") {
-    const brand = ascii(bytes, 8, 4);
-    if (brand.startsWith("qt")) return "video/quicktime";
-    return "video/mp4";
+    // Kotak ftyp juga dipakai HEIC, AVIF, M4A, dan lain-lain. Dulu semua brand
+    // dianggap MP4, sehingga foto HEIC/AVIF ditolak sebagai "video" dan audio
+    // lolos sebagai video (C5). Sekarang brand dicocokkan dengan daftar izin.
+    return mimeFromFtypBrand(ascii(bytes, 8, 4));
   }
+  return null;
+}
+
+const BRAND_MP4 = new Set(["isom", "iso2", "iso3", "iso4", "iso5", "iso6", "mp41", "mp42", "avc1", "M4V ", "MSNV", "dash", "3gp4", "3gp5", "3gp6", "3g2a"]);
+const BRAND_AVIF = new Set(["avif", "avis"]);
+const BRAND_HEIC = new Set(["heic", "heix", "hevc", "hevx", "heim", "heis", "mif1", "msf1"]);
+
+export function mimeFromFtypBrand(brand: string): string | null {
+  if (brand === "qt  ") return "video/quicktime";
+  if (BRAND_MP4.has(brand)) return "video/mp4";
+  if (BRAND_AVIF.has(brand)) return "image/avif";
+  if (BRAND_HEIC.has(brand)) return "image/heic";
   return null;
 }
 

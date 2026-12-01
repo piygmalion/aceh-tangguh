@@ -33,3 +33,27 @@ test("upload field allowlist", () => {
   assert.equal(isAllowedUploadField("kejadian", "avatar"), false);
   assert.equal(isAllowedUploadField("../x", "foto"), false);
 });
+
+function ftyp(brand: string): Uint8Array {
+  const b = new Uint8Array(12);
+  b.set(Buffer.from("ftyp"), 4);
+  b.set(Buffer.from(brand), 8);
+  return b;
+}
+
+test("brand ftyp dicocokkan dengan daftar izin (C5)", () => {
+  assert.equal(detectMimeFromMagic(ftyp("mp42")), "video/mp4");
+  assert.equal(detectMimeFromMagic(ftyp("qt  ")), "video/quicktime");
+  assert.equal(detectMimeFromMagic(ftyp("heic")), "image/heic");
+  assert.equal(detectMimeFromMagic(ftyp("mif1")), "image/heic");
+  assert.equal(detectMimeFromMagic(ftyp("avif")), "image/avif");
+  // Audio M4A dulu lolos sebagai video/mp4.
+  assert.equal(detectMimeFromMagic(ftyp("M4A ")), null);
+  assert.equal(detectMimeFromMagic(ftyp("zzzz")), null);
+});
+
+test("GIF dikenali sebagai gambar", () => {
+  const gif = new Uint8Array(12);
+  gif.set(Buffer.from("GIF89a"), 0);
+  assert.equal(detectMimeFromMagic(gif), "image/gif");
+});

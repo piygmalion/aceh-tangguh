@@ -45,11 +45,20 @@ export async function POST(req: NextRequest) {
   if (!sniffed) {
     return NextResponse.json({ error: "Jenis berkas tidak dikenali. Gunakan JPG, PNG, WebP, atau MP4." }, { status: 400 });
   }
+  if (sniffed === "image/heic") {
+    return NextResponse.json(
+      {
+        error:
+          "Foto HEIC belum bisa diproses. Ubah format kamera ke JPG (\"Paling kompatibel\"), atau kirim tangkapan layar foto itu.",
+      },
+      { status: 400 },
+    );
+  }
   if (fieldKey === "foto" && !sniffed.startsWith("image/")) {
     return NextResponse.json({ error: "Foto harus berupa gambar (JPG, PNG, atau WebP)." }, { status: 400 });
   }
   if (fieldKey === "video" && !sniffed.startsWith("video/")) {
-    return NextResponse.json({ error: "Video harus berupa berkas MP4." }, { status: 400 });
+    return NextResponse.json({ error: "Video harus berupa berkas MP4 atau MOV." }, { status: 400 });
   }
 
   let uploadBuffer = original;
