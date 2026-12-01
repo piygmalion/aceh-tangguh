@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { destanaLevelFromIndex, hitungIndeksKetangguhan, nilaiRespon } from "./pkd";
+import { destanaLevelFromIndex, hitungIndeksKetangguhan, hitungYaPerIndikator, nilaiRespon } from "./pkd";
 import { toDisasterJenisLabel } from "./jenis-bencana";
 import { canAccessModule, normalizedRole } from "./roles";
 import { opsToKejadianRow } from "./map-kejadian";
@@ -260,5 +260,35 @@ describe("WIB date and time (P2-09, P2-11)", () => {
     const parsed = kejadianWizardSchema.partial().safeParse({ waktu_kejadian: "kemarin sore" });
     assert.equal(parsed.success, false);
     assert.equal(kejadianWizardSchema.partial().safeParse({ waktu_kejadian: "2026-03-10T05:00" }).success, true);
+  });
+});
+
+describe("hitungYaPerIndikator (finalisasi PKD)", () => {
+  const pertanyaan = [
+    { id: "q1", indikator_nomor: 1 },
+    { id: "q2", indikator_nomor: 1 },
+    { id: "q3", indikator_nomor: 2 },
+  ];
+  it("ignores answers the penilai rejected", () => {
+    const ya = hitungYaPerIndikator(
+      [
+        { pertanyaan_id: "q1", ya: true, evaluasi: "terima" },
+        { pertanyaan_id: "q2", ya: true, evaluasi: "tolak" },
+        { pertanyaan_id: "q3", ya: true, evaluasi: "pending" },
+      ],
+      pertanyaan,
+    );
+    assert.equal(ya.get(1), 1);
+    assert.equal(ya.get(2), 1);
+  });
+  it("skips 'tidak' answers and unknown questions", () => {
+    const ya = hitungYaPerIndikator(
+      [
+        { pertanyaan_id: "q1", ya: false, evaluasi: "terima" },
+        { pertanyaan_id: "zz", ya: true, evaluasi: "terima" },
+      ],
+      pertanyaan,
+    );
+    assert.equal(ya.size, 0);
   });
 });

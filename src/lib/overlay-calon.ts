@@ -630,7 +630,9 @@ export async function syncCalonDariOverlay(layerKey: string): Promise<OverlayCal
       const { error } = await client
         .from("overlay_calon_kejadian")
         .update({ ...snapshot, tautan_status: "utuh", updated_at: now })
-        .eq("id", decision.id);
+        .eq("id", decision.id)
+        // Jangan menimpa calon yang baru saja diterima/ditolak operator di antara baca dan tulis.
+        .eq("status", "draf");
       if (error) console.error("[overlay-calon/update]", error.message);
       else updated += 1;
     } else if (decision.action === "insert" || decision.action === "insert_after_tolak") {

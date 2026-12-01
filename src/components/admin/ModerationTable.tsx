@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ComponentProps } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
@@ -74,6 +74,7 @@ const LEGACY_FILTERS: Array<ReportStatus | "all"> = [
 
 export function ModerationTable({ hideLegacy = false }: { hideLegacy?: boolean }) {
   const t = useTranslations("admin");
+  const locale = useLocale();
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("kejadian");
   const [laporanStatus, setLaporanStatus] = useState<LaporanStatusFilter>("submitted");
@@ -412,7 +413,7 @@ export function ModerationTable({ hideLegacy = false }: { hideLegacy?: boolean }
                       </div>
                     </td>
                     <td className="whitespace-nowrap px-2 py-3 text-[var(--text-dim)]">
-                      {new Date(item.createdAt).toLocaleString()}
+                      {new Date(item.createdAt).toLocaleString(locale)}
                     </td>
                     <td className="px-2 py-3">
                       <div className="flex flex-col gap-1">
@@ -480,7 +481,7 @@ export function ModerationTable({ hideLegacy = false }: { hideLegacy?: boolean }
                     </div>
                   </td>
                   <td className="whitespace-nowrap px-2 py-3 text-[var(--text-dim)]">
-                    {new Date(item.submittedAt).toLocaleString()}
+                    {new Date(item.submittedAt).toLocaleString(locale)}
                   </td>
                   <td className="px-2 py-3">
                     <div className="flex flex-col gap-1">
