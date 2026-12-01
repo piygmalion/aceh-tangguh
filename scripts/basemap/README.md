@@ -41,7 +41,7 @@ NEXT_PUBLIC_BASEMAP_PMTILES_URL=https://cdn.example.com/aceh-osm.pmtiles
 
 `NEXT_PUBLIC_ACEH_OSM_PMTILES` tetap dibaca sebagai alias lama. Jika keduanya kosong, atau ubin gagal dimuat, peta memakai kanvas warna tema dan pemberitahuan singkat. Overlay lain tetap dipasang. Tidak ada cadangan Carto atau OSM publik.
 
-Protokol `pmtiles://` didaftarkan di `MapViewport` lewat `pmtiles` `Protocol`.
+Protokol `pmtiles://` didaftarkan lewat `ensurePmtilesProtocol()` di `src/lib/pmtiles-protocol.ts`. Setiap peta yang memakai `getBasemapStyle` wajib memanggilnya (`MapViewport`, `LokasiMapPicker`, `AnalisisKabMap`).
 
 ## Glif dan sprite
 

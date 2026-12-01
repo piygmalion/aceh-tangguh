@@ -210,7 +210,7 @@ Saring `laporan_*` per kab. Reports warisan 403 untuk kab. `npx tsc --noEmit` hi
 
 ## Gelombang 18 — administrasi + 23 slot
 
-Halaman `/id/admin/staf` + `GET`/`POST /api/admin/users`. 23 slot katalog; email resmi operator. Migrasi unik belum di-apply. DATA-4 tetap tertahan. Jangan merevoke `is_staff` / `is_ops`.
+Halaman `/id/admin/staf` + `GET`/`POST /api/admin/users`. 23 slot katalog; email resmi operator. Migrasi unik (`20260923_admin_kabkota_kode_unique`) diterapkan ke produksi 1 Desember 2026. DATA-4 tetap tertahan. Jangan merevoke `is_staff` / `is_ops`.
 
 | id | agent | judul | jurnal | status |
 | --- | --- | --- | --- | --- |
@@ -770,7 +770,7 @@ Tanggapi sembunyi saat pita angka atau kartu PD memotong 96px terbawah, bukan pa
 
 ## DATA-kode — kunci join Kemendagri
 
-Keputusan pemilik 2026-10-28: Kemendagri (`adm2`) kunci join; `kode_bps` kolom tambahan dari batas kab; empat `kode_sik` tertukar diselaraskan. Migrasi `20261028_overlay_calon_kode_kemendagri.sql` belum diterapkan ke basis data hidup. Tidak ada bangun ulang ubin. Catatan: [jurnal/data-kode-scheme/keputusan.md](jurnal/data-kode-scheme/keputusan.md).
+Keputusan pemilik 2026-10-28: Kemendagri (`adm2`) kunci join; `kode_bps` kolom tambahan dari batas kab; empat `kode_sik` tertukar diselaraskan. Migrasi `20261028_overlay_calon_kode_kemendagri.sql` sudah diterapkan ke produksi pada 28 Oktober 2026 (`20261028005611`). Tidak ada bangun ulang ubin. Catatan: [jurnal/data-kode-scheme/keputusan.md](jurnal/data-kode-scheme/keputusan.md).
 
 | id | agent | judul | jurnal | status |
 | --- | --- | --- | --- | --- |
@@ -819,3 +819,33 @@ Pemilik memberi GO menerapkan migrasi pg_cron BE-78 dan BE-83. Pemeriksaan baca-
 - `net._http_response` 24 jam terakhir (yang masih tersimpan): 29 × HTTP 200, 1 × HTTP 504 pada 08.15 UTC (siklus overlay). Satu timeout terisolasi, tidak berulang pada siklus berikutnya.
 
 Sisa: pemantauan otomatis cron (SRS KF-AKS-12) belum ada. DATA-4 tetap tertahan.
+
+## Tindak lanjut 1 Desember 2026 — semua migrasi repo sudah di produksi
+
+Daftar `supabase_migrations` proyek `whojoxrbcdyotrpolgav` (dibaca 1 Desember 2026) memuat semua migrasi di `supabase/migrations/`. Kalimat "belum diterapkan … dari tiket ini" di gelombang lama adalah catatan waktu tiket, bukan keadaan hari ini.
+
+- `20261028_overlay_calon_kode_kemendagri` diterapkan 28 Oktober 2026.
+- `20260921_weather_inovasi_forecasts` dan `20260923_admin_kabkota_kode_unique` diterapkan 1 Desember 2026.
+- `20260926` (Daily Brief), `20260927` (modul peran admin), dan `20260928` (cache peringatan maritim) sudah ada sejak 7 September 2026 dengan nama `daily_brief`, `admin_role_modules`, dan `maritime_warning_cache`.
+- Tiga berkas sengaja tidak dijalankan karena isinya sudah ada di basis data: `20260906_cms_domain_tables`, `20260922_upsert_marker_features_body`, dan `20260924_overlay_static_seed_from_json`.
+
+## Tindak lanjut 30 November 2026 — perbaikan temuan P2 API SIK
+
+Sebelas temuan bug hunt partisi P2 (`src/app/api/sik/**`) yang lolos uji silang ditutup di #166 (`b2bc712`), mengikuti [rencana/2026-11-30-perbaikan-p2-sik-api.md](rencana/2026-11-30-perbaikan-p2-sik-api.md). Keputusan otorisasi dipindah ke helper murni di `src/lib/sik/` (`kejadian-scope`, `laporan-scope`, `klaim`, `pkd-access`, `resource-scope`) dan diuji `node:test`. Tidak ada migrasi SQL baru.
+
+- **Scope kab pada tulisan (P2-01–P2-04).** `admin_kabkota` tidak bisa lagi membuat, memindahkan, atau menautkan kejadian dan laporan milik kab lain lewat POST/PATCH kejadian dan verifikasi. PATCH yang mengubah kab, jenis, atau tarikh mengalokasi ulang KIB. Provinsi dan super admin tidak terdampak.
+- **Race terima calon dan verifikasi (P2-05).** Terima calon mengklaim baris lewat `decided_at`/`decided_by` (status tetap `draf` karena constraint status–`kejadian_id`), melepas klaim bila insert gagal, dan klaim kedaluwarsa setelah 120 detik. Verifikasi membuang kejadian ganda bila laporan sudah tertaut.
+- **PKD (P2-06, P2-07).** Setiap aksi memeriksa pemilik tugas atau penilai/provinsi dan hanya mengubah status dari status asal yang sah. Peran legacy `admin` diperlakukan sebagai provinsi. Tugas `final` hanya dapat dibuka kembali oleh provinsi dan super admin.
+- **Zona waktu dan validasi (P2-09–P2-12).** Tanggal kejadian dan filter tahun publik memakai WIB; `tahun` bukan empat digit dan `waktu_kejadian` tak terparse dibalas 400; `isSikResourceKey` menolak kunci prototipe.
+- **P2-08 bukan bug.** Keputusan pemilik 30 November 2026: data korban, pengungsi, dan kerusakan tidak ikut terkunci saat kejadian `statis`.
+
+CI `quality` di `main` lulus dan deploy produksi Vercel selesai. Pemindaian frontend 1 Desember 2026 atas build `main` (17 rute publik × `/id` dan `/en` × 390 dan 1440 px) bersih, kecuali peta pemilih lokasi di `/lapor/kejadian` yang kosong karena protokol `pmtiles://` belum didaftarkan di luar `MapViewport`. Perbaikannya masuk bersama catatan ini, termasuk `AnalisisKabMap` yang memakai basemap yang sama.
+
+Sisa:
+- Uji manual di konsol staf produksi belum dilakukan: buat kejadian dari laporan; terima dan tolak calon; alur PKD (submit, kunci, finalisasi, lalu buka tugas `final` sebagai provinsi). Browser staf dari kontainer 307 ke login.
+- RLS per kab di tingkat database menjadi rencana terpisah (keputusan pemilik 3). Sampai rencana itu selesai, staf yang sama masih bisa menulis lintas kab langsung lewat PostgREST; P2-01 tertutup penuh karena memakai service client.
+- Tabel cacat terbuka di [SRS.md](SRS.md) §(KF-KEJ-1, KF-DES-1/2) masih mencantumkan P2-01–P2-09; perlu ditandai tertutup pada revisi SRS berikutnya.
+
+| id | agent | judul | jurnal | status |
+| --- | --- | --- | --- | --- |
+| P2-SIK | backend | perbaikan temuan P2 API SIK (#166) | rencana/2026-11-30-perbaikan-p2-sik-api.md | selesai, uji manual staf menunggu |
