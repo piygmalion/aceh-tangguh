@@ -78,7 +78,9 @@ async function unggahVideoLangsung(file: File, laporanTipe: string): Promise<Has
   });
   const hasil = await cek.json().catch(() => null);
   if (!cek.ok) return { ok: false, pesan: pesanGalatApi(hasil, "gagal diunggah.") };
-  return { ok: true, path: String(hasil?.path ?? izin.path) };
+  // Path karantina tidak diterima laporan; pakai path video yang dikembalikan server.
+  if (typeof hasil?.path !== "string") return { ok: false, pesan: "gagal diunggah. Coba lagi." };
+  return { ok: true, path: hasil.path };
 }
 
 export function FormFieldRenderer({ fields, values, onChange, laporanTipe = "kejadian" }: Props) {

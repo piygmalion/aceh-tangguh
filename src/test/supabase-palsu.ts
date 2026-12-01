@@ -131,6 +131,7 @@ export class KueriPalsu {
         if (op === "eq") return String(r[kolom] ?? "") === nilai;
         if (op === "ilike") return cocokPola(r[kolom], nilai.replace(/\*/g, "%"), true);
         if (op === "is") return (r[kolom] ?? null) === (nilai === "null" ? null : nilai);
+        if (op === "lt") return r[kolom] != null && String(r[kolom]) < nilai;
         throw new Error(`supabase-palsu: or(${op}) belum didukung`);
       };
     });

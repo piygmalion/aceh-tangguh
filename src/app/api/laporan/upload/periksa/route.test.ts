@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 const route = () => import(urlModul("src/app/api/laporan/upload/periksa/route.ts"));
-const PATH = "kejadian/video/0d6f6a3e-1b2c-4d5e-8f90-123456789abc.mp4";
+const PATH = "kejadian/video-masuk/0d6f6a3e-1b2c-4d5e-8f90-123456789abc.mp4";
+const AKHIR = "kejadian/video/0d6f6a3e-1b2c-4d5e-8f90-123456789abc.mp4";
 
 /** Kotak ftyp ISO-BMFF minimal dengan brand tertentu. */
 function ftyp(brand: string): Uint8Array<ArrayBuffer> {
@@ -37,12 +38,28 @@ describe("POST /api/laporan/upload/periksa", () => {
     assert.equal((await POST(permintaan("/api/laporan/upload/periksa", { body: { path: PATH } }))).status, 429);
   });
 
-  it("video MP4 asli diterima", async () => {
+  it("video MP4 asli diterima dan dipindah dari karantina", async () => {
     const { POST } = await route();
     siapkan({ opsi: opsi(ftyp("isom")) });
     const { status, json } = await baca(await POST(permintaan("/api/laporan/upload/periksa", { body: { path: PATH } })));
     assert.equal(status, 200, JSON.stringify(json));
+    assert.equal((json as { path: string }).path, AKHIR);
+    assert.ok(operasi().includes("storage.laporan-media.move"));
     assert.ok(!operasi().includes("storage.laporan-media.remove"));
+  });
+
+  it("path video akhir tidak bisa diperiksa ulang", async () => {
+    const { POST } = await route();
+    siapkan({ opsi: opsi(ftyp("isom")) });
+    assert.equal((await POST(permintaan("/api/laporan/upload/periksa", { body: { path: AKHIR } }))).status, 400);
+  });
+
+  it("gagal memindah: 502, path karantina tidak dikembalikan", async () => {
+    const { POST } = await route();
+    const o = opsi(ftyp("isom"));
+    o.rpc!["storage.move"] = () => ({ data: null, error: { message: "gagal" } });
+    siapkan({ opsi: o });
+    assert.equal((await POST(permintaan("/api/laporan/upload/periksa", { body: { path: PATH } }))).status, 502);
   });
 
   // P3: brand ISO-BMFF bukan video (HEIC, AVIF, M4A) dulu lolos sebagai video/mp4.

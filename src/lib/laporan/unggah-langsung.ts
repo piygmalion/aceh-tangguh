@@ -16,8 +16,16 @@ const MIME_VIDEO: Record<string, string> = {
   "video/quicktime": "mov",
 };
 
-const POLA_PATH_VIDEO =
-  /^(kejadian|penanganan)\/video\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(mp4|mov)$/;
+/**
+ * Video unggah langsung masuk ke folder karantina dulu. Hanya `/upload/periksa` yang
+ * memindahkannya ke `<tipe>/video/` setelah magic bytes-nya cocok, dan laporan hanya
+ * menerima path di `<tipe>/video/`. Berkas yang tidak pernah diperiksa tetap di
+ * karantina, tidak bisa dilampirkan, dan dihapus GC media (temuan review #189).
+ */
+export const FOLDER_KARANTINA_VIDEO = "video-masuk";
+
+const POLA_PATH_KARANTINA =
+  /^(kejadian|penanganan)\/video-masuk\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(?:mp4|mov))$/;
 
 export type PermintaanUnggahLangsung =
   | { ok: true; laporanTipe: string; ext: string; mime: string }
@@ -40,6 +48,18 @@ export function periksaPermintaanUnggahLangsung(body: unknown): PermintaanUnggah
   return { ok: true, laporanTipe, ext, mime };
 }
 
+export function pathKarantinaVideo(laporanTipe: string, namaBerkas: string): string {
+  return `${laporanTipe}/${FOLDER_KARANTINA_VIDEO}/${namaBerkas}`;
+}
+
+/** Path karantina yang dibuat server untuk unggah langsung. */
 export function pathVideoLangsungValid(path: unknown): path is string {
-  return typeof path === "string" && POLA_PATH_VIDEO.test(path);
+  return typeof path === "string" && POLA_PATH_KARANTINA.test(path);
+}
+
+/** Path akhir video setelah lolos pemeriksaan: `<tipe>/video/<nama>`. */
+export function pathVideoTerverifikasi(pathKarantina: string): string {
+  const m = POLA_PATH_KARANTINA.exec(pathKarantina);
+  if (!m) throw new Error("path karantina tidak valid");
+  return `${m[1]}/video/${m[2]}`;
 }

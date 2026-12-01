@@ -4,6 +4,9 @@ on:
   schedule:
     # 07:00 WIB (Asia/Jakarta, UTC+7)
     - cron: "0 0 * * *"
+    # Lanjutan 07:20 dan 07:40 WIB: rute hanya mengirim sisa antrean WA yang belum
+    # terkirim karena batas waktu fungsi; tanpa sisa, tidak ada yang dikirim.
+    - cron: "20,40 0 * * *"
   workflow_dispatch:
 
 permissions:

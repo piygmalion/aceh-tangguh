@@ -17,7 +17,7 @@ function read(rel) {
 
 describe("jadwal cron yang di-commit", () => {
   it("mengunci Daily Brief pada 07.00 WIB dan DIBI pada hari kerja", () => {
-    assert.deepEqual(scheduledCronLines(read(".github/workflows/daily-brief.yml")), ["0 0 * * *"]);
+    assert.deepEqual(scheduledCronLines(read(".github/workflows/daily-brief.yml")), ["0 0 * * *", "20,40 0 * * *"]);
     assert.deepEqual(scheduledCronLines(read(".github/workflows/dibi-refresh.yml")), ["0 2 * * 1-5"]);
   });
 

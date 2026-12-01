@@ -233,7 +233,7 @@ describe("pengiriman WhatsApp", () => {
     pulihkanFetch = () => m.mock.restore();
 
     const hasil = await enqueueAndSend(HARI);
-    assert.deepEqual(hasil, { enqueued: 3, sent: 2, failed: 1 });
+    assert.deepEqual(hasil, { enqueued: 3, sent: 2, failed: 1, sisa: false });
     assert.ok(!tujuan.some((b) => b.includes("6280000000000")), "pelanggan berhenti tetap dikirimi");
     const log = keadaan.db.daily_brief_message_logs;
     assert.equal(log.filter((l) => l.status === "sent").length, 2);
@@ -254,7 +254,47 @@ describe("pengiriman WhatsApp", () => {
     const m = mock.method(globalThis, "fetch", async () => new Response("{}", { status: 200 }));
     pulihkanFetch = () => m.mock.restore();
     const hasil = await enqueueAndSend(HARI);
-    assert.deepEqual(hasil, { enqueued: 120, sent: 120, failed: 0 });
+    assert.deepEqual(hasil, { enqueued: 120, sent: 120, failed: 0, sisa: false });
+  });
+
+  it("berhenti di batas waktu dan cron berikutnya melanjutkan sisa antrean", async () => {
+    const { enqueueAndSend, runDailyBriefCron } = await layanan();
+    const nomor = Array.from({ length: 5 }, (_, i) => `62813${String(i).padStart(8, "0")}`);
+    const db = await dbPengiriman(nomor);
+    db.daily_briefs[0].brief_date = todayJakartaYmd();
+    siapkan({ db, opsi: { unik: { daily_brief_message_logs: [["subscriber_id", "brief_id"]] } } });
+    const m = mock.method(globalThis, "fetch", async () => new Response("{}", { status: 200 }));
+    pulihkanFetch = () => m.mock.restore();
+
+    // Batas waktu sudah lewat: antrean terbentuk, tidak ada yang dikirim.
+    const awal = await enqueueAndSend(todayJakartaYmd(), Date.now() - 1);
+    assert.deepEqual(awal, { enqueued: 5, sent: 0, failed: 0, sisa: true });
+    assert.equal(keadaan.db.daily_brief_message_logs.filter((l) => l.status === "pending").length, 5);
+
+    // Brief sudah diklaim; cron lanjutan hanya mengirim sisa.
+    const lanjut = await runDailyBriefCron();
+    assert.equal(lanjut.skipped, true);
+    assert.equal(lanjut.sent, 5);
+    assert.equal(lanjut.sisa, false);
+    assert.equal(m.mock.callCount(), 5);
+
+    // Tanpa sisa, cron berikutnya tidak mengirim apa pun.
+    const lagi = await runDailyBriefCron();
+    assert.equal(lagi.sent, 0);
+    assert.equal(m.mock.callCount(), 5);
+  });
+
+  it("baris yang sedang diklaim pemanggilan lain tidak dikirim ulang", async () => {
+    const { enqueueAndSend } = await layanan();
+    siapkan({ db: await dbPengiriman(["6281111111111", "6282222222222"]), opsi: { unik: { daily_brief_message_logs: [["subscriber_id", "brief_id"]] } } });
+    const m = mock.method(globalThis, "fetch", async () => new Response("{}", { status: 200 }));
+    pulihkanFetch = () => m.mock.restore();
+    await enqueueAndSend(HARI, Date.now() - 1);
+    // Satu baris baru saja diklaim pemanggilan lain (sewa masih berlaku).
+    keadaan.db.daily_brief_message_logs[0].sent_at = new Date().toISOString();
+    const hasil = await enqueueAndSend(HARI);
+    assert.equal(hasil.sent, 1);
+    assert.equal(m.mock.callCount(), 1);
   });
 
   it("brief belum ada: melempar galat", async () => {
@@ -303,6 +343,6 @@ describe("nomor ganda (phone_enc acak per enkripsi)", () => {
     });
     const m = mock.method(globalThis, "fetch", async () => new Response("{}", { status: 200 }));
     pulihkanFetch = () => m.mock.restore();
-    assert.deepEqual(await enqueueAndSend(HARI), { enqueued: 1, sent: 1, failed: 0 });
+    assert.deepEqual(await enqueueAndSend(HARI), { enqueued: 1, sent: 1, failed: 0, sisa: false });
   });
 });

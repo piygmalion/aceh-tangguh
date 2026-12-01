@@ -29,6 +29,15 @@ const KASUS: Kasus[] = [
   { q: "tolong jelaskan cara melapor", bukan: "darurat" },
   { q: "can you help me find the map", l: "en", bukan: "darurat" },
   { q: "luka-luka akibat gempa tahun 2004 berapa", bukan: "darurat" },
+  // Pertanyaan data dengan kata keadaan korban bukan darurat (review #191)
+  { q: "berapa korban terluka banjir aceh utara 2025", bukan: "darurat" },
+  { q: "berapa rumah hanyut di aceh tamiang", bukan: "darurat" },
+  { q: "data warga tertimbun longsor", bukan: "darurat" },
+  { q: "jumlah orang tenggelam tahun lalu", bukan: "darurat" },
+  { q: "how many people were injured in the 2004 tsunami", l: "en", bukan: "darurat" },
+  // Permintaan pertolongan tetap darurat walau ada penanda data
+  { q: "tolong kami ada 3 orang tertimbun", harap: "darurat" },
+  { q: "berapa nomor ambulans terdekat", harap: "darurat" },
   // Nomor penting
   { q: "nomor BPBD aceh utara", harap: "nomor" },
   { q: "telepon bpbd", harap: "nomor" },

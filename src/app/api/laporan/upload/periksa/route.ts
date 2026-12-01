@@ -2,14 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
 import { detectMimeFromMagic } from "@/lib/security/magic-bytes";
 import { guardPublicPost } from "@/lib/security/public-post";
-import { MAKS_BYTE_VIDEO, pathVideoLangsungValid } from "@/lib/laporan/unggah-langsung";
+import { MAKS_BYTE_VIDEO, pathVideoLangsungValid, pathVideoTerverifikasi } from "@/lib/laporan/unggah-langsung";
 
 export const dynamic = "force-dynamic";
 
 /**
  * Periksa video yang diunggah lewat URL bertanda tangan. Bucket hanya
  * mencocokkan Content-Type yang dikirim klien, jadi isi berkas dicek dengan
- * magic bytes di sini. Berkas yang bukan video dihapus.
+ * magic bytes di sini. Berkas yang bukan video dihapus; video asli dipindah dari
+ * karantina ke folder video, satu-satunya folder yang diterima laporan.
  */
 export async function POST(req: NextRequest) {
   const blocked = await guardPublicPost(req, "laporan-upload-periksa", 40);
@@ -40,5 +41,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Video harus berupa berkas MP4 atau MOV." }, { status: 400 });
   }
 
-  return NextResponse.json({ path, bucket: "laporan-media", size: bytes.length, mime: sniffed });
+  const tujuan = pathVideoTerverifikasi(path);
+  const { error: pindahGalat } = await bucket.move(path, tujuan);
+  if (pindahGalat) {
+    console.error("[laporan/upload/periksa] gagal memindah", pindahGalat.message);
+    return NextResponse.json({ error: "Berkas gagal disimpan. Coba lagi." }, { status: 502 });
+  }
+
+  return NextResponse.json({ path: tujuan, bucket: "laporan-media", size: bytes.length, mime: sniffed });
 }

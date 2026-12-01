@@ -27,8 +27,22 @@ import {
 export type { SubscriberPublic } from "./compose";
 
 const WA_BATCH = 50;
-/** Sisakan waktu sebelum batas fungsi Vercel 300 detik. */
-const WA_ANGGARAN_MS = 240_000;
+/**
+ * Waktu kirim WA dalam satu pemanggilan. Rute cron dan admin Daily Brief memasang
+ * `maxDuration = 60`, jadi pengiriman harus berhenti jauh sebelum 60 detik, termasuk
+ * waktu menyusun brief (temuan review #190). Sisa antrean dikirim pemanggilan berikutnya.
+ */
+export const WA_ANGGARAN_MS = 45_000;
+/**
+ * Baris pending dengan `sent_at` terisi sedang dikirim pemanggilan lain. Sewa yang lebih
+ * tua dari ini dianggap macet (fungsi terhenti) dan boleh diambil lagi.
+ */
+export const WA_SEWA_KLAIM_MS = 5 * 60 * 1000;
+
+function filterLogBelumDiklaim(nowMs: number): string {
+  const batas = new Date(nowMs - WA_SEWA_KLAIM_MS).toISOString();
+  return `sent_at.is.null,sent_at.lt.${batas}`;
+}
 
 export function jakartaDayUtcBounds(briefDate: string): { from: string; to: string } {
   const from = new Date(`${briefDate}T00:00:00+07:00`);
@@ -412,10 +426,14 @@ export async function updateSubscriberStatus(
   if (error) throw new Error(error.message);
 }
 
-export async function enqueueAndSend(briefDate: string): Promise<{
+export async function enqueueAndSend(
+  briefDate: string,
+  batasWaktu: number = Date.now() + WA_ANGGARAN_MS,
+): Promise<{
   enqueued: number;
   sent: number;
   failed: number;
+  sisa: boolean;
 }> {
   const client = createServiceClient();
   if (!client) throw new Error("Supabase service role missing");
@@ -464,29 +482,69 @@ export async function enqueueAndSend(briefDate: string): Promise<{
     .update({ whatsapp_enqueued_at: new Date().toISOString(), updated_at: new Date().toISOString() })
     .eq("id", brief.id);
 
-  // Lanjutkan antrean sampai habis (C15). Dulu hanya 50 pesan pertama yang
-  // dikirim, sisanya tertahan "pending" selamanya karena brief sudah diklaim.
-  const phoneById = new Map((subscribers ?? []).map((s) => [s.id, s.phone_enc]));
+  const { sent, failed, sisa } = await kirimAntreanWa(client, brief.id, message, batasWaktu);
+  return { enqueued, sent, failed, sisa };
+}
+
+type ServiceClient = NonNullable<ReturnType<typeof createServiceClient>>;
+
+/**
+ * Kirim baris pending sebuah brief sampai habis atau sampai `batasWaktu` (C15).
+ * Setiap baris diklaim dulu (sewa `sent_at`), supaya pemanggilan lanjutan yang
+ * tumpang tindih tidak mengirim pesan yang sama dua kali.
+ */
+export async function kirimAntreanWa(
+  client: ServiceClient,
+  briefId: string,
+  message: string,
+  batasWaktu: number,
+): Promise<{ sent: number; failed: number; sisa: boolean }> {
   const sudahDiproses = new Set<string>();
-  const batasWaktu = Date.now() + WA_ANGGARAN_MS;
+  const phoneCache = new Map<string, string | null>();
   let sent = 0;
   let failed = 0;
+  let sisa = false;
   while (Date.now() < batasWaktu) {
     const { data: pending, error: pendError } = await client
       .from("daily_brief_message_logs")
       .select("id, subscriber_id")
-      .eq("brief_id", brief.id)
+      .eq("brief_id", briefId)
       .eq("status", "pending")
+      .or(filterLogBelumDiklaim(Date.now()))
       .order("id", { ascending: true })
       .limit(WA_BATCH);
     if (pendError) throw new Error(pendError.message);
     const baru = (pending ?? []).filter((row) => !sudahDiproses.has(row.id));
     // Baris yang statusnya gagal diperbarui akan muncul lagi; berhenti agar tidak berputar.
-    if (baru.length === 0) break;
+    if (baru.length === 0) return { sent, failed, sisa: false };
+
+    const belumDikenal = baru.map((r) => r.subscriber_id).filter((id) => !phoneCache.has(id));
+    if (belumDikenal.length > 0) {
+      const { data: subs, error: subError } = await client
+        .from("daily_brief_subscribers")
+        .select("id, phone_enc")
+        .in("id", belumDikenal);
+      if (subError) throw new Error(subError.message);
+      for (const id of belumDikenal) phoneCache.set(id, null);
+      for (const sub of subs ?? []) phoneCache.set(sub.id, sub.phone_enc ?? null);
+    }
+
     for (const row of baru) {
-      if (Date.now() >= batasWaktu) break;
+      if (Date.now() >= batasWaktu) {
+        sisa = true;
+        break;
+      }
       sudahDiproses.add(row.id);
-      const enc = phoneById.get(row.subscriber_id);
+      const { data: klaim, error: klaimError } = await client
+        .from("daily_brief_message_logs")
+        .update({ sent_at: new Date().toISOString() })
+        .eq("id", row.id)
+        .eq("status", "pending")
+        .or(filterLogBelumDiklaim(Date.now()))
+        .select("id");
+      if (klaimError || !klaim?.length) continue;
+
+      const enc = phoneCache.get(row.subscriber_id);
       try {
         if (!enc) throw new Error("Nomor tidak ada");
         const phone = decryptPii(enc);
@@ -501,13 +559,42 @@ export async function enqueueAndSend(briefDate: string): Promise<{
         const msg = err instanceof Error ? err.message : String(err);
         await client
           .from("daily_brief_message_logs")
-          .update({ status: "failed", error_message: msg.slice(0, 300) })
+          .update({ status: "failed", sent_at: null, error_message: msg.slice(0, 300) })
           .eq("id", row.id);
       }
     }
+    if (sisa) break;
   }
+  return { sent, failed, sisa: true };
+}
 
-  return { enqueued, sent, failed };
+/**
+ * Lanjutkan antrean WA brief yang sudah diklaim tetapi belum habis terkirim, mis.
+ * karena pemanggilan sebelumnya mencapai batas waktu. Tidak mengirim apa pun bila
+ * tidak ada baris pending.
+ */
+export async function lanjutkanAntreanWa(
+  briefDate: string,
+  batasWaktu: number = Date.now() + WA_ANGGARAN_MS,
+): Promise<{ sent: number; failed: number; sisa: boolean }> {
+  const client = createServiceClient();
+  if (!client) throw new Error("Supabase service role missing");
+  const { data: brief, error } = await client
+    .from("daily_briefs")
+    .select("id, summary")
+    .eq("brief_date", briefDate)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!brief) return { sent: 0, failed: 0, sisa: false };
+  const { count, error: countError } = await client
+    .from("daily_brief_message_logs")
+    .select("id", { count: "exact", head: true })
+    .eq("brief_id", brief.id)
+    .eq("status", "pending");
+  if (countError) throw new Error(countError.message);
+  if (!count) return { sent: 0, failed: 0, sisa: false };
+  const message = buildDailyBriefWhatsApp(brief.summary as DailyBriefSummary, "id");
+  return kirimAntreanWa(client, brief.id, message, batasWaktu);
 }
 
 /** True when this Jakarta date was already claimed, unless the caller forces a resend. */
@@ -519,13 +606,18 @@ export function dailyBriefSudahDikirim(
   return Boolean(enqueuedAt);
 }
 
-export async function runDailyBriefCron(options: { force?: boolean } = {}): Promise<{
+export async function runDailyBriefCron(
+  options: { force?: boolean; batasWaktu?: number } = {},
+): Promise<{
   briefDate: string;
   created: boolean;
   sent: number;
   failed: number;
   skipped: boolean;
+  /** Masih ada pesan pending setelah batas waktu; pemanggilan berikutnya melanjutkan. */
+  sisa?: boolean;
 }> {
+  const batasWaktu = options.batasWaktu ?? Date.now() + WA_ANGGARAN_MS;
   const { todayJakartaYmd } = await import("@/lib/sik/kunci-statis");
   const briefDate = todayJakartaYmd();
   const client = createServiceClient();
@@ -538,7 +630,10 @@ export async function runDailyBriefCron(options: { force?: boolean } = {}): Prom
       .eq("brief_date", briefDate)
       .maybeSingle();
     if (dailyBriefSudahDikirim(data?.whatsapp_enqueued_at, false)) {
-      return { briefDate, created: false, sent: 0, failed: 0, skipped: true };
+      // Brief sudah diklaim. Kirim sisa antrean bila pemanggilan sebelumnya terhenti
+      // oleh batas waktu; tanpa sisa, tidak ada yang dikirim.
+      const lanjut = await lanjutkanAntreanWa(briefDate, batasWaktu);
+      return { briefDate, created: false, sent: lanjut.sent, failed: lanjut.failed, skipped: true, sisa: lanjut.sisa };
     }
   }
 
@@ -561,6 +656,6 @@ export async function runDailyBriefCron(options: { force?: boolean } = {}): Prom
     }
   }
 
-  const { sent, failed } = await enqueueAndSend(briefDate);
-  return { briefDate, created, sent, failed, skipped: false };
+  const { sent, failed, sisa } = await enqueueAndSend(briefDate, batasWaktu);
+  return { briefDate, created, sent, failed, skipped: false, sisa };
 }
