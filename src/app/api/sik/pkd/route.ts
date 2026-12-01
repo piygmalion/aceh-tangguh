@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireStaffApi } from "@/lib/auth/admin";
-import { canAccessModule, isDesaRole, scopeDesa } from "@/lib/sik/roles";
-import { authorizePkdAksi, type PkdAksi, type PkdTugasRef } from "@/lib/sik/pkd-access";
-import { hitungIndeksKetangguhan } from "@/lib/sik/pkd";
+import { canAccessModule, isDesaRole, isKabScoped, scopeDesa, scopeKabupaten } from "@/lib/sik/roles";
+import { authorizePkdAksi, authorizePkdEnsureTugas, type PkdAksi, type PkdTugasRef } from "@/lib/sik/pkd-access";
+import { hitungIndeksKetangguhan, hitungYaPerIndikator } from "@/lib/sik/pkd";
 import { rejectCrossOrigin } from "@/lib/security/origin";
-import { createServerClient } from "@/lib/supabase/server";
+import { createServerClient, createServiceClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +26,11 @@ export async function GET(req: NextRequest) {
   if (tahunRow) tugasQuery = tugasQuery.eq("tahun_id", tahunRow.id);
   const desaKode = scopeDesa(auth.profile);
   if (desaKode) tugasQuery = tugasQuery.eq("kode_desa_kelurahan", desaKode);
+  const kabKode = scopeKabupaten(auth.profile);
+  if (isKabScoped(auth.profile)) {
+    if (!kabKode) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+    tugasQuery = tugasQuery.eq("kode_kabupaten", kabKode);
+  }
 
   const [{ data: tugas }, { data: pertanyaan }] = await Promise.all([
     tugasQuery,
@@ -58,10 +63,23 @@ export async function POST(req: NextRequest) {
   const action = String(json.action ?? "");
 
   if (action === "ensure-tugas") {
-    const kode = isDesaRole(auth.profile)
+    const publicClient = createServerClient();
+    const kodeDiminta = isDesaRole(auth.profile)
       ? scopeDesa(auth.profile)
-      : String(json.kode_desa_kelurahan ?? "");
-    if (!kode) return NextResponse.json({ error: "kode desa required" }, { status: 400 });
+      : String(json.kode_desa_kelurahan ?? "").trim();
+    const desa =
+      publicClient && kodeDiminta
+        ? (
+            await publicClient
+              .from("profil_desa")
+              .select("nama, kabupaten, kode_kabupaten")
+              .eq("kode_desa_kelurahan", kodeDiminta)
+              .maybeSingle()
+          ).data
+        : null;
+    const decided = authorizePkdEnsureTugas(auth.profile, kodeDiminta, desa);
+    if (!decided.ok) return NextResponse.json({ error: decided.error }, { status: decided.status });
+    const kode = decided.kode;
     const year = Number(json.tahun ?? new Date().getFullYear());
     let { data: tahunRow } = await auth.supabase
       .from("pkd_tahun")
@@ -86,23 +104,14 @@ export async function POST(req: NextRequest) {
       .maybeSingle();
     if (existing.data) return NextResponse.json({ item: existing.data });
 
-    const publicClient = createServerClient();
-    const desa = publicClient
-      ? await publicClient
-          .from("profil_desa")
-          .select("nama, kabupaten, kode_kabupaten")
-          .eq("kode_desa_kelurahan", kode)
-          .maybeSingle()
-      : { data: null };
-
     const { data, error } = await auth.supabase
       .from("pkd_tugas")
       .insert({
         tahun_id: tahunRow.id,
         kode_desa_kelurahan: kode,
-        nama_desa: desa.data?.nama ?? auth.profile.desa,
-        kabupaten: desa.data?.kabupaten ?? auth.profile.kabupaten,
-        kode_kabupaten: desa.data?.kode_kabupaten ?? auth.profile.kodeKabupaten,
+        nama_desa: desa?.nama ?? auth.profile.desa,
+        kabupaten: desa?.kabupaten ?? auth.profile.kabupaten,
+        kode_kabupaten: desa?.kode_kabupaten ?? auth.profile.kodeKabupaten,
         status: "draft",
       })
       .select("*")
@@ -214,19 +223,15 @@ export async function POST(req: NextRequest) {
     const gated = await gate("final", tugasId);
     if (gated.response) return gated.response;
     const [{ data: jawaban }, { data: pertanyaan }] = await Promise.all([
-      auth.supabase.from("pkd_jawaban").select("ya, pertanyaan_id").eq("tugas_id", tugasId),
+      auth.supabase.from("pkd_jawaban").select("ya, pertanyaan_id, evaluasi").eq("tugas_id", tugasId),
       auth.supabase.from("pkd_pertanyaan").select("id, indikator_nomor"),
     ]);
-    const indByQ = new Map(
-      (pertanyaan ?? []).map((p) => [String(p.id), Number(p.indikator_nomor)])
+    const scored = hitungIndeksKetangguhan(
+      hitungYaPerIndikator(
+        (jawaban ?? []) as Array<{ ya: boolean | null; pertanyaan_id: string | null; evaluasi?: string | null }>,
+        (pertanyaan ?? []) as Array<{ id: string | null; indikator_nomor: number | string | null }>,
+      ),
     );
-    const yaPerIndikator = new Map<number, number>();
-    for (const row of jawaban ?? []) {
-      const ind = indByQ.get(String(row.pertanyaan_id));
-      if (!ind) continue;
-      if (row.ya) yaPerIndikator.set(ind, (yaPerIndikator.get(ind) ?? 0) + 1);
-    }
-    const scored = hitungIndeksKetangguhan(yaPerIndikator);
     const { data: tugas, error } = await auth.supabase
       .from("pkd_tugas")
       .update({
@@ -244,7 +249,10 @@ export async function POST(req: NextRequest) {
     const kodeDesa =
       typeof tugas.kode_desa_kelurahan === "string" ? tugas.kode_desa_kelurahan : null;
     if (kodeDesa) {
-      await auth.supabase
+      // RLS profil_desa hanya mengizinkan UPDATE oleh super_admin, jadi finalisasi oleh
+      // provinsi/penilai dulu diam-diam tidak menulis apa pun. Aksi sudah diotorisasi di atas.
+      const writer = createServiceClient() ?? auth.supabase;
+      const { error: profilError } = await writer
         .from("profil_desa")
         .update({
           destana_level: scored.level,
@@ -252,6 +260,7 @@ export async function POST(req: NextRequest) {
           destana_tahun: new Date().getFullYear(),
         })
         .eq("kode_desa_kelurahan", kodeDesa);
+      if (profilError) console.error("[sik/pkd] gagal memperbarui profil_desa", profilError.message);
     }
     return NextResponse.json({ item: tugas, scored });
   }

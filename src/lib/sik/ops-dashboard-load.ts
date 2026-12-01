@@ -259,7 +259,7 @@ export async function loadOpsDashboardView(
                 applyDesaCode(asQuery(from("destana_aktivitas").select("id", { count: "exact", head: true })).eq("status", "selesai"), desa),
               ),
               safeCount(applyDesaCode(asQuery(from("pkd_tugas").select("id", { count: "exact", head: true })), desa)),
-              safeCount(applyDesaCode(asQuery(from("pkd_tugas").select("id", { count: "exact", head: true })).eq("status", "selesai"), desa)),
+              safeCount(applyDesaCode(asQuery(from("pkd_tugas").select("id", { count: "exact", head: true })).eq("status", "final"), desa)),
               safeList(
                 applyDesaCode(
                   asQuery(from("destana_aktivitas").select("id, kode_desa_kelurahan, kode_aktivitas, status, updated_at")),

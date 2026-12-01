@@ -170,3 +170,23 @@ export const PKD_REKOMENDASI_GENERIK: Record<0 | 1 | 2 | 3 | 4, string[]> = {
   ],
   4: ["Mempertahankan kualitas layanan dan memastikan keberlanjutan manfaat"],
 };
+
+/**
+ * Jumlah jawaban "ya" per indikator untuk finalisasi PKD.
+ * Jawaban yang ditolak penilai (`evaluasi = "tolak"`) tidak dihitung; tanpa ini tombol
+ * tolak per pertanyaan tidak berpengaruh pada indeks (uji manual 1 Des 2026).
+ */
+export function hitungYaPerIndikator(
+  jawaban: ReadonlyArray<{ ya: boolean | null; pertanyaan_id: string | null; evaluasi?: string | null }>,
+  pertanyaan: ReadonlyArray<{ id: string | null; indikator_nomor: number | string | null }>,
+): Map<number, number> {
+  const indByQ = new Map(pertanyaan.map((p) => [String(p.id), Number(p.indikator_nomor)]));
+  const yaPerIndikator = new Map<number, number>();
+  for (const row of jawaban) {
+    if (!row.ya || row.evaluasi === "tolak") continue;
+    const ind = indByQ.get(String(row.pertanyaan_id));
+    if (!ind) continue;
+    yaPerIndikator.set(ind, (yaPerIndikator.get(ind) ?? 0) + 1);
+  }
+  return yaPerIndikator;
+}
