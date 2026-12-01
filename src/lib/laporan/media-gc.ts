@@ -30,6 +30,33 @@ export function collectReferencedMediaPathsFromRows(
   return out;
 }
 
+export const MEDIA_GC_REF_PAGE = 1000;
+
+type JawabanPage = PromiseLike<{
+  data: Array<{ jawaban_json?: Json | null }> | null;
+  error: { message: string } | null;
+}>;
+
+/**
+ * Baca semua baris jawaban_json per halaman. Melempar bila satu halaman gagal, supaya GC
+ * berhenti alih-alih menghapus media yang rujukannya tidak sempat terbaca.
+ */
+export async function fetchAllJawaban(
+  page: (from: number, to: number) => JawabanPage,
+  pageSize = MEDIA_GC_REF_PAGE,
+): Promise<Array<{ jawaban_json?: Json | null }>> {
+  const rows: Array<{ jawaban_json?: Json | null }> = [];
+  for (let from = 0; ; ) {
+    const { data, error } = await page(from, from + pageSize - 1);
+    if (error) throw new Error(error.message);
+    const batch = data ?? [];
+    // Berhenti hanya pada halaman kosong: max_rows server bisa lebih kecil dari pageSize.
+    if (batch.length === 0) return rows;
+    rows.push(...batch);
+    from += batch.length;
+  }
+}
+
 export type StorageListItem = {
   name: string;
   created_at?: string | null;

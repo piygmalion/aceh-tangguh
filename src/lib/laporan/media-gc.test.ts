@@ -40,3 +40,30 @@ test("findOrphanMediaPaths skips young and referenced objects", () => {
     { path: "kejadian/foto/old.jpg", createdAt: "2026-08-20T00:00:00.000Z" },
   ]);
 });
+
+test("fetchAllJawaban reads past a server max_rows cap smaller than the page size", async () => {
+  const { fetchAllJawaban } = await import("./media-gc");
+  const all = Array.from({ length: 2300 }, (_, i) => ({ jawaban_json: { foto: `kejadian/foto/${i}.jpg` } }));
+  const SERVER_MAX_ROWS = 500;
+  const calls: Array<[number, number]> = [];
+  const rows = await fetchAllJawaban(async (from, to) => {
+    calls.push([from, to]);
+    return { data: all.slice(from, Math.min(to + 1, from + SERVER_MAX_ROWS)), error: null };
+  });
+  assert.equal(rows.length, 2300);
+  assert.deepEqual(calls.at(-1)?.[0], 2300);
+});
+
+test("fetchAllJawaban throws when a page fails, so GC deletes nothing", async () => {
+  const { fetchAllJawaban } = await import("./media-gc");
+  let n = 0;
+  await assert.rejects(
+    fetchAllJawaban(async () => {
+      n += 1;
+      return n === 1
+        ? { data: [{ jawaban_json: null }], error: null }
+        : { data: null, error: { message: "timeout" } };
+    }),
+    /timeout/,
+  );
+});

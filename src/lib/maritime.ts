@@ -200,6 +200,21 @@ export async function loadMaritimeForecast(
   };
 }
 
+/** Ringkas kegagalan refresh maritim menjadi satu baris log, dengan hitungan per pesan. */
+export function summarizeMaritimeFailures(failures: string[], total: number): string {
+  const byMessage = new Map<string, number>();
+  for (const line of failures) {
+    const message = line.slice(line.indexOf(": ") + 2).replace(/\S+\/[A-Z0-9.]+(?= \d{3}\b)/, "<kode>");
+    byMessage.set(message, (byMessage.get(message) ?? 0) + 1);
+  }
+  const parts = Array.from(byMessage.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([message, count]) => `${count}x ${message}`);
+  const sample = failures.slice(0, 3).map((line) => line.split(": ")[0]).join(", ");
+  return `[maritime-refresh] ${failures.length}/${total} kode gagal; ${parts.join("; ")}; contoh: ${sample}`;
+}
+
 export type MaritimeRefreshCode = {
   jenis: MaritimeJenis;
   kode: string;
@@ -216,6 +231,7 @@ export async function refreshMaritimeForecasts(): Promise<{
     ...ACEH_PERAIRAN_CODES.map((kode) => ({ jenis: "perairan" as const, kode })),
     ...Array.from(ports).map((kode) => ({ jenis: "pelabuhan" as const, kode })),
   ];
+  const failures: string[] = [];
   const codes = await Promise.all(
     jobs.map(async ({ jenis, kode }): Promise<MaritimeRefreshCode> => {
       try {
@@ -223,11 +239,16 @@ export async function refreshMaritimeForecasts(): Promise<{
         await persistForecast(jenis, forecast);
         return { jenis, kode, ok: true };
       } catch (err) {
-        console.error("[maritime-refresh]", jenis, kode, err);
+        failures.push(`${jenis}/${kode}: ${err instanceof Error ? err.message : String(err)}`);
         return { jenis, kode, ok: false };
       }
     }),
   );
+  if (failures.length > 0) {
+    // Satu baris per run, bukan satu error per kode: 403 BMKG sejak 11 Nov 2026
+    // menghasilkan ±800 error per jam dan menenggelamkan error lain di log Vercel.
+    console.error(summarizeMaritimeFailures(failures, jobs.length));
+  }
   return {
     ok: codes.filter((row) => row.ok).length,
     failed: codes.filter((row) => !row.ok).length,
