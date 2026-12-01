@@ -312,7 +312,7 @@ Daftar lengkap halaman dan API publik dijaga di `security/attack-surface.md`.
 | KF-DAT-2 | Halaman Analisis menampilkan IRBI 2025 dan KRB per kab tanpa menjumlahkan skor ke KPI dan tanpa mengarang zona KRB. | W | Ada | G23 |
 | KF-DAT-3 | Proyeksi dampak bersifat empiris dari histori kejadian, tanpa model PAGER/OpenQuake. | W | Ada | G24, `proyeksi-dampak.ts` |
 | KF-DAT-4 | Katalog sumber data menampilkan setiap sumber dengan label tampilan sesuai aturan merek. | W | Ada | `data-sources.ts`, `sumber-label.ts` |
-| KF-DAT-5 | Panel Ancaman × riwayat menampilkan paparan model InaRISK (jiwa terpapar, luas berisiko, potensi kerugian) per kab dan ancaman, dengan catatan bahwa itu potensi model, bukan korban. Data yang tidak ada ditulis "tidak memuat", bukan nol. Satuan kerugian dibaca juta rupiah (perlu konfirmasi, §6). | S | Ada | DATA-30, `/api/paparan`, #194 |
+| KF-DAT-5 | Panel Ancaman × riwayat menampilkan paparan model InaRISK (jiwa terpapar, luas berisiko, potensi kerugian) per kab dan ancaman, dengan catatan bahwa itu potensi model, bukan korban. Data yang tidak ada ditulis "tidak memuat", bukan nol. Satuan kerugian juta rupiah (dikonfirmasi pemilik 1 Desember 2026). | S | Ada | DATA-30, `/api/paparan`, #194 |
 
 #### 3.2.11 Akun, peran, dan otorisasi (AUT)
 
@@ -586,10 +586,9 @@ Temuan bug hunt 1 Desember 2026 yang lain (kode A/B/C dan P1–P7 baru) dilacak 
 6. DATA-4 menunggu jawaban tertulis penyedia Tatonas.
 7. Kebutuhan G32 (AI Daily Brief): perlu naskah sebelum dikode.
 8. Akses resmi data maritim BMKG (`kontak.maritim@bmkg.go.id`), agar tidak bergantung pada halaman publik `www.bmkg.go.id` (§2.5).
-9. Satuan kerugian paparan InaRISK dibaca juta rupiah; perlu konfirmasi (KF-DAT-5).
-10. Prioritas perbaikan cacat §5.1, terutama tiga yang berseverity High.
+9. Prioritas perbaikan cacat §5.1, terutama tiga yang berseverity High.
 
-Keputusan yang sudah diambil dan tidak perlu diangkat lagi: perlindungan kata sandi bocor (leaked-password protection) Supabase tidak diaktifkan (1 Desember 2026); rencana akselerasi #155, #157, #159–#162 sudah di-merge.
+Keputusan yang sudah diambil dan tidak perlu diangkat lagi: perlindungan kata sandi bocor (leaked-password protection) Supabase tidak diaktifkan (1 Desember 2026); satuan kerugian paparan InaRISK adalah juta rupiah (1 Desember 2026); rencana akselerasi #155, #157, #159–#162 sudah di-merge.
 
 ## Riwayat revisi
 
