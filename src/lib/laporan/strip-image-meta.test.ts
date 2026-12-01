@@ -51,3 +51,27 @@ describe("reencodeImageWithoutMeta", () => {
     assert.equal(detectMimeFromMagic(Buffer.from("%PDF-1.4 leftover")), null);
   });
 });
+
+describe("AVIF dan GIF disimpan sebagai JPEG", () => {
+  it("AVIF dari kamera dikenali lalu dienkode ulang ke JPEG", async () => {
+    const avif = await sharp({ create: { width: 16, height: 16, channels: 3, background: "#3366cc" } })
+      .avif()
+      .toBuffer();
+    const mime = detectMimeFromMagic(avif);
+    assert.equal(mime, "image/avif");
+    assert.equal(isReencodableImageMime("image/avif"), true);
+    const out = await reencodeImageWithoutMeta(avif, "image/avif");
+    assert.ok(out);
+    assert.equal(out.mime, "image/jpeg");
+    assert.equal(detectMimeFromMagic(out.buffer), "image/jpeg");
+  });
+
+  it("GIF dienkode ulang ke JPEG", async () => {
+    const gif = await sharp({ create: { width: 8, height: 8, channels: 3, background: "#cc3333" } })
+      .gif()
+      .toBuffer();
+    assert.equal(detectMimeFromMagic(gif), "image/gif");
+    const out = await reencodeImageWithoutMeta(gif, "image/gif");
+    assert.equal(out?.mime, "image/jpeg");
+  });
+});

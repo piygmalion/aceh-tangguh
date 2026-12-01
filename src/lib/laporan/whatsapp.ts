@@ -32,9 +32,13 @@ export function buildWhatsAppMessage(template: string, payload: WaPayload): stri
 }
 
 export function normalizeWhatsAppPhone(raw: string): string {
-  const digits = raw.replace(/\D/g, "");
-  if (digits.startsWith("0")) return `62${digits.slice(1)}`;
+  let digits = raw.replace(/\D/g, "");
+  // "0062 812…" (awalan panggilan internasional) dan "+62 0812…" (nol lokal
+  // ikut ditulis) dulu menjadi 620062… dan 620812… (B-P4-03).
+  if (digits.startsWith("00")) digits = digits.slice(2);
+  if (digits.startsWith("620")) return `62${digits.slice(3)}`;
   if (digits.startsWith("62")) return digits;
+  if (digits.startsWith("0")) return `62${digits.slice(1)}`;
   if (digits.startsWith("8")) return `62${digits}`;
   return digits;
 }

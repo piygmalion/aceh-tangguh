@@ -1,14 +1,18 @@
 "use client";
 
+import { useState } from "react";
 import {
   Field,
   FieldDescription,
+  FieldError,
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { FormFieldDef } from "@/lib/laporan/definitions";
+import { pesanGalatApi } from "@/lib/laporan/api-error";
+import { AMBANG_UNGGAH_LANGSUNG } from "@/lib/laporan/unggah-langsung";
 import { fetchPublicApi } from "@/lib/preview/public-api";
 import { cn } from "@/lib/utils";
 
@@ -31,7 +35,56 @@ const SKIP_KEYS = new Set([
 const selectClassName =
   "flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
 
+const MAKS_BYTE_UNGGAH = 10 * 1024 * 1024;
+
+type HasilUnggah = { ok: true; path: string } | { ok: false; pesan: string };
+
+async function unggahLewatServer(file: File, laporanTipe: string, fieldKey: string): Promise<HasilUnggah> {
+  const body = new FormData();
+  body.set("file", file);
+  body.set("laporan_tipe", laporanTipe);
+  body.set("field_key", fieldKey);
+  const res = await fetchPublicApi("/api/laporan/upload", { method: "POST", body });
+  const json = await res.json().catch(() => null);
+  if (!res.ok) return { ok: false, pesan: pesanGalatApi(json, "gagal diunggah.") };
+  return { ok: true, path: String(json?.path ?? "") };
+}
+
+/**
+ * Video di atas ~4 MB tidak muat di badan permintaan fungsi Vercel, jadi
+ * diunggah langsung ke Storage lewat URL bertanda tangan lalu diperiksa server.
+ */
+async function unggahVideoLangsung(file: File, laporanTipe: string): Promise<HasilUnggah> {
+  const mime = file.type || (file.name.toLowerCase().endsWith(".mov") ? "video/quicktime" : "video/mp4");
+  const minta = await fetchPublicApi("/api/laporan/upload/langsung", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ laporan_tipe: laporanTipe, field_key: "video", size: file.size, mime }),
+  });
+  const izin = await minta.json().catch(() => null);
+  if (!minta.ok || typeof izin?.signedUrl !== "string") {
+    return { ok: false, pesan: pesanGalatApi(izin, "gagal diunggah.") };
+  }
+  const put = await fetch(izin.signedUrl as string, {
+    method: "PUT",
+    headers: { "Content-Type": mime, "x-upsert": "false" },
+    body: file,
+  });
+  if (!put.ok) return { ok: false, pesan: "gagal diunggah. Coba lagi." };
+  const cek = await fetchPublicApi("/api/laporan/upload/periksa", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ path: izin.path }),
+  });
+  const hasil = await cek.json().catch(() => null);
+  if (!cek.ok) return { ok: false, pesan: pesanGalatApi(hasil, "gagal diunggah.") };
+  return { ok: true, path: String(hasil?.path ?? izin.path) };
+}
+
 export function FormFieldRenderer({ fields, values, onChange, laporanTipe = "kejadian" }: Props) {
+  // Galat unggah per field. Dulu hanya dicatat di console, jadi foto wajib
+  // hilang diam-diam (B-P6-08).
+  const [galatUnggah, setGalatUnggah] = useState<Record<string, string>>({});
   const visible = fields.filter((f) => !SKIP_KEYS.has(f.field_key) && f.tipe_input !== "gps");
 
   return (
@@ -155,36 +208,53 @@ export function FormFieldRenderer({ fields, values, onChange, laporanTipe = "kej
           const uploadFiles = async (fileList: FileList | null) => {
             if (!fileList?.length) return;
             const uploaded: string[] = [...paths];
-            for (const file of Array.from(fileList)) {
-              if (uploaded.length >= maxFiles) break;
-              const body = new FormData();
-              body.set("file", file);
-              body.set("laporan_tipe", laporanTipe);
-              body.set("field_key", field.field_key);
-              const res = await fetchPublicApi("/api/laporan/upload", { method: "POST", body });
-              const json = await res.json();
-              if (!res.ok) throw new Error(json.error ?? "Upload failed");
-              uploaded.push(json.path as string);
+            let galat: string | null = null;
+            try {
+              for (const file of Array.from(fileList)) {
+                if (uploaded.length >= maxFiles) break;
+                if (file.size > MAKS_BYTE_UNGGAH) {
+                  galat = `${file.name} lebih dari 10 MB.`;
+                  continue;
+                }
+                const hasil =
+                  field.field_key === "video" && file.size > AMBANG_UNGGAH_LANGSUNG
+                    ? await unggahVideoLangsung(file, laporanTipe)
+                    : await unggahLewatServer(file, laporanTipe, field.field_key);
+                if (!hasil.ok) {
+                  galat = `${file.name}: ${hasil.pesan}`;
+                  continue;
+                }
+                uploaded.push(hasil.path);
+              }
+            } catch {
+              galat = "Unggahan gagal. Periksa koneksi lalu coba lagi.";
+            } finally {
+              // Berkas yang berhasil tetap disimpan walau ada yang gagal.
+              onChange(field.field_key, uploaded);
+              setGalatUnggah((prev) => {
+                const next = { ...prev };
+                if (galat) next[field.field_key] = galat;
+                else delete next[field.field_key];
+                return next;
+              });
             }
-            onChange(field.field_key, uploaded);
           };
 
           return (
-            <Field key={field.field_key}>
+            <Field key={field.field_key} data-invalid={galatUnggah[field.field_key] ? true : undefined}>
               <FieldLabel htmlFor={`field-${field.field_key}`}>{field.label}</FieldLabel>
               <Input
                 id={`field-${field.field_key}`}
                 type="file"
                 accept={field.validasi?.accept as string | undefined}
                 multiple={maxFiles > 1}
-                onChange={async (e) => {
-                  try {
-                    await uploadFiles(e.target.files);
-                  } catch (err) {
-                    console.error(err);
-                  }
+                onChange={(e) => {
+                  void uploadFiles(e.target.files);
                 }}
               />
+              {galatUnggah[field.field_key] ? (
+                <FieldError>{galatUnggah[field.field_key]}</FieldError>
+              ) : null}
               {paths.length > 0 ? (
                 <FieldDescription>{paths.length} file terunggah</FieldDescription>
               ) : null}

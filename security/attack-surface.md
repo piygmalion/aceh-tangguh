@@ -64,6 +64,8 @@ Public maritime GET (`/api/overlay/maritime/perairan`, `/api/overlay/maritime/pe
 | POST | `/api/laporan/kejadian` | Zod, origin, Upstash ~8/hour, service-role insert, PII encrypt |
 | POST | `/api/laporan/penanganan` | Same |
 | POST | `/api/laporan/upload` | Multipart, magic-byte MIME, 10 MB, UUID storage path, Upstash ~20/hour |
+| POST | `/api/laporan/upload/langsung` | JSON, video MP4/MOV only, 10 MB declared size, server-chosen UUID path, signed upload URL, Upstash ~20/hour (shared with upload) |
+| POST | `/api/laporan/upload/periksa` | Path must match `{tipe}/video/<uuid>.(mp4|mov)`, downloads and checks magic bytes, deletes non-video, Upstash ~40/hour |
 | POST | `/api/sik/public` | Zod + `guardPublicPost` (origin + Upstash ~8/hour, in-memory fallback if Upstash unset) |
 | POST | `/api/panduan/ask` | `guardPublicPost` (~20/hour); LLM only if `PANDUAN_LLM_ENABLED` |
 | POST | `/api/panduan/unknown` | `guardPublicPost` (~30/hour); writes `panduan_unknown` |

@@ -48,13 +48,9 @@ export async function allocateNomorLaporan(
   return data;
 }
 
-async function insertPelapor(
-  writer: ReturnType<typeof requireLaporanWriter>,
-  data: KejadianSubmit["pelapor"]
-) {
-  const id = randomUUID();
-  const row = {
-    id,
+function barisPelapor(data: KejadianSubmit["pelapor"]) {
+  return {
+    id: randomUUID(),
     nama_enc: encryptPii(data.nama),
     nik_hash: hashPii(data.nik),
     nik_enc: encryptPii(data.nik),
@@ -63,21 +59,43 @@ async function insertPelapor(
     kontak_darurat_enc: data.kontak_darurat ? encryptPii(data.kontak_darurat) : null,
     telepon_hash: data.telepon ? hashPii(data.telepon) : null,
   };
+}
 
-  if (writer.kind === "supabase") {
-    const { error } = await writer.client.from("laporan_pelapor").insert(row);
-    if (error) throw new Error(error.message);
-  } else {
-    await fileStoreInsertPelapor({
-      ...row,
-      telepon_enc: row.telepon_enc ?? undefined,
-      email_enc: row.email_enc ?? undefined,
-      kontak_darurat_enc: row.kontak_darurat_enc ?? undefined,
-      telepon_hash: row.telepon_hash ?? undefined,
-      created_at: new Date().toISOString(),
-    });
+async function fileStoreSimpanPelapor(row: ReturnType<typeof barisPelapor>) {
+  await fileStoreInsertPelapor({
+    ...row,
+    telepon_enc: row.telepon_enc ?? undefined,
+    email_enc: row.email_enc ?? undefined,
+    kontak_darurat_enc: row.kontak_darurat_enc ?? undefined,
+    telepon_hash: row.telepon_hash ?? undefined,
+    created_at: new Date().toISOString(),
+  });
+}
+
+/** Galat simpan yang sudah dicatat di server; pesan aslinya tidak dikirim ke warga. */
+export class LaporanSimpanError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "LaporanSimpanError";
   }
-  return id;
+}
+
+/**
+ * Simpan pelapor dan laporan dalam satu transaksi (B10), supaya data pribadi
+ * tidak tertinggal bila insert laporan gagal.
+ */
+async function simpanLaporanTransaksional(
+  client: TypedSupabaseClient,
+  tipe: "kejadian" | "penanganan",
+  pelapor: ReturnType<typeof barisPelapor>,
+  laporan: Record<string, unknown>,
+) {
+  const { error } = await client.rpc("simpan_laporan", {
+    p_tipe: tipe,
+    p_pelapor: pelapor as unknown as Json,
+    p_laporan: laporan as Json,
+  });
+  if (error) throw new LaporanSimpanError(error.message);
 }
 
 export async function queueWaNotification(
@@ -111,7 +129,8 @@ export async function queueWaNotification(
 export async function submitKejadian(body: KejadianSubmit) {
   validateAcehLocation(body.lokasi.latitude, body.lokasi.longitude);
   const writer = requireLaporanWriter();
-  const pelaporId = await insertPelapor(writer, body.pelapor);
+  const pelapor = barisPelapor(body.pelapor);
+  const pelaporId = pelapor.id;
   const id = randomUUID();
   const skor = Math.min(200, Math.max(0, computeUrgency(body.jenis_bencana as JenisBencana, body.jawaban)));
   const now = new Date().toISOString();
@@ -120,7 +139,7 @@ export async function submitKejadian(body: KejadianSubmit) {
 
   if (writer.kind === "supabase") {
     nomor = await allocateNomorLaporan(writer.client, "KJD");
-    const { error } = await writer.client.from("laporan_kejadian").insert({
+    await simpanLaporanTransaksional(writer.client, "kejadian", pelapor, {
       id,
       nomor_laporan: nomor,
       pelapor_id: pelaporId,
@@ -133,12 +152,12 @@ export async function submitKejadian(body: KejadianSubmit) {
       desa: body.lokasi.desa ?? null,
       skor_urgensi: skor,
       tampil_di_peta: false,
-      jawaban_json: body.jawaban as Json,
+      jawaban_json: body.jawaban,
       addendum: body.addendum ?? null,
       submitted_at: now,
     });
-    if (error) throw new Error(error.message);
   } else {
+    await fileStoreSimpanPelapor(pelapor);
     const inserted = await fileStoreInsertKejadian({
       id,
       nomor_laporan: "",
@@ -173,7 +192,8 @@ export async function submitKejadian(body: KejadianSubmit) {
 export async function submitPenanganan(body: PenangananSubmit) {
   validateAcehLocation(body.lokasi.latitude, body.lokasi.longitude);
   const writer = requireLaporanWriter();
-  const pelaporId = await insertPelapor(writer, body.pelapor);
+  const pelapor = barisPelapor(body.pelapor);
+  const pelaporId = pelapor.id;
   const id = randomUUID();
   const now = new Date().toISOString();
 
@@ -181,7 +201,7 @@ export async function submitPenanganan(body: PenangananSubmit) {
 
   if (writer.kind === "supabase") {
     nomor = await allocateNomorLaporan(writer.client, "PNG");
-    const { error } = await writer.client.from("laporan_penanganan").insert({
+    await simpanLaporanTransaksional(writer.client, "penanganan", pelapor, {
       id,
       nomor_laporan: nomor,
       pelapor_id: pelaporId,
@@ -201,12 +221,12 @@ export async function submitPenanganan(body: PenangananSubmit) {
       jumlah_penerima_estimasi: body.jumlah_penerima_estimasi ?? null,
       rating_kepuasan: body.rating_kepuasan ?? null,
       tampil_di_peta: false,
-      jawaban_json: body.jawaban as Json,
+      jawaban_json: body.jawaban,
       addendum: body.addendum ?? null,
       submitted_at: now,
     });
-    if (error) throw new Error(error.message);
   } else {
+    await fileStoreSimpanPelapor(pelapor);
     const inserted = await fileStoreInsertPenanganan({
       id,
       nomor_laporan: "",

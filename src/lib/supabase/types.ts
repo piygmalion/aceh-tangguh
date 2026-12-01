@@ -1447,6 +1447,10 @@ export interface Database {
         Args: { prefix: string };
         Returns: string;
       };
+      simpan_laporan: {
+        Args: { p_tipe: string; p_pelapor: Json; p_laporan: Json };
+        Returns: undefined;
+      };
       next_kejadian_nomor: {
         Args: Record<string, never>;
         Returns: string;

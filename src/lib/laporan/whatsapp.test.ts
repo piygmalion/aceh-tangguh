@@ -15,6 +15,9 @@ describe("BE-33 WhatsApp gateway adapter", () => {
     assert.equal(normalizeWhatsAppPhone("081234567890"), "6281234567890");
     assert.equal(normalizeWhatsAppPhone("81234567890"), "6281234567890");
     assert.equal(normalizeWhatsAppPhone("+62 812-3456-7890"), "6281234567890");
+    // B-P4-03: nol lokal setelah +62 dan awalan internasional 0062.
+    assert.equal(normalizeWhatsAppPhone("+62 0812-3456-7890"), "6281234567890");
+    assert.equal(normalizeWhatsAppPhone("0062 812 3456 7890"), "6281234567890");
   });
 
   it("classifies Fonnte and Wablas hosts", () => {

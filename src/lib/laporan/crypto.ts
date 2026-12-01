@@ -11,8 +11,15 @@ const DEFAULT_PII_KEY_ID = "k1";
 const PII_KEY_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$/;
 const PII_KEY_HEX_RE = /^[0-9a-fA-F]{64}$/;
 
+const DEV_PII_SALT = "aceh-tangguh-dev";
+
+/**
+ * Salt kosong atau hanya spasi dianggap belum diatur (B-P4-04). Dulu `""` lolos
+ * `??`, sehingga produksi menganggap salt sudah ada padahal NIK di-hash tanpa salt.
+ */
 function piiSalt(): string {
-  return process.env.LAPORAN_PII_SALT ?? "aceh-tangguh-dev";
+  const raw = process.env.LAPORAN_PII_SALT?.trim();
+  return raw ? raw : DEV_PII_SALT;
 }
 
 function parseKeyHex(hex: string | undefined): Buffer | null {
@@ -97,7 +104,7 @@ function tryDecryptGcm(key: Buffer, iv: Buffer, data: Buffer, tag: Buffer): stri
 }
 
 export function isProductionPiiConfigured(): boolean {
-  return encryptionKey() != null && piiSalt() !== "aceh-tangguh-dev";
+  return encryptionKey() != null && piiSalt() !== DEV_PII_SALT;
 }
 
 export function assertProductionPii(): void {
@@ -173,19 +180,23 @@ export function decryptPii(payload: string): string {
 }
 
 export function computeUrgency(jenis: JenisBencana, jawaban: Record<string, unknown>): number {
+  // Setiap field dihitung satu kali: select hanya menerima satu string, dan
+  // pilihan multiselect dihitung unik. Larik berulang dulu melipatgandakan
+  // bobot (B8).
   const fields = getKejadianFields(jenis);
   let score = 0;
   for (const field of fields) {
     if (!field.opsi) continue;
-    const bobotMap = Object.fromEntries(
+    const bobotMap = new Map(
       field.opsi.filter((o) => o.bobot != null).map((o) => [o.value, o.bobot as number])
     );
     const val = jawaban[field.field_key];
     if (val == null) continue;
-    if (Array.isArray(val)) {
-      for (const v of val) score += bobotMap[v] ?? 0;
-    } else {
-      score += bobotMap[String(val)] ?? 0;
+    if (field.tipe_input === "multiselect") {
+      if (!Array.isArray(val)) continue;
+      for (const v of Array.from(new Set(val.map(String)))) score += bobotMap.get(v) ?? 0;
+    } else if (typeof val === "string") {
+      score += bobotMap.get(val) ?? 0;
     }
   }
   const korban = jawaban.ada_korban;
@@ -196,9 +207,17 @@ export function computeUrgency(jenis: JenisBencana, jawaban: Record<string, unkn
   return score;
 }
 
+/** Galat masukan warga yang pesannya aman ditampilkan. */
+export class LokasiDiLuarAcehError extends Error {
+  constructor() {
+    super("Koordinat harus berada di wilayah Aceh");
+    this.name = "LokasiDiLuarAcehError";
+  }
+}
+
 export function validateAcehLocation(lat: number, lon: number): void {
   if (!inAcehBounds(lat, lon)) {
-    throw new Error("Koordinat harus berada di wilayah Aceh");
+    throw new LokasiDiLuarAcehError();
   }
 }
 

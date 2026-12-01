@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { penangananSubmitSchema } from "@/lib/laporan/schemas";
+import { pesanValidasi } from "@/lib/laporan/api-error";
 import { LaporanConfigError, submitPenanganan } from "@/lib/laporan/service";
 import { guardPublicPost } from "@/lib/security/public-post";
+import { LokasiDiLuarAcehError } from "@/lib/laporan/crypto";
+import { validasiJawaban } from "@/lib/laporan/validasi-jawaban";
+import { getPenangananFields } from "@/lib/laporan/definitions";
 
 export const dynamic = "force-dynamic";
 
@@ -13,22 +17,39 @@ export async function POST(req: NextRequest) {
   try {
     json = await req.json();
   } catch {
-    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+    return NextResponse.json({ error: "Format permintaan tidak valid." }, { status: 400 });
   }
 
   const parsed = penangananSubmitSchema.safeParse(json);
   if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
+    return NextResponse.json({ error: pesanValidasi(parsed.error) }, { status: 400 });
   }
+
+  const cekJawaban = validasiJawaban(getPenangananFields(), parsed.data.jawaban);
+  if (!cekJawaban.ok) {
+    return NextResponse.json({ error: cekJawaban.pesan }, { status: 400 });
+  }
+  parsed.data.jawaban = cekJawaban.jawaban;
 
   try {
     const result = await submitPenanganan(parsed.data);
     return NextResponse.json(result, { status: 201 });
   } catch (err) {
     if (err instanceof LaporanConfigError) {
-      return NextResponse.json({ error: err.message }, { status: 503 });
+      console.error("[laporan] konfigurasi belum lengkap", err.message);
+      return NextResponse.json(
+        { error: "Layanan laporan sedang tidak tersedia. Coba lagi nanti, atau hubungi 112 bila darurat." },
+        { status: 503 },
+      );
     }
-    const message = err instanceof Error ? err.message : "Submit failed";
-    return NextResponse.json({ error: message }, { status: 400 });
+    if (err instanceof LokasiDiLuarAcehError) {
+      return NextResponse.json({ error: err.message }, { status: 400 });
+    }
+    // Galat Postgres mentah tidak dikirim ke warga (B10).
+    console.error("[laporan] gagal menyimpan", err instanceof Error ? err.message : err);
+    return NextResponse.json(
+      { error: "Laporan gagal disimpan. Coba lagi beberapa saat lagi, atau hubungi 112 bila darurat." },
+      { status: 500 },
+    );
   }
 }
