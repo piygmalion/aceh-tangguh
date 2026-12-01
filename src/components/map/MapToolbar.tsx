@@ -335,27 +335,21 @@ export function MapToolbar({
                     return (
                       <div key={opt.key}>
                         {isDisasterEvents ? (
+                          // Baris ini membuka daftar jenis bila diklik. Kotak centang dan
+                          // tombol panah adalah dua kontrol terpisah, bukan kontrol di dalam
+                          // div role="button" (axe: nested-interactive).
                           <div
                             className="map-option"
                             data-active={active ? "true" : "false"}
-                            role="button"
-                            tabIndex={0}
-                            aria-expanded={jenisExpanded}
                             onClick={() => setJenisExpanded((v) => !v)}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter" || e.key === " ") {
-                                e.preventDefault();
-                                setJenisExpanded((v) => !v);
-                              }
-                            }}
                           >
                             <input
                               className="map-check"
                               type="checkbox"
+                              aria-label={t(opt.labelKey)}
                               checked={active}
                               onChange={() => onToggleMarker(opt.key)}
                               onClick={(e) => e.stopPropagation()}
-                              onKeyDown={(e) => e.stopPropagation()}
                             />
                             <MapLayerIcon
                               iconSrc={getLayerIconPath(opt.key)}
@@ -364,13 +358,22 @@ export function MapToolbar({
                             <span className="min-w-0 flex-1 leading-snug">
                               {t(opt.labelKey)}
                             </span>
-                            <ChevronDown
-                              size={16}
-                              className={`shrink-0 text-[var(--text-dim)] transition duration-200 ${
-                                jenisExpanded ? "rotate-180" : ""
-                              }`}
-                              aria-hidden
-                            />
+                            <button
+                              type="button"
+                              className="shrink-0 rounded text-[var(--text-dim)]"
+                              aria-expanded={jenisExpanded}
+                              aria-label={t("jenisBencana")}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setJenisExpanded((v) => !v);
+                              }}
+                            >
+                              <ChevronDown
+                                size={16}
+                                className={`transition duration-200 ${jenisExpanded ? "rotate-180" : ""}`}
+                                aria-hidden
+                              />
+                            </button>
                           </div>
                         ) : (
                           <label
@@ -433,24 +436,15 @@ export function MapToolbar({
                       <div
                         className="map-option"
                         data-active={parentFasilitasOn ? "true" : "false"}
-                        role="button"
-                        tabIndex={0}
-                        aria-expanded={fasilitasExpanded}
                         onClick={() => setFasilitasExpanded((v) => !v)}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" || e.key === " ") {
-                            e.preventDefault();
-                            setFasilitasExpanded((v) => !v);
-                          }
-                        }}
                       >
                         <input
                           className="map-check"
                           type="checkbox"
+                          aria-label={t("fasilitasUmum")}
                           checked={parentFasilitasOn}
                           onChange={onToggleFasilitasUmum}
                           onClick={(e) => e.stopPropagation()}
-                          onKeyDown={(e) => e.stopPropagation()}
                         />
                         <MapLayerIcon
                           iconSrc={getLayerIconPath("facHealth")}
@@ -459,13 +453,22 @@ export function MapToolbar({
                         <span className="min-w-0 flex-1 leading-snug">
                           {t("fasilitasUmum")}
                         </span>
-                        <ChevronDown
-                          size={16}
-                          className={`shrink-0 text-[var(--text-dim)] transition duration-200 ${
-                            fasilitasExpanded ? "rotate-180" : ""
-                          }`}
-                          aria-hidden
-                        />
+                        <button
+                          type="button"
+                          className="shrink-0 rounded text-[var(--text-dim)]"
+                          aria-expanded={fasilitasExpanded}
+                          aria-label={t("fasilitasUmum")}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setFasilitasExpanded((v) => !v);
+                          }}
+                        >
+                          <ChevronDown
+                            size={16}
+                            className={`transition duration-200 ${fasilitasExpanded ? "rotate-180" : ""}`}
+                            aria-hidden
+                          />
+                        </button>
                       </div>
                       {fasilitasExpanded && (
                         <div className="mt-0.5 space-y-0.5 pl-6">

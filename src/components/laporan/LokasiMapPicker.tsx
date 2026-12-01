@@ -70,6 +70,9 @@ export function LokasiMapPicker({
         }}
       />
       <Marker
+        // MapLibre memberi aria-label pada div penanda tanpa role; axe
+        // menandainya aria-prohibited-attr. role="img" membuat label itu sah.
+        ref={(penanda) => penanda?.getElement().setAttribute("role", "img")}
         latitude={latitude}
         longitude={longitude}
         draggable

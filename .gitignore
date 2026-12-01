@@ -110,3 +110,7 @@ scripts/split_seed_sql.js
 
 # Rekaman respons sumber eksternal (scripts/rekam-fixture-sumber.mjs), lokal saja.
 src/test/fixtures/sumber/rekaman/
+
+# playwright
+/test-results/
+/playwright-report/

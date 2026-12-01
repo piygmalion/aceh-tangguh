@@ -16,6 +16,7 @@
     "test": "TSX_TSCONFIG_PATH=./tsconfig.test.json node --import tsx --experimental-test-module-mocks --no-warnings=ExperimentalWarning --test src/lib/*.test.ts src/lib/**/*.test.ts \"src/app/api/**/*.test.ts\" \"scripts/**/*.test.mjs\"",
     "test:cakupan": "mkdir -p coverage && TSX_TSCONFIG_PATH=./tsconfig.test.json node --import tsx --experimental-test-module-mocks --no-warnings=ExperimentalWarning --experimental-test-coverage --test-coverage-include=\"src/lib/**\" --test-coverage-exclude=\"**/*.test.ts\" --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info --test src/lib/*.test.ts src/lib/**/*.test.ts \"src/app/api/**/*.test.ts\" \"scripts/**/*.test.mjs\" && node scripts/ci/check-cakupan.mjs coverage/lcov.info",
     "test:db": "node --test \"supabase/tests/*.test.mjs\"",
+    "test:e2e": "playwright test",
     "build:tiles": "bash scripts/build-pmtiles.sh",
     "build:aceh-osm": "bash scripts/build-aceh-osm-pmtiles.sh",
     "build:basemap": "bash scripts/basemap/build-aceh-pmtiles.sh",
@@ -80,6 +81,8 @@
     "zod": "^3.24.2"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.63.0",
     "@types/geojson": "^7946.0.16",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^20.17.19",
@@ -95,5 +98,8 @@
     "tailwindcss": "^3.4.17",
     "tsx": "^4.19.3",
     "typescript": "^5.7.3"
+  },
+  "overrides": {
+    "playwright-core": "$@playwright/test"
   }
 }

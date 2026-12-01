@@ -43,6 +43,7 @@ Entri katalog `id: "sik-aceh"` di `src/lib/data-sources.ts` ditampilkan "Data Ke
 - `src/components/`, `src/lib/`, `src/hooks/`, `messages/id.json`, `messages/en.json`.
 - Tes route API berada di samping `route.ts` (`route.test.ts`) dan memakai harness `src/test/route.ts`: klien Supabase palsu dari `src/test/supabase-palsu.ts`, logika auth asli, dan kolom dicek terhadap `src/test/skema-kolom.json` serta `src/test/kunci-utama.json` (keduanya dibuat ulang oleh `PERBARUI_SNAPSHOT=1 npm run test:db`).
 - Tes kontrak sumber eksternal (BMKG, SiPongi, MAGMA, FIRMS, Tatonas, PDGT) ada di `src/lib/sumber-eksternal.test.ts` dengan fixture `src/test/fixtures/sumber/` dan fetch palsu `src/test/fetch-palsu.ts`. Sumber gagal, tantangan Cloudflare, atau format berubah harus dilaporkan gagal, bukan kosong. `node scripts/rekam-fixture-sumber.mjs` merekam respons nyata (dari jaringan yang tidak diblokir) untuk dicek parser.
+- E2E ada di `e2e/` (Playwright + axe). Job `e2e` di `ci.yml` membangun dengan `NEXT_PUBLIC_SUPABASE_URL` yang tidak terjangkau, jadi halaman memakai fixture dan tidak menyentuh produksi; job ini belum memblokir. Alur yang menulis data (lapor, verifikasi, susun brief) hanya jalan lewat workflow manual `e2e-preview.yml` dengan `E2E_IZINKAN_TULIS=1` terhadap preview ber-Supabase non-produksi, dan berhenti sendiri bila bundle preview memuat ref Supabase produksi. Pelanggaran axe `serious`/`critical` menggagalkan tes.
 - `public/fixtures/`, `public/tiles/`, `public/media/`.
 - `data/staff/` untuk fixture staf. `data/sik/sik_aceh.db` di-gitignore (`data/sik/README.md`). `data/drive-clean/` ada di pohon data.
 - `supabase/migrations/` — migrasi yang sudah ada tidak disunting. Berkas SQL baru hanya dengan persetujuan tertulis di PR. Nama berkas `<versi>_<nama>.sql` harus sama dengan versi di riwayat produksi; aturan dan cara mencatatnya ada di `supabase/README.md`.
@@ -61,6 +62,7 @@ npm run typecheck    # tsc --noEmit
 npm test             # node:test + tsx; src/lib/**/*.test.ts, src/app/api/**/*.test.ts, scripts/**/*.test.mjs
 npm run test:cakupan # npm test + cakupan baris src/lib; gagal di bawah 85% atau bila berkas lib baru tanpa tes (dipakai CI)
 npm run test:db      # RLS/RPC di Postgres lokal; butuh DATABASE_URL_TEST (supabase/README.md)
+npm run test:e2e     # Playwright + axe (e2e/); tanpa E2E_BASE_URL menjalankan next start dari build lokal
 ```
 
 Salin `.env.example` ke `.env.local` untuk admin dan tulis laporan. `SUPABASE_SERVICE_ROLE_KEY` serta secret cron hanya di server. Tanpa env, banyak loader jatuh ke fixture.

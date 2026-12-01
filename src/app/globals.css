@@ -539,7 +539,9 @@ select.field-input {
   font-size: 0.8125rem;
   font-weight: 600;
   border: 1px solid var(--glass-border);
-  color: color-mix(in srgb, var(--text) 45%, transparent);
+  /* Langkah tidak aktif tetap teks yang dibaca: --text-dim lolos kontras AA
+     di kedua tema (dulu 45% --text, 2,98:1 di tema terang). */
+  color: var(--text-dim);
 }
 
 .step-pill.is-active {
