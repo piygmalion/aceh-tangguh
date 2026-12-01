@@ -64,6 +64,7 @@ test("POST kejadian is not 503 for missing Upstash in production", async () => {
     assert.match(String(json.nomor_laporan), /^KJD-/);
   } else {
     assert.equal(res.status, 503);
-    assert.match(String(json.error), /SUPABASE_SERVICE_ROLE_KEY|PII|LAPORAN/);
+    // Detail konfigurasi hanya ke log server, bukan ke warga.
+    assert.match(String(json.error), /Layanan laporan sedang tidak tersedia/);
   }
 });

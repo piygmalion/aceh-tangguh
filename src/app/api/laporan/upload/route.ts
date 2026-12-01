@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
 
   const supabase = createServiceClient();
   if (!supabase) {
-    return NextResponse.json({ error: "Upload service not configured" }, { status: 503 });
+    return NextResponse.json({ error: "Layanan unggah belum siap. Coba lagi nanti." }, { status: 503 });
   }
 
   const form = await req.formData();
@@ -31,25 +31,25 @@ export async function POST(req: NextRequest) {
   const fieldKey = String(form.get("field_key") ?? "").trim();
 
   if (!(file instanceof File)) {
-    return NextResponse.json({ error: "file required" }, { status: 400 });
+    return NextResponse.json({ error: "Berkas wajib dipilih." }, { status: 400 });
   }
   if (file.size > MAX_BYTES) {
-    return NextResponse.json({ error: "File too large (max 10MB)" }, { status: 400 });
+    return NextResponse.json({ error: "Berkas lebih dari 10 MB." }, { status: 400 });
   }
   if (!isAllowedUploadField(laporanTipe, fieldKey)) {
-    return NextResponse.json({ error: "Invalid upload field" }, { status: 400 });
+    return NextResponse.json({ error: "Field unggahan tidak dikenal." }, { status: 400 });
   }
 
   const original = Buffer.from(await file.arrayBuffer());
   const sniffed = detectMimeFromMagic(original);
   if (!sniffed) {
-    return NextResponse.json({ error: "Unrecognized file type" }, { status: 400 });
+    return NextResponse.json({ error: "Jenis berkas tidak dikenali. Gunakan JPG, PNG, WebP, atau MP4." }, { status: 400 });
   }
   if (fieldKey === "foto" && !sniffed.startsWith("image/")) {
-    return NextResponse.json({ error: "foto must be an image" }, { status: 400 });
+    return NextResponse.json({ error: "Foto harus berupa gambar (JPG, PNG, atau WebP)." }, { status: 400 });
   }
   if (fieldKey === "video" && !sniffed.startsWith("video/")) {
-    return NextResponse.json({ error: "video must be a video" }, { status: 400 });
+    return NextResponse.json({ error: "Video harus berupa berkas MP4." }, { status: 400 });
   }
 
   let uploadBuffer = original;
@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
   if (isReencodableImageMime(sniffed) || fieldKey === "foto") {
     const stripped = await reencodeImageWithoutMeta(original, sniffed);
     if (!stripped) {
-      return NextResponse.json({ error: "Image could not be re-encoded" }, { status: 400 });
+      return NextResponse.json({ error: "Gambar tidak bisa diproses. Coba foto lain." }, { status: 400 });
     }
     uploadBuffer = Buffer.from(stripped.buffer);
     uploadMime = stripped.mime;
@@ -72,7 +72,8 @@ export async function POST(req: NextRequest) {
   });
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 502 });
+    console.error("[laporan/upload] gagal menyimpan", error.message);
+    return NextResponse.json({ error: "Berkas gagal disimpan. Coba lagi." }, { status: 502 });
   }
 
   return NextResponse.json({

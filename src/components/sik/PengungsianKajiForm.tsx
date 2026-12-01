@@ -17,6 +17,7 @@ import {
   type RentanPengungsi,
 } from "@/lib/sik/juklak";
 import type { PengungsianKajiRow } from "@/lib/sik/db-tables";
+import { pesanGalatApi } from "@/lib/laporan/api-error";
 
 const inputClass =
   "w-full rounded-xl border border-[var(--glass-border)] bg-[var(--bg)] px-2 py-1.5 text-sm outline-none";
@@ -71,7 +72,9 @@ export function PengungsianKajiForm({
     }
     setBusy(true);
     setError(null);
-    const res = await fetch(`/api/sik/kejadian/${kejadianId}/pengungsian-kaji`, {
+    let res: Response;
+    try {
+      res = await fetch(`/api/sik/kejadian/${kejadianId}/pengungsian-kaji`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -82,11 +85,17 @@ export function PengungsianKajiForm({
         rentan,
         air_sanitasi: airSanitasi || null,
       }),
-    });
+      });
+    } catch {
+      // Jaringan putus: busy harus dimatikan lagi (B-P6-09).
+      setBusy(false);
+      setError("Gagal terhubung ke server. Coba lagi.");
+      return;
+    }
     setBusy(false);
     if (!res.ok) {
-      const body = (await res.json().catch(() => null)) as { error?: string } | null;
-      setError(typeof body?.error === "string" ? body.error : "Gagal menyimpan kaji pos");
+      const body = await res.json().catch(() => null);
+      setError(pesanGalatApi(body, "Gagal menyimpan kaji pos"));
       return;
     }
     setJiwa(emptyPengungsiJiwa());

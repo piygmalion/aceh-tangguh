@@ -9,6 +9,7 @@ import { FormFieldRenderer } from "@/components/laporan/FormFieldRenderer";
 import { GpsCapture, type LokasiValue } from "@/components/laporan/GpsCapture";
 import { ReporterFields, type ReporterValue } from "@/components/laporan/ReporterFields";
 import { getPenangananFields } from "@/lib/laporan/definitions";
+import { pesanGalatApi } from "@/lib/laporan/api-error";
 import { fetchPublicApi } from "@/lib/preview/public-api";
 
 export function ReportPenangananForm() {
@@ -77,8 +78,8 @@ export function ReportPenangananForm() {
           addendum: jawaban.addendum as string | undefined,
         }),
       });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error?.message ?? json.error ?? "Failed");
+      const json = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(pesanGalatApi(json, "Laporan gagal terkirim. Coba lagi."));
       setStatus(`${t("success")} ${json.nomor_laporan}. ${t("notOnMap")}`);
       setStep(0);
     } catch (err) {

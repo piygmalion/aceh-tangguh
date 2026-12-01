@@ -7,6 +7,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { JENIS_BENCANA_JUKLAK } from "@/lib/sik/jenis-bencana";
 import { KrbContextCard } from "@/components/sik/KrbContextCard";
+import { pesanGalatApi } from "@/lib/laporan/api-error";
 import {
   ACEH_KABUPATEN,
   deskripsiPlaceholder,
@@ -158,9 +159,15 @@ export function KejadianWizard({
   }, [draft.kode_kabupaten, draft.kode_jenis, draft.tarikh]);
 
   async function submit() {
-    setBusy(true);
     setError(null);
     const waktu = `${draft.tarikh}T${draft.jam || "00:00"}:00+07:00`;
+    // Tanggal kosong membuat toISOString() melempar RangeError setelah busy
+    // menyala, sehingga tombol simpan macet (B-P6-09).
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(draft.tarikh) || Number.isNaN(Date.parse(waktu))) {
+      setError("Tanggal kejadian wajib diisi dengan benar.");
+      return;
+    }
+    setBusy(true);
     const payload = {
       kode_jenis: draft.kode_jenis === "" ? null : Number(draft.kode_jenis),
       jenis_bencana: draft.jenis_bencana,
@@ -200,15 +207,22 @@ export function KejadianWizard({
           ]
         : [],
     };
-    const res = await fetch("/api/sik/kejadian", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    const data = (await res.json().catch(() => null)) as { item?: { id: string }; error?: string } | null;
+    let res: Response;
+    try {
+      res = await fetch("/api/sik/kejadian", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+    } catch {
+      setBusy(false);
+      setError("Gagal terhubung ke server. Coba lagi.");
+      return;
+    }
+    const data = (await res.json().catch(() => null)) as { item?: { id: string }; error?: unknown } | null;
     setBusy(false);
     if (!res.ok || !data?.item) {
-      setError(typeof data?.error === "string" ? data.error : "Gagal menyimpan");
+      setError(pesanGalatApi(data, "Gagal menyimpan"));
       return;
     }
     router.push({ pathname: "/admin/sik/kejadian/[id]", params: { id: data.item.id } });
