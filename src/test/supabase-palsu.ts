@@ -22,6 +22,8 @@ export type OpsiPalsu = {
    * Bila diisi, kolom atau tabel yang tidak ada menghasilkan galat 42703/42P01 seperti PostgREST.
    */
   skema?: Record<string, string[]>;
+  /** Kolom kunci utama per tabel (src/test/kunci-utama.json); dipakai upsert tanpa onConflict. */
+  kunciUtama?: Record<string, string[]>;
 };
 
 /** Memecah daftar kolom select tingkat atas, melewati relasi tertanam "x(...)". */
@@ -146,7 +148,10 @@ export class KueriPalsu {
   upsert(rows: Baris | Baris[], o?: { onConflict?: string; ignoreDuplicates?: boolean }) {
     this.op = "upsert";
     this.muatan = Array.isArray(rows) ? rows : [rows];
-    this.konflik = (o?.onConflict ?? "id").split(",").map((s) => s.trim());
+    // Tanpa onConflict, PostgREST memakai kunci utama tabel.
+    this.konflik = o?.onConflict
+      ? o.onConflict.split(",").map((s) => s.trim())
+      : (this.opsi.kunciUtama?.[this.tabel] ?? ["id"]);
     this.abaikanDuplikat = Boolean(o?.ignoreDuplicates);
     this.muatan.forEach((r) => this.cek(...Object.keys(r)));
     this.cek(...this.konflik);

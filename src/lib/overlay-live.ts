@@ -252,13 +252,14 @@ function parseBmkgCoord(row: Record<string, unknown>): { lon: number; lat: numbe
   return null;
 }
 
-function asGempaList(payload: unknown): Record<string, unknown>[] {
-  if (!payload || typeof payload !== "object") return [];
+/** Daftar gempa dari feed TEWS, atau null bila bentuknya bukan `Infogempa.gempa` (format berubah). */
+function asGempaList(payload: unknown): Record<string, unknown>[] | null {
+  if (!payload || typeof payload !== "object") return null;
   const infogempa = (payload as { Infogempa?: { gempa?: unknown } }).Infogempa;
   const gempa = infogempa?.gempa;
   if (Array.isArray(gempa)) return gempa as Record<string, unknown>[];
   if (gempa && typeof gempa === "object") return [gempa as Record<string, unknown>];
-  return [];
+  return null;
 }
 
 async function fetchBmkgTews(): Promise<Feature<Point>[]> {
@@ -271,7 +272,10 @@ async function fetchBmkgTews(): Promise<Feature<Point>[]> {
           cache: "no-store",
         });
         if (!res.ok) return { ok: false as const, rows: [] as Record<string, unknown>[] };
-        return { ok: true as const, rows: asGempaList(await res.json()) };
+        const rows = asGempaList(await res.json());
+        // Feed yang terbaca tapi tanpa Infogempa.gempa dihitung gagal, bukan "0 gempa".
+        if (!rows) return { ok: false as const, rows: [] as Record<string, unknown>[] };
+        return { ok: true as const, rows };
       } catch {
         return { ok: false as const, rows: [] as Record<string, unknown>[] };
       }
@@ -452,8 +456,15 @@ async function fetchSipongiPoints(): Promise<Feature<Point>[]> {
   });
   if (!res.ok) throw new Error(`Sipongi ${res.status}`);
   const data = (await res.json()) as FeatureCollection;
+  if (!data || !Array.isArray(data.features)) {
+    throw new Error("Sipongi: respons bukan FeatureCollection");
+  }
+  // Tanpa confidence_level semua titik tersaring habis; itu format berubah, bukan "tidak ada titik panas".
+  if (data.features.length > 0 && !data.features.some((f) => f.properties && "confidence_level" in f.properties)) {
+    throw new Error("Sipongi: kolom confidence_level tidak ada, kemungkinan format berubah");
+  }
   const out: Feature<Point>[] = [];
-  for (const f of data.features ?? []) {
+  for (const f of data.features) {
     if (f.geometry?.type !== "Point") continue;
     const coords = f.geometry.coordinates;
     const lon = Number(coords[0]);

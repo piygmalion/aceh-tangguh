@@ -72,9 +72,13 @@ export async function fetchBmkgForecast(
     }
   }
 
+  // Tanpa suhu numerik, format BMKG kemungkinan berubah. Kembalikan null agar
+  // pemanggil memakai Open-Meteo, bukan menampilkan 0 °C sebagai data.
+  if (typeof currentSlot.t !== "number" || !Number.isFinite(currentSlot.t)) return null;
+
   const fetchedAt = new Date().toISOString();
   const current: WeatherCurrent = {
-    temperature_c: currentSlot.t ?? 0,
+    temperature_c: currentSlot.t,
     humidity_pct: currentSlot.hu ?? 0,
     weather_code: currentSlot.weather ?? 0,
     weather_desc_id: currentSlot.weather_desc ?? "Tidak diketahui",

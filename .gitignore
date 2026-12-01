@@ -107,3 +107,6 @@ scripts/split_seed_sql.js
 .github/dibi-refresh-verdict.json
 
 .env*
+
+# Rekaman respons sumber eksternal (scripts/rekam-fixture-sumber.mjs), lokal saja.
+src/test/fixtures/sumber/rekaman/
