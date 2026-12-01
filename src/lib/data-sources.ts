@@ -364,12 +364,12 @@ export const DATA_SOURCES: DataSourceEntry[] = [
     titleId: "BMKG Maritim — cuaca perairan dan pelabuhan Aceh",
     titleEn: "BMKG Maritim — Aceh waters and port forecast",
     source:
-      "BMKG marine2026-data: meta/area_province.json, meta/wilmetos.min.geojson, meta/pelabuhan.json, GET /perairan/{KODE}.json and /pelabuhan/{KODE}.json. Official PDGT bulletin (www.bmkg.go.id/cuaca/maritim/peringatan-gelombang-tinggi); warning/*.json is tried first and usually 404. Aceh codes P.A.01–P.A.08, M.01, M.03.",
+      "BMKG public maritime pages www.bmkg.go.id/cuaca/maritim/{KODE} and /cuaca/maritim/pelabuhan/{KODE} (forecast read from the page's Nuxt payload; maritim.bmkg.go.id/marine2026-data answers 403 Cloudflare challenge to server IPs since 11 Nov 2026). Static metadata (wilmetos geojson, port list) comes from repo fixtures. Official PDGT bulletin (www.bmkg.go.id/cuaca/maritim/peringatan-gelombang-tinggi); warning/*.json is tried first and usually 404. Aceh codes P.A.01–P.A.08, M.01, M.03.",
     license:
       "Official BMKG maritime forecast and PDGT bulletin — attribution required. Wave height and wind are copied from the live payload; values are never invented when the feed is stale or missing. The early-warning card uses the bulletin, not the hourly forecast slot.",
-    date: "Live (cache 2 hours, BMKG cycle ~00 UTC)",
+    date: "Live (refresh every 3 hours, stale after 6 hours; BMKG issues ~12 UTC)",
     format:
-      "JSON forecast → GET /api/overlay/maritime/perairan and /api/overlay/maritime/pelabuhan/{kode}. Bulletin → GET /api/peringatan-dini field maritim.",
+      "Forecast → GET /api/overlay/maritime/perairan and /api/overlay/maritime/pelabuhan/{kode}. Bulletin → GET /api/peringatan-dini field maritim.",
     usedFor:
       "Map Geospasial overlays maritimeWaters (choropleth wave_cat) and port popups; Peringatan Dini card ke-5 from the PDGT bulletin. Does not replace kabupaten/kota /api/weather. Does not write overlay_live_features.",
     href: "https://www.bmkg.go.id/cuaca/maritim/peringatan-gelombang-tinggi",
