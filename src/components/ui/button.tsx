@@ -5,31 +5,43 @@ import { Trash2 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
+// Tombol Peudeung v2. Semua warna lewat token di globals.css, tanpa hex baru.
+// - Hover dan tekan memakai token *-hover / *-pressed. Tailwind 3 tidak bisa
+//   memberi opasitas (`bg-primary/90`) pada warna berbasis token, jadi kelas lama
+//   itu tidak pernah terbit dan hover tombol utama mati.
+// - Fokus memakai outline, bukan ring box-shadow, agar tetap terlihat di mode
+//   kontras tinggi Windows (forced-colors membuang box-shadow).
+// - Tinggi minimum 44px di layar sentuh (pointer kasar); desktop tetap padat.
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-semibold transition-[color,background-color,border-color,transform] duration-150 ease-out active:translate-y-px motion-reduce:transition-none motion-reduce:active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 forced-colors:border forced-colors:border-[ButtonText] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow hover:bg-primary/90",
+          "bg-primary text-primary-foreground shadow-sm hover:bg-[var(--primary-hover)] active:bg-[var(--primary-pressed)]",
         destructive:
-          "border border-[var(--destructive)] bg-transparent text-[var(--destructive)] shadow-none hover:bg-[var(--danger-dim)]",
+          "border border-[var(--destructive)] bg-transparent text-[var(--destructive)] shadow-none hover:bg-[var(--danger-dim)] active:bg-[var(--danger-dim)]",
         outline:
-          "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground",
+          "border border-input bg-[var(--bg-raised)] text-foreground shadow-sm hover:border-accent hover:bg-accent hover:text-accent-foreground active:bg-[var(--accent-pressed)]",
+        // Isian abu-abu saja hanya 1,1:1 terhadap kertas; garis --input (6,2:1)
+        // membuat batas tombol terlihat.
         secondary:
-          "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
+          "border border-input bg-secondary text-secondary-foreground shadow-sm hover:border-foreground hover:bg-[var(--bg-raised)] active:bg-secondary",
+        ghost:
+          "text-foreground hover:bg-accent hover:text-accent-foreground active:bg-[var(--accent-pressed)]",
+        // --link: #8e1224 di terang, putih di gelap. Merah --primary di atas
+        // #0a0a0a hanya 3,4:1. Garis bawah selalu ada agar tidak bergantung warna.
+        link: "text-[var(--link)] underline decoration-1 underline-offset-4 shadow-none hover:decoration-2 active:translate-y-0",
         accent:
-          "bg-accent text-accent-foreground shadow-sm hover:bg-[var(--accent-hover)]",
+          "bg-accent text-accent-foreground shadow-sm hover:bg-[var(--accent-hover)] active:bg-[var(--accent-pressed)]",
       },
       size: {
         default:
-          "h-9 px-4 py-2 data-[icon=inline-end]:pr-3 data-[icon=inline-start]:pl-3",
+          "h-10 px-4 py-2 [@media(pointer:coarse)]:min-h-11 data-[icon=inline-end]:pr-3 data-[icon=inline-start]:pl-3",
         // text-xs is 12px — below the locked 13px / --type-floor product chrome.
-        sm: "h-8 rounded-md px-3 text-[length:var(--type-floor)] data-[icon=inline-end]:pr-2 data-[icon=inline-start]:pl-2",
-        lg: "h-10 rounded-md px-8 data-[icon=inline-end]:pr-6 data-[icon=inline-start]:pl-6",
-        icon: "h-9 w-9",
+        sm: "h-9 rounded-md px-3 text-[length:var(--type-floor)] [@media(pointer:coarse)]:min-h-11 data-[icon=inline-end]:pr-2 data-[icon=inline-start]:pl-2",
+        lg: "h-11 rounded-md px-8 text-base data-[icon=inline-end]:pr-6 data-[icon=inline-start]:pl-6",
+        icon: "h-10 w-10 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11",
       },
     },
     defaultVariants: {
