@@ -138,7 +138,7 @@ kejadian_bencana.kejadian_bencana_update_super_admin [UPDATE] -> authenticated
   using: is_super_admin()
   check: is_super_admin()
 kejadian_dampak.kejadian_dampak_select_public [SELECT] -> anon,authenticated
-  using: true
+  using: (sik_kejadian_publik(kejadian_id) OR is_staff())
   check: -
 kejadian_dampak.kejadian_dampak_write_staff [ALL] -> authenticated
   using: (sik_can('kejadian'::text) AND sik_kejadian_kab_ok(kejadian_id) AND (EXISTS ( SELECT 1
@@ -154,7 +154,7 @@ kejadian_korban.kejadian_korban_write_staff [ALL] -> authenticated
   using: (sik_can('kejadian'::text) AND sik_kejadian_kab_ok(kejadian_id))
   check: (sik_can('kejadian'::text) AND sik_kejadian_kab_ok(kejadian_id))
 kejadian_lokasi.kejadian_lokasi_select_public [SELECT] -> anon,authenticated
-  using: true
+  using: (sik_kejadian_publik(kejadian_id) OR is_staff())
   check: -
 kejadian_lokasi.kejadian_lokasi_write_staff [ALL] -> authenticated
   using: (sik_can('kejadian'::text) AND sik_kejadian_kab_ok(kejadian_id) AND (EXISTS ( SELECT 1
@@ -507,7 +507,7 @@ r3p_summary.r3p_summary_select_staff [SELECT] -> authenticated
   using: is_staff()
   check: -
 rehab_kebutuhan.rehab_kebutuhan_select_public [SELECT] -> anon,authenticated
-  using: true
+  using: (sik_kejadian_publik(kejadian_id) OR is_staff())
   check: -
 rehab_kebutuhan.rehab_kebutuhan_write_staff [ALL] -> authenticated
   using: (sik_can('rehab'::text) AND
@@ -521,7 +521,9 @@ CASE
     ELSE sik_kab_ok(kode_kabupaten, kabupaten)
 END)
 rehab_monitoring.rehab_monitoring_select_public [SELECT] -> anon,authenticated
-  using: true
+  using: (is_staff() OR (EXISTS ( SELECT 1
+   FROM rehab_kebutuhan k
+  WHERE ((k.id = rehab_monitoring.kebutuhan_id) AND sik_kejadian_publik(k.kejadian_id)))))
   check: -
 rehab_monitoring.rehab_monitoring_write_staff [ALL] -> authenticated
   using: (sik_can('rehab'::text) AND sik_rehab_kab_ok(kebutuhan_id))
