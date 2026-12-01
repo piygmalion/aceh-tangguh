@@ -1,10 +1,10 @@
 # Rekomendasi integrasi BMKG Maritim
 
-Tanggal bukti live: 6 September 2026. Tulisan, bukan tiket kode. Jangan DATA-4. Jangan POST nasional. Jangan mengubah [AN-4](jurnal/AN-4.md) tanpa naskah baru.
+Tanggal bukti live: 6 September 2026. Tulisan, bukan tiket kode. Jangan DATA-4. Jangan POST nasional. Jangan mengubah [AN-4](../riwayat/jurnal/AN-4.md) tanpa naskah baru.
 
-Sumber utama: [maritim.bmkg.go.id](https://maritim.bmkg.go.id/), [apidoc](https://maritim.bmkg.go.id/apidoc), [PDGT maritim](https://maritim.bmkg.go.id/cuaca/peringatan/gelombang), [PDGT nasional](https://www.bmkg.go.id/cuaca/maritim/peringatan-gelombang-tinggi). Kontrak Aceh: [AN-19](jurnal/AN-19.md), [BE-16](jurnal/BE-16.md), [`src/lib/maritime.ts`](../../src/lib/maritime.ts), [`src/lib/data-sources.ts`](../../src/lib/data-sources.ts).
+Sumber utama: [maritim.bmkg.go.id](https://maritim.bmkg.go.id/), [apidoc](https://maritim.bmkg.go.id/apidoc), [PDGT maritim](https://maritim.bmkg.go.id/cuaca/peringatan/gelombang), [PDGT nasional](https://www.bmkg.go.id/cuaca/maritim/peringatan-gelombang-tinggi). Kontrak Aceh: [AN-19](../riwayat/jurnal/AN-19.md), [BE-16](../riwayat/jurnal/BE-16.md), [`src/lib/maritime.ts`](../../src/lib/maritime.ts), [`src/lib/data-sources.ts`](../../src/lib/data-sources.ts).
 
-Naskah perilaku kartu ke-5: [AN-36](jurnal/AN-36.md). Ringkasan visual: canvas `bmkg-maritim-integrasi.canvas.tsx`.
+Naskah perilaku kartu ke-5: [AN-36](../riwayat/jurnal/AN-36.md). Ringkasan visual: canvas `bmkg-maritim-integrasi.canvas.tsx`.
 
 ## Ringkasan
 
@@ -134,7 +134,7 @@ Kartu ke-5. Grid menjadi lima. Jangan menimpa kartu cuaca.
 - Perbarui i18n `peringatanDini.subtitle` (hari ini hanya BMKG cuaca, Magma, Sipongi)
 - Jangan memakai IRBI cuaca ekstrem atau skor abrasi sebagai peringatan palsu
 
-Perilaku terkunci di [AN-36](jurnal/AN-36.md).
+Perilaku terkunci di [AN-36](../riwayat/jurnal/AN-36.md).
 
 ## Layer peta (prioritas 2)
 
@@ -158,9 +158,9 @@ Layer `maritimeWarnings` hanya jika geometri buletin beda dari `wilmetos`. Defau
 
 ## Kebutuhan sebelum kode
 
-1. Naskah analis [AN-36](jurnal/AN-36.md) — kartu ke-5, tone, fail-closed, bukan calon.
+1. Naskah analis [AN-36](../riwayat/jurnal/AN-36.md) — kartu ke-5, tone, fail-closed, bukan calon.
 2. Spike readonly nama berkas + skema `/warning/{file}`. Jika folder tidak berindeks, fallback terdokumentasi: halaman PDGT nasional yang sudah terstruktur, tetap filter Aceh. Jangan HTML beranda peta.
-3. Koordinator membuka gelombang di [STATUS.md](STATUS.md). Wilayah berkas tetap data / backend / frontend / analis.
+3. Koordinator membuka gelombang di [STATUS.md](../riwayat/STATUS.md). Wilayah berkas tetap data / backend / frontend / analis.
 4. Atribusi BMKG Maritim + taut resmi. Nilai gelombang disalin, tidak diinterpolasi.
 
 ## Yang tidak dikerjakan dari rekomendasi ini

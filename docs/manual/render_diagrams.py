@@ -417,7 +417,7 @@ def fig_12() -> None:
     for i in range(5):
         arrow(dr, (290 + i * 270, 460), (310 + i * 270, 460))
     dr.text((40, 580), "Jika gagal lima putaran: blocker di jurnal, berhenti. Koordinator membaca STATUS.md, bukan percakapan. Jangan commit kecuali diminta.", font=F_S, fill=MUTED)
-    dr.text((40, 610), "docs/pengembangan/00-protokol.md  ·  jurnal/_template.md", font=F_S, fill=MUTED)
+    dr.text((40, 610), "docs/agents/00-protokol.md  ·  jurnal/_template.md", font=F_S, fill=MUTED)
     save(im, "12-empat-agen-siklus.png")
 
 
@@ -458,7 +458,7 @@ def fig_14() -> None:
     for x0, y0, x1, y1, t, ls in boxes:
         box(dr, (x0, y0, x1, y1), t, ls, TEAL_LT, TEAL)
     h_arrows(dr, [b[:4] for b in boxes])
-    dr.text((40, 480), "scripts/lib/overlay-etl.mjs  ·  FORCE_OVERLAY_ETL=1 hanya jika dipaksa. Bbox bukan batas administrasi. docs/pengembangan/01-data.md DATA-2.", font=F_S, fill=MUTED)
+    dr.text((40, 480), "scripts/lib/overlay-etl.mjs  ·  FORCE_OVERLAY_ETL=1 hanya jika dipaksa. Bbox bukan batas administrasi. docs/agents/01-data.md DATA-2.", font=F_S, fill=MUTED)
     save(im, "14-etl-offline.png")
 
 

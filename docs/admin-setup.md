@@ -1,55 +1,48 @@
-# Admin dashboard setup
+# Menyiapkan konsol staf
 
-The staff console lives at `/id/admin` (and `/en/admin`). The admin UI only needs `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. **Do not put `SUPABASE_SERVICE_ROLE_KEY` in the browser bundle or GitHub Pages.** Citizen-report *writes* on the Node host do need the service role — see `docs/laporan-production.md`.
+Konsol staf ada di `/id/admin` (dan `/en/admin`). Antarmukanya hanya butuh `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY`. **Jangan masukkan `SUPABASE_SERVICE_ROLE_KEY` ke bundel browser.** Kunci service role memang diperlukan di server Node untuk menulis laporan warga, lihat [laporan-production.md](laporan-production.md).
 
-This PR does **not** seed any Auth user or password.
+Repo ini tidak membuat akun Auth atau kata sandi apa pun secara otomatis.
 
-## 1. Apply the migration
+## 1. Pastikan migrasi sudah diterapkan
 
-In the Supabase SQL editor (project `whojoxrbcdyotrpolgav`), paste and run:
+Di proyek produksi (`whojoxrbcdyotrpolgav`) semua migrasi sudah berlaku. Untuk proyek Supabase baru, terapkan seluruh isi `supabase/migrations/` secara berurutan. Aturan nama dan cara mencatatnya ada di [`../supabase/README.md`](../supabase/README.md).
 
-1. `supabase/migrations/20260825_admin_auth.sql` — `admin_profiles`, staff helpers, RLS
-2. `supabase/migrations/20260906_cms_domain_tables.sql` — CREATE TABLE for CMS domains (`kejadian_bencana`, `marker_features`, `publikasi`, `publikasi_kegiatan`, `anggaran_*`, `irbi_documents`, `data_documents`, `r3p_summary`) if they do not exist yet
-3. `supabase/migrations/20260907_sik_operasional.sql` — SIK roles, kejadian operasional, kaji cepat, logistik, PKD, rehab-rekon, nomor penting
-4. `supabase/migrations/20260908_juklak_pelaporan.sql` — KIB, fase dinamis/statis, formulir Lampiran I, 13 jenis laporan warga
+Migrasi yang paling penting untuk konsol staf:
 
-That creates `public.admin_profiles`, staff/super-admin helpers, tightens `reports` RLS (public reads published + consent only; staff can read/update all), and adds super-admin write policies on CMS/domain tables.
+1. `20260823110058_admin_auth.sql` membuat `admin_profiles`, fungsi bantu untuk staf, dan RLS. Laporan publik hanya bisa dibaca bila sudah terbit dan ada persetujuan pelapor, sedangkan staf bisa membaca dan memperbarui semuanya.
+2. `20260831133536_sik_operasional.sql` menambahkan peran SIK, kejadian operasional, kaji cepat, logistik, PKD, rehab-rekon, dan nomor penting.
+3. `20260831144754_juklak_pelaporan.sql` menambahkan KIB, fase dinamis dan statis, formulir Lampiran I, dan 13 jenis laporan warga.
 
-## 2. Create the first `super_admin`
+## 2. Buat akun `super_admin` pertama
 
-1. In **Authentication → Users**, create a user (email + password). Copy the user UUID.
-2. In the SQL editor, insert a profile (service role / postgres only — there is no authenticated insert policy):
+1. Di Supabase, buka **Authentication → Users** dan buat pengguna dengan email dan kata sandi. Salin UUID-nya.
+2. Di SQL Editor, tambahkan profilnya. Langkah ini harus dijalankan sebagai service role atau postgres karena tidak ada kebijakan insert untuk pengguna terautentikasi.
 
 ```sql
 insert into public.admin_profiles (user_id, role, display_name)
 values ('00000000-0000-0000-0000-000000000000', 'super_admin', 'Nama staf');
 ```
 
-Replace the UUID and display name. To add a report-moderator later, use `role = 'admin'`.
+Ganti UUID dan nama tampilannya. Untuk moderator laporan, pakai `role = 'admin'`.
 
-## 3. Sign in
+Jangan memakai kata sandi bawaan seperti `password`.
 
-Open `/id/admin/login` (or the **Masuk** control in the navbar) with that email/password.
+## 3. Masuk
 
-| Role | Access |
-|------|--------|
-| `super_admin` | Semua modul SIK + CMS + Database + kelola user |
-| `admin` / `admin_provinsi` | Overview, moderasi, kejadian operasional, logistik, Destana, rehab, layanan publik |
-| `admin_kabkota` | Sama seperti operator, scoped `kode_kabupaten` |
-| `admin_desa` | Profil desa + PKD mandiri (`kode_desa_kelurahan`) |
-| `penilai_pkd` | Evaluasi/verifikasi PKD |
+Buka `/id/admin/login` (atau tombol **Masuk** di bilah navigasi) dengan email dan kata sandi tadi.
+
+| Peran | Akses |
+| --- | --- |
+| `super_admin` | Pusdalops BPBA: semua modul SIK, CMS, editor tabel, dan kelola pengguna |
+| `admin` / `admin_provinsi` | Operator provinsi: ringkasan, moderasi, kejadian operasional, logistik, Destana, rehab, layanan publik. `admin` adalah nama lama yang tetap didukung |
+| `admin_kabkota` | Sama seperti operator provinsi, tetapi terbatas pada `kode_kabupaten` miliknya |
+| `admin_desa` | Profil desa dan PKD mandiri (`kode_desa_kelurahan`) |
+| `penilai_pkd` | Evaluasi dan verifikasi PKD |
 | `admin_rr` | Rehab-rekon per kejadian |
-| Signed in, no profile | `/admin/denied` |
-| Signed out | Redirected to `/admin/login` |
+| Sudah masuk, belum punya profil | Diarahkan ke `/admin/denied` |
+| Belum masuk | Diarahkan ke `/admin/login` |
 
-## Roles
+## Skrip satu kali
 
-- `admin` — alias operator provinsi (kompatibel dengan baris lama).
-- `super_admin` — Pusdalops BPBA: seluruh SIK, CMS, dan editor tabel.
-- Jangan set password default `password`. Buat user di Supabase Auth, lalu sisipkan `admin_profiles`.
-
-Schema SIK: `supabase/migrations/20260907_sik_operasional.sql` (kejadian operasional, kaji cepat, logistik, PKD, rehab, nomor penting). Apply di SQL editor setelah migrasi admin/CMS.
-
-## Optional one-off scripts
-
-If you later add a seed script, gate it behind `SUPABASE_SERVICE_ROLE_KEY` and keep it out of the browser bundle. Runtime APIs always act as the signed-in user JWT + anon key.
+Kalau nanti Anda menambah skrip untuk mengisi data awal, jalankan hanya dengan `SUPABASE_SERVICE_ROLE_KEY` dan jauhkan dari bundel browser. API saat aplikasi berjalan selalu bertindak sebagai pengguna yang sedang masuk (JWT miliknya ditambah kunci anon).

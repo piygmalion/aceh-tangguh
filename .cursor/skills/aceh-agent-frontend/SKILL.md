@@ -9,6 +9,6 @@ disable-model-invocation: true
 
 # Agent frontend
 
-Baca `docs/pengembangan/00-protokol.md` lalu `docs/pengembangan/03-frontend.md`.
+Baca `docs/agents/00-protokol.md` lalu `docs/agents/03-frontend.md`.
 
 Wilayah: `src/components/**`, `src/hooks/**`, `messages/**`, `src/app/[locale]/**`. Jangan menimpa kunci i18n yang sudah ada. Verifikasi UI di browser sebelum menutup tiket.

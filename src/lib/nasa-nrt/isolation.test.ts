@@ -66,7 +66,7 @@ describe("AN-57 isolation: NASA NRT vs official overlays", () => {
     assert.match(src, /nasaDate/);
     assert.match(src, /createMapUrlWriter/);
     assert.equal(src.includes("router.replace"), false);
-    assert.equal(read("docs/pengembangan/jurnal/FE-57.md").startsWith("# FE-57 — Tanggapi"), true);
-    assert.match(read("docs/pengembangan/jurnal/FE-60.md"), /raster GIBS/);
+    assert.equal(read("docs/riwayat/jurnal/FE-57.md").startsWith("# FE-57 — Tanggapi"), true);
+    assert.match(read("docs/riwayat/jurnal/FE-60.md"), /raster GIBS/);
   });
 });

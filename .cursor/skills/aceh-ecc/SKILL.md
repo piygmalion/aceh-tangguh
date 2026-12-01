@@ -8,13 +8,13 @@ description: >-
 
 # ECC di Aceh Tangguh
 
-Baca `docs/pengembangan/00-protokol.md`, lalu `docs/pengembangan/05-ecc.md`, lalu `docs/pengembangan/STATUS.md`. Jika bentrok, protokol Aceh menang.
+Baca `docs/agents/00-protokol.md`, lalu `docs/agents/05-ecc.md`, lalu `docs/riwayat/STATUS.md`. Jika bentrok, protokol Aceh menang.
 
 ## Loop
 
 | ECC | Aceh |
 | --- | --- |
-| plan | Niat di `docs/pengembangan/jurnal/<id>.md`, lalu baca ulang niat |
+| plan | Niat di `docs/riwayat/jurnal/<id>.md`, lalu baca ulang niat |
 | test | Bukti yang disebut brief (`npm test`, `tsc`, rute browser) |
 | implement | Hanya berkas di niat; lewat agent wilayah |
 | review | Baca ulang bukti versus kriteria |

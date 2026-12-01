@@ -4,7 +4,7 @@
 **Tanggal:** 4 September 2026  
 **Pertanyaan riset:** apa yang membuat sistem informasi kebencanaan terbaik di dunia unggul secara *analisis data* dan teknologi — dan pola mana yang boleh ditiru, dilanggan, atau dilarang dibangun di tingkat daerah?
 
-Dokumen ini adalah playbook analis, bukan tiket kode. Status tiket tetap di [pengembangan/STATUS.md](pengembangan/STATUS.md). Kanvas interaktif: buka di samping percakapan.
+Dokumen ini adalah playbook analis, bukan tiket kode. Status tiket tetap di [pengembangan/STATUS.md](riwayat/STATUS.md). Kanvas interaktif: buka di samping percakapan.
 
 ---
 

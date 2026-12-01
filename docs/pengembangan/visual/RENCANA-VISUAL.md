@@ -29,10 +29,10 @@ Rencana ini tidak mengubah palet. Variasi datang dari empat hal: **skala tipogra
 | `.cursor/skills/tdd-workflow/SKILL.md` | Uji dulu | Uji token dan agregasi seri |
 | `.cursor/skills/security-review/SKILL.md` | Tinjauan keamanan | Tidak relevan untuk visual. Hanya berlaku jika ada aset eksternal. |
 | `.cursor/rules/typescript-*.mdc` (4) | Gaya, pola, keamanan, dan uji TypeScript | Kualitas kode |
-| `docs/pengembangan/03-frontend.md` | Brief frontend. Riwayat SoT: lantai 13px, `flex`+`gap`, Empty/Skeleton, CTA accent. | Konvensi yang tidak boleh mundur |
-| `docs/pengembangan/jurnal/FE-62.md` | Beranda urutan SIAGA, hero DIBI, daftar yang disembunyikan karena datanya belum ada | Tidak boleh memunculkan lagi data yang disembunyikan |
-| `docs/pengembangan/jurnal/FE-63.md` | Palet Peudeung v2, status hibrida, `--accent-on-light`/`--accent-on-ink`, audit kontras | Kunci palet dan rasio |
-| `docs/pengembangan/jurnal/FE-65.md` | Ubin DIBI di 390, satuan 13px, z-index Tanggapi | Kondisi terakhir hero |
+| `docs/agents/03-frontend.md` | Brief frontend. Riwayat SoT: lantai 13px, `flex`+`gap`, Empty/Skeleton, CTA accent. | Konvensi yang tidak boleh mundur |
+| `docs/riwayat/jurnal/FE-62.md` | Beranda urutan SIAGA, hero DIBI, daftar yang disembunyikan karena datanya belum ada | Tidak boleh memunculkan lagi data yang disembunyikan |
+| `docs/riwayat/jurnal/FE-63.md` | Palet Peudeung v2, status hibrida, `--accent-on-light`/`--accent-on-ink`, audit kontras | Kunci palet dan rasio |
+| `docs/riwayat/jurnal/FE-65.md` | Ubin DIBI di 390, satuan 13px, z-index Tanggapi | Kondisi terakhir hero |
 | `src/app/globals.css`, `tailwind.config.ts` | Token Peudeung v2, `.type-*`, `--type-hero-display-max: 3.5rem`, `--chart-surface` | Fondasi token |
 | `src/lib/peudeung-v2.test.ts`, `src/lib/type-floor.test.ts`, `src/lib/accent-on-light.test.ts` | Uji pengunci palet dan lantai huruf | Harus tetap hijau |
 | `public/media/CREDITS.md`, `src/lib/media.ts` | Kredit foto. Hanya `hero-slides/01–04` yang merupakan dokumentasi Aceh (DJI). Sisanya stok Unsplash, termasuk Raja Ampat dan Tumpak Sewu. | Aturan foto |
@@ -283,7 +283,7 @@ Lainnya:
 
 ## 13. Rollout bertahap (PR kecil)
 
-Setiap PR mengikuti protokol: jurnal `docs/pengembangan/jurnal/FE-66-visual-N.md` (Niat → baca ulang → Bukti), `npm test`, `npm run typecheck`, `npm run lint`, tangkapan sebelum/sesudah 1440 + 390 × terang + gelap di `docs/pengembangan/jurnal/fe-66-visual-N/`, tanpa commit langsung ke main.
+Setiap PR mengikuti protokol: jurnal `docs/riwayat/jurnal/FE-66-visual-N.md` (Niat → baca ulang → Bukti), `npm test`, `npm run typecheck`, `npm run lint`, tangkapan sebelum/sesudah 1440 + 390 × terang + gelap di `docs/riwayat/jurnal/fe-66-visual-N/`, tanpa commit langsung ke main.
 
 | PR | Lingkup | Berkas yang kemungkinan disentuh | Gate |
 | --- | --- | --- | --- |

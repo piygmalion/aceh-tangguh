@@ -39,10 +39,10 @@ Teks skill sebagian besar tetap bahasa Inggris supaya salinan bisa diaudit terha
 ## Suntingan lokal
 
 - Setiap `SKILL.md` mendapat blok overlay SIK Aceh: Bahasa Indonesia untuk keluaran, `AGENTS.md` menang jika bentrok, larangan merge, deploy, dan push ke `main`.
-- `systematic-debugging`: pemicu dibatasi ke bug peta, cache, Vercel, dan data. Rujukan `superpowers:test-driven-development` diganti ke `.cursor/skills/tdd-workflow/SKILL.md` dan `docs/pengembangan/00-protokol.md`. Rujukan verifikasi mengarah ke salinan lokal.
+- `systematic-debugging`: pemicu dibatasi ke bug peta, cache, Vercel, dan data. Rujukan `superpowers:test-driven-development` diganti ke `.cursor/skills/tdd-workflow/SKILL.md` dan `docs/agents/00-protokol.md`. Rujukan verifikasi mengarah ke salinan lokal.
 - `condition-based-waiting-example.ts` disimpan sebagai `.ts.txt` karena `tsconfig.json` meng-include `**/*.ts`. Cuplikan mengimpor `~/threads/...` yang tidak ada di repo ini.
 - `find-polluter.sh` menjalankan satu berkas dengan `node --import tsx --test`, sama dengan runner `npm test`, karena skrip `test` di `package.json` tidak mengisolasi argumen berkas.
-- `writing-plans`: rencana disimpan di `docs/pengembangan/rencana/`. Kerja tetap di cabang fitur. Tidak ada langkah worktree, merge, deploy, atau push ke `main`. Contoh `pytest` tetap sebagai bentuk templat upstream; overlay menyuruh memakai perintah di `AGENTS.md`.
+- `writing-plans`: rencana disimpan di `docs/riwayat/rencana/`. Kerja tetap di cabang fitur. Tidak ada langkah worktree, merge, deploy, atau push ke `main`. Contoh `pytest` tetap sebagai bentuk templat upstream; overlay menyuruh memakai perintah di `AGENTS.md`.
 - `requesting-code-review`: penilaian reviewer bukan GO integrasi. Templat tidak lagi bertanya "Ready to merge?". Review hanya-baca memakai `git show` dan `git diff`, tanpa `git worktree`. `git merge-base` tetap, sebagai cara menghitung batas diff, bukan perintah merge.
 
 ## Letak

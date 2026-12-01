@@ -15,7 +15,7 @@ Write implementation plans for an engineer who has not seen this codebase or thi
 
 **Context:** Kerja di cabang fitur yang sudah ada. Jangan membuat git worktree dan jangan pindah ke `main` untuk mengimplementasi.
 
-**Save plans to:** `docs/pengembangan/rencana/YYYY-MM-DD-<feature-name>.md`
+**Save plans to:** `docs/riwayat/rencana/YYYY-MM-DD-<feature-name>.md`
 - (Preferensi pemilik untuk lokasi rencana menimpa bawaan ini. Jangan memakai `docs/superpowers/plans/`.)
 
 Perintah verifikasi di rencana repo ini memakai `npm run lint`, `npm run typecheck`, dan `npm test`. Pakai `npm run build` bila perubahan menyentuh konfigurasi Next, rute, atau impor yang hanya pecah saat build. Contoh `pytest` pada templat di bawah adalah bentuk upstream; ganti dengan perintah repo ini. Commit pada langkah rencana hanya di cabang fitur.
@@ -188,7 +188,7 @@ After saving and self-reviewing the plan, link it for Pak Pygmalion to read. Wai
 
 **Ask, in Bahasa Indonesia:**
 
-"Rencana selesai dan disimpan di `docs/pengembangan/rencana/<filename>.md`. Mohon ditinjau. Apakah rencana ini sesuai yang diinginkan?"
+"Rencana selesai dan disimpan di `docs/riwayat/rencana/<filename>.md`. Mohon ditinjau. Apakah rencana ini sesuai yang diinginkan?"
 
 Setelah rencana disetujui, kerjakan di cabang fitur yang sudah ada, dengan commit di cabang itu, lalu buka PR sesuai `AGENTS.md`. Untuk tinjauan diff, pakai `docs/agents/skills/requesting-code-review/SKILL.md` bila bagian Metodologi mewajibkannya.
 

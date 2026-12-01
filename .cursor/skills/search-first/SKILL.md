@@ -5,7 +5,7 @@ metadata:
   origin: ECC
 ---
 
-> Aceh Tangguh overlay: `docs/pengembangan/00-protokol.md` menang jika bentrok. Jangan commit kecuali diminta. Jangan tebak Tatonas/KRB/korban.
+> Aceh Tangguh overlay: `docs/agents/00-protokol.md` menang jika bentrok. Jangan commit kecuali diminta. Jangan tebak Tatonas/KRB/korban.
 
 # /search-first — Research Before You Code
 
