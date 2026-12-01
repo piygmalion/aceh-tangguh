@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isStaticExport } from "@/lib/preview/env";
 import { guardPublicPost } from "@/lib/security/public-post";
-import { createServerClient } from "@/lib/supabase/server";
+import { createServiceClient } from "@/lib/supabase/server";
 import {
   asUnknownLocale,
   asUnknownReason,
@@ -24,7 +24,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true });
   }
 
-  const client = createServerClient();
+  // Insert anon langsung dicabut (20261201120000_rls_fase0_celah_akses.sql); hanya rute ini yang menulis.
+  const client = createServiceClient();
   if (!client) return NextResponse.json({ ok: false }, { status: 503 });
 
   const { error } = await client.from("panduan_unknown").insert({
