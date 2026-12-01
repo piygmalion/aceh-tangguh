@@ -98,6 +98,9 @@ export async function POST(req: NextRequest) {
       sumber_informasi: "Laporan masyarakat",
       laporan_id: laporan.id,
       status: "aktif",
+      // Kejadian baru dari laporan belum punya dampak atau status darurat, jadi
+      // belum memenuhi ambang bencana. Default kolom (true) tidak boleh dipakai.
+      is_bencana: false,
       created_by: auth.profile.userId,
     })
     .select("id")

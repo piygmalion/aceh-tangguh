@@ -7,7 +7,7 @@ import {
   normalizeKorbanTerpilah,
   rollupDampakFields,
 } from "@/lib/sik/juklak";
-import { refreshIsBencana } from "@/lib/sik/kejadian-write";
+import { recomputeIsBencana } from "@/lib/sik/kejadian-write";
 import type { KejadianDampakRow, KejadianOperasiRow } from "@/lib/sik/db-tables";
 import type { Json } from "@/lib/supabase/json";
 
@@ -37,7 +37,8 @@ export async function GET(
     .from("kejadian_dampak")
     .select("*")
     .eq("kejadian_id", params.id)
-    .order("tanggal", { ascending: false });
+    .order("tanggal", { ascending: false })
+    .order("created_at", { ascending: false });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ items: data ?? [] });
 }
@@ -88,7 +89,9 @@ export async function POST(
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
   const item = data as KejadianDampakRow;
-  await refreshIsBencana(auth.supabase, header, item);
+  // Pakai dampak terbaru (bukan baris yang baru disisipkan): entri susulan
+  // untuk tanggal lampau tidak boleh menentukan status bencana.
+  await recomputeIsBencana(auth.supabase, params.id);
 
   await auth.supabase
     .from("kejadian_operasi")

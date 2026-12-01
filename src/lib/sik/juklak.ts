@@ -1022,14 +1022,18 @@ export function rollupDampakFields(input: {
 } {
   const matrix = normalizeKorbanTerpilah(input.korban_terpilah);
   const totals = totalsFromKorbanTerpilah(matrix);
-  const matrixUsed = KATEGORI_KORBAN.some((k) => sumKorbanKategori(matrix, k) > 0);
+  // Per kategori: matriks terpilah hanya menimpa angka skalar untuk kategori
+  // yang benar-benar diisi. Mengisi satu kategori (mis. mengungsi dari kaji
+  // pengungsian) tidak boleh menolkan meninggal/hilang/menderita.
+  const pilih = (kat: "meninggal" | "hilang" | "mengungsi" | "menderita", skalar: unknown) =>
+    sumKorbanKategori(matrix, kat) > 0 ? totals[kat] : n(skalar);
   const rinci = normalizeKerugianRinci(input.kerugian_rinci);
   const kerugian = rollupKerugian(rinci);
   return {
-    meninggal: matrixUsed ? totals.meninggal : n(input.meninggal),
-    hilang: matrixUsed ? totals.hilang : n(input.hilang),
-    mengungsi: matrixUsed ? totals.mengungsi : n(input.mengungsi),
-    menderita: matrixUsed ? totals.menderita : n(input.menderita),
+    meninggal: pilih("meninggal", input.meninggal),
+    hilang: pilih("hilang", input.hilang),
+    mengungsi: pilih("mengungsi", input.mengungsi),
+    menderita: pilih("menderita", input.menderita),
     pendidikan: unitSum(
       input.pendidikan_rb,
       input.pendidikan_rs,

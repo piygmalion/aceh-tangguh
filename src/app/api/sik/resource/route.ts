@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { kabScopeOrFilter } from "@/lib/sik/kab-scope";
 import { requireStaffApi, sanitizeSearch } from "@/lib/auth/admin";
 import type { AdminProfile } from "@/lib/auth/types";
 import { canAccessModule, isKabScoped, scopeKabupaten, type SikModule } from "@/lib/sik/roles";
@@ -169,8 +170,7 @@ export async function GET(req: NextRequest) {
     query = query.eq("kebutuhan_id" as never, kebutuhanId);
   }
   if (list.applyRowKabFilter) {
-    const scope = sanitizeSearch(scopeKabupaten(auth.profile) ?? "");
-    if (scope) query = query.or(`kode_kabupaten.eq.${scope},kabupaten.eq.${scope}`);
+    query = query.or(kabScopeOrFilter(scopeKabupaten(auth.profile)));
   }
   if (q) query = query.ilike("nama" as never, `%${q}%`);
 
@@ -235,8 +235,10 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: existingGate.error }, { status: existingGate.status });
   }
   const nextGate = await decideRow(auth.profile, mode, auth.supabase, {
-    kejadianId: asId(payload.kejadian_id) ?? asId(existing.kejadian_id),
-    kebutuhanId: asId(payload.kebutuhan_id) ?? asId(existing.kebutuhan_id),
+    // null yang dikirim eksplisit ikut ditulis, jadi gerbang juga harus menilai
+    // baris tanpa induk itu, bukan induk lama (C3).
+    kejadianId: "kejadian_id" in payload ? asId(payload.kejadian_id) : asId(existing.kejadian_id),
+    kebutuhanId: "kebutuhan_id" in payload ? asId(payload.kebutuhan_id) : asId(existing.kebutuhan_id),
     row: asKabRow({ ...existing, ...payload }),
   });
   if (!nextGate.ok) return NextResponse.json({ error: nextGate.error }, { status: nextGate.status });

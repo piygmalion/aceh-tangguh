@@ -1,5 +1,6 @@
 import { sanitizeSearch } from "@/lib/auth/admin";
 import type { AdminProfile } from "@/lib/auth/types";
+import { kabKatalog, kabScopeOrFilter } from "@/lib/sik/kab-scope";
 import { authorizeLaporanList, laporanKabOrFilter } from "@/lib/sik/laporan-scope";
 import {
   buildOpsDashboardView,
@@ -63,8 +64,7 @@ async function safeList(query: CountQuery): Promise<ListRow[]> {
 }
 
 function kabOr(scope: string): string {
-  const clean = sanitizeSearch(scope);
-  return `kode_kabupaten.eq.${clean},kabupaten.eq.${clean}`;
+  return kabScopeOrFilter(scope);
 }
 
 function applyKab(query: CountQuery, scope: string | null): CountQuery {
@@ -85,9 +85,10 @@ function desaFilter(profile: AdminProfile): { mode: "exact" | "prefix"; kode: st
   const desa = sanitizeSearch(scopeDesa(profile) ?? "");
   if (desa) return { mode: "exact", kode: desa };
   if (!isKabScoped(profile)) return null;
-  const kab = sanitizeSearch(scopeKabupaten(profile) ?? "");
-  if (kab && /^\d{2,6}$/.test(kab)) return { mode: "prefix", kode: kab };
-  return null;
+  // Kab tanpa kode katalog tidak boleh jatuh ke "semua desa" (P2-07).
+  const kab = kabKatalog(scopeKabupaten(profile));
+  if (kab) return { mode: "prefix", kode: kab.kode };
+  return { mode: "exact", kode: "__tanpa_cakupan__" };
 }
 
 function pushRecent(target: OpsRecentRow[], module: OpsFeedId, rows: ListRow[]) {
@@ -113,7 +114,7 @@ export async function loadOpsDashboardView(
 
   if (access.moderasi) {
     const list = authorizeLaporanList(profile);
-    const canLaporan = !isKabScoped(profile) || list.ok;
+    const canLaporan = list.ok;
     const applyLaporan = (query: CountQuery) => {
       if (canLaporan && list.ok && list.filter) return query.or(laporanKabOrFilter(list.filter));
       return query;

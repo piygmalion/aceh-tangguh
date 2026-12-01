@@ -1,5 +1,6 @@
 import type { AdminProfile } from "@/lib/auth/types";
 import { isDesaRole, isKabScoped, normalizedRole, scopeDesa, scopeKabupaten } from "@/lib/sik/roles";
+import { kabKatalog } from "@/lib/sik/kab-scope";
 
 export const INSTRUMEN_PKD = "perka-1-2012" as const;
 export const INSTRUMEN_PROGRAM = "perban-7-2025" as const;
@@ -88,7 +89,6 @@ export const PKD_KE_PASAL_8: Record<number, readonly DestanaAktivitasKode[]> = {
 
 const NIK_ONLY = /^\d{16}$/;
 const KODE_DESA_ACEH = /^11\d{8}$/;
-const KODE_KAB_NUMERIK = /^\d{2,6}$/;
 
 export function isDestanaAktivitasKode(value: string): value is DestanaAktivitasKode {
   return (DESTANA_AKTIVITAS_KODE as readonly string[]).includes(value);
@@ -133,9 +133,10 @@ export function authorizeDestanaProgramRead(
     return desa === kodeDesa ? { ok: true } : { ok: false, status: 403, error: "scope_desa" };
   }
   if (isKabScoped(profile)) {
-    const kab = scopeKabupaten(profile);
-    if (!kab) return { ok: false, status: 403, error: "scope_kabupaten" };
-    if (KODE_KAB_NUMERIK.test(kab) && !kodeDesa.startsWith(kab)) {
+    // Scope harus menunjuk ke kab katalog (4 digit). Nama saja atau kode
+    // pendek seperti "11" tidak boleh membuka desa seluruh Aceh (P2-07).
+    const kab = kabKatalog(scopeKabupaten(profile));
+    if (!kab || !kodeDesa.startsWith(kab.kode)) {
       return { ok: false, status: 403, error: "scope_kabupaten" };
     }
     return { ok: true };

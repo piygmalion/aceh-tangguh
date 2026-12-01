@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireStaffApi } from "@/lib/auth/admin";
+import { kabKatalog } from "@/lib/sik/kab-scope";
 import { canAccessModule, isDesaRole, isKabScoped, scopeDesa, scopeKabupaten } from "@/lib/sik/roles";
 import { authorizePkdAksi, authorizePkdEnsureTugas, type PkdAksi, type PkdTugasRef } from "@/lib/sik/pkd-access";
 import { hitungIndeksKetangguhan, hitungYaPerIndikator } from "@/lib/sik/pkd";
@@ -26,10 +27,11 @@ export async function GET(req: NextRequest) {
   if (tahunRow) tugasQuery = tugasQuery.eq("tahun_id", tahunRow.id);
   const desaKode = scopeDesa(auth.profile);
   if (desaKode) tugasQuery = tugasQuery.eq("kode_desa_kelurahan", desaKode);
-  const kabKode = scopeKabupaten(auth.profile);
   if (isKabScoped(auth.profile)) {
-    if (!kabKode) return NextResponse.json({ error: "forbidden" }, { status: 403 });
-    tugasQuery = tugasQuery.eq("kode_kabupaten", kabKode);
+    // Profil kab lama bisa berisi nama saja; pkd_tugas menyimpan kode katalog.
+    const kab = kabKatalog(scopeKabupaten(auth.profile));
+    if (!kab) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+    tugasQuery = tugasQuery.eq("kode_kabupaten", kab.kode);
   }
 
   const [{ data: tugas }, { data: pertanyaan }] = await Promise.all([

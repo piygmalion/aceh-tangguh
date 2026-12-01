@@ -16,7 +16,8 @@ async function loadLatestDampak(
     .from("kejadian_dampak")
     .select("*")
     .in("kejadian_id", ids)
-    .order("tanggal", { ascending: false });
+    .order("tanggal", { ascending: false })
+    .order("created_at", { ascending: false });
   for (const row of (data ?? []) as KejadianDampakRow[]) {
     if (!map.has(row.kejadian_id)) map.set(row.kejadian_id, row);
   }
