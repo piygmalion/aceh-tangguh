@@ -42,20 +42,24 @@ Ada dua folder keamanan. `security/` di root berisi daftar yang dibaca uji otoma
 
 ## Riwayat pengembangan
 
-Sebagian besar fitur dibangun lewat tiket bernomor seperti `FE-34` atau `AN-5`, dikerjakan oleh agen AI dengan pemilik repo sebagai peninjau. Catatan per tiket disimpan agar keputusan lama bisa ditelusuri. Anda tidak perlu membacanya untuk mulai bekerja. Kalau komentar kode menyebut nomor tiket, catatannya ada di `pengembangan/jurnal/<nomor>.md`.
+Sebagian besar fitur dibangun lewat tiket bernomor seperti `FE-34` atau `AN-5`, dikerjakan oleh agen AI dengan pemilik repo sebagai peninjau. Semua catatannya dikumpulkan di [riwayat/](riwayat/) agar keputusan lama tetap bisa ditelusuri. Anda tidak perlu membacanya untuk mulai bekerja. Kalau komentar kode menyebut nomor tiket, catatannya ada di `riwayat/jurnal/<nomor>.md`.
 
 | Dokumen | Isi |
 | --- | --- |
-| [pengembangan/STATUS.md](pengembangan/STATUS.md) | Daftar tiket per gelombang dan statusnya |
-| [pengembangan/00-protokol.md](pengembangan/00-protokol.md) | Cara tiket dikerjakan dan diperiksa |
-| [pengembangan/jurnal/](pengembangan/jurnal/) | Catatan per tiket: niat, langkah, dan bukti |
-| [pengembangan/06-skema-kerapian.md](pengembangan/06-skema-kerapian.md) | Rencana merapikan data, tampilan, dan backend (September 2026) |
-| [pengembangan/rencana/](pengembangan/rencana/) | Rencana kerja yang lebih baru (per tanggal) |
-| [project/](project/) | Rencana tahapan per bidang, November 2026 |
-| [testing/](testing/) | Naskah uji untuk beberapa tiket |
+| [riwayat/STATUS.md](riwayat/STATUS.md) | Daftar tiket per gelombang dan statusnya |
+| [riwayat/jurnal/](riwayat/jurnal/) | Catatan per tiket: niat, langkah, dan bukti |
+| [riwayat/bukti/](riwayat/bukti/) | Tangkapan layar bukti untuk beberapa tiket |
+| [riwayat/rencana/](riwayat/rencana/) | Rencana kerja per tanggal |
+| [riwayat/rencana-tahapan/](riwayat/rencana-tahapan/) | Rencana tahapan per bidang, November 2026 |
+| [riwayat/usulan/](riwayat/usulan/) | Usulan pemantauan cron dan kesegaran data, November 2026 |
+| [riwayat/06-skema-kerapian.md](riwayat/06-skema-kerapian.md) | Rencana merapikan data, tampilan, dan backend, September 2026 |
+| [riwayat/naskah-uji/](riwayat/naskah-uji/) | Naskah uji untuk beberapa tiket |
+
+## Untuk agen AI
+
+Agen yang bekerja di repo ini membaca [`../AGENTS.md`](../AGENTS.md) dan `.cursor/`. Prosedur tiket dan pembagian wilayah kerjanya ada di [agents/](agents/): [00-protokol.md](agents/00-protokol.md) serta brief [01-data](agents/01-data.md), [02-backend](agents/02-backend.md), [03-frontend](agents/03-frontend.md), [04-analis](agents/04-analis.md), dan [05-ecc](agents/05-ecc.md). Folder [agents/skills/](agents/skills/) berisi salinan prosedur kerja, dengan sumber dan lisensi di [ATRIBUSI.md](agents/skills/ATRIBUSI.md).
 
 ## Lain-lain
 
 - [manual/](manual/) berisi skrip Python yang menyusun manual Word dari dokumen Markdown, beserta gambarnya.
-- [agents/skills/](agents/skills/) berisi salinan prosedur kerja untuk agen AI. Sumber dan lisensinya ada di [ATRIBUSI.md](agents/skills/ATRIBUSI.md).
 - `public/docs/` bukan bagian folder ini. Isinya PDF yang disajikan situs, misalnya Kepgub Renduk PRRPKA.

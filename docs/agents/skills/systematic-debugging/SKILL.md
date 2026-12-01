@@ -3,7 +3,7 @@ name: systematic-debugging
 description: Use when encountering any bug, test failure, or unexpected behavior, before proposing fixes
 ---
 
-> **Overlay SIK Aceh.** Atribusi dan suntingan: `docs/agents/skills/ATRIBUSI.md`. Lisensi MIT asli: `docs/agents/skills/LICENSE`. Jawaban, laporan, dan deskripsi PR dalam Bahasa Indonesia. Jika skill ini bentrok dengan `AGENTS.md`, `AGENTS.md` yang berlaku, lalu `.cursor/rules/guardrails.mdc` dan `docs/pengembangan/00-protokol.md`. Jangan merge, jangan deploy, jangan menyalakan auto-merge, dan jangan push ke `main`. GO langsung Pak Pygmalion pada giliran itu, tertulis di tugas, adalah satu-satunya pembuka larangan tersebut. Tes hijau bukan GO. Jangan mencetak secret (service role, token cron, kunci API) saat instrumentasi.
+> **Overlay SIK Aceh.** Atribusi dan suntingan: `docs/agents/skills/ATRIBUSI.md`. Lisensi MIT asli: `docs/agents/skills/LICENSE`. Jawaban, laporan, dan deskripsi PR dalam Bahasa Indonesia. Jika skill ini bentrok dengan `AGENTS.md`, `AGENTS.md` yang berlaku, lalu `.cursor/rules/guardrails.mdc` dan `docs/agents/00-protokol.md`. Jangan merge, jangan deploy, jangan menyalakan auto-merge, dan jangan push ke `main`. GO langsung Pak Pygmalion pada giliran itu, tertulis di tugas, adalah satu-satunya pembuka larangan tersebut. Tes hijau bukan GO. Jangan mencetak secret (service role, token cron, kunci API) saat instrumentasi.
 
 # Systematic Debugging
 
@@ -186,7 +186,7 @@ You MUST complete each phase before proceeding to the next.
    - Automated test if possible
    - One-off test script if no framework
    - MUST have before fixing
-   - Tulis tes gagal sesuai `.cursor/skills/tdd-workflow/SKILL.md` dan `docs/pengembangan/00-protokol.md`. Skill `superpowers:test-driven-development` tidak disalin dan tidak dipakai.
+   - Tulis tes gagal sesuai `.cursor/skills/tdd-workflow/SKILL.md` dan `docs/agents/00-protokol.md`. Skill `superpowers:test-driven-development` tidak disalin dan tidak dipakai.
 
 2. **Implement Single Fix**
    - Address the root cause identified

@@ -44,7 +44,7 @@ Entri katalog `id: "sik-aceh"` di `src/lib/data-sources.ts` ditampilkan "Data Ke
 - `public/fixtures/`, `public/tiles/`, `public/media/`.
 - `data/staff/` untuk fixture staf. `data/sik/sik_aceh.db` di-gitignore (`data/sik/README.md`). `data/drive-clean/` ada di pohon data.
 - `supabase/migrations/` — migrasi yang sudah ada tidak disunting. Berkas SQL baru hanya dengan persetujuan tertulis di PR. Nama berkas `<versi>_<nama>.sql` harus sama dengan versi di riwayat produksi; aturan dan cara mencatatnya ada di `supabase/README.md`.
-- `scripts/` untuk impor, ubin, cuaca, dan SIK. Tiket pengembangan: `docs/pengembangan/00-protokol.md` dan `docs/pengembangan/STATUS.md`. Skill wilayah: `.cursor/skills/aceh-*`. Skill `verify` dan `diagnosis-pr-ci-vercel` ada di `.cursor/skills/`.
+- `scripts/` untuk impor, ubin, cuaca, dan SIK. Tiket pengembangan: `docs/agents/00-protokol.md` dan `docs/riwayat/STATUS.md`. Skill wilayah: `.cursor/skills/aceh-*`. Skill `verify` dan `diagnosis-pr-ci-vercel` ada di `.cursor/skills/`.
 - Deploy dan nama env: `docs/vercel.md` dan `.env.example`. Nilai secret tidak masuk git.
 
 ## Menjalankan
@@ -65,7 +65,7 @@ Salin `.env.example` ke `.env.local` untuk admin dan tulis laporan. `SUPABASE_SE
 
 1. Untuk perubahan kode, `npm run lint`, `npm run typecheck`, dan `npm test` lulus. CI yang sama ada di `.github/workflows/ci.yml`.
 2. Perubahan UI: buka rute terdampak di `/id/...` dan padanan `/en/...` dari `src/i18n/routing.ts`. Cek keadaan kosong dan gagal.
-3. Jangan mengarang kode Tatonas, zona KRB, atau angka korban (`docs/pengembangan/00-protokol.md`). FeatureCollection kosong saat sumber gagal bukan keberhasilan.
+3. Jangan mengarang kode Tatonas, zona KRB, atau angka korban (`docs/agents/00-protokol.md`). FeatureCollection kosong saat sumber gagal bukan keberhasilan.
 4. Jangan menghapus fixture, isi `data/`, ubin yang di-commit, atau berkas `*.db`.
 5. Buka PR. Jangan merge.
 
@@ -105,7 +105,7 @@ Jawaban kepada pemilik, laporan, jurnal, serta judul dan deskripsi pull request 
 
 - **`systematic-debugging`** (`docs/agents/skills/systematic-debugging/SKILL.md`) wajib untuk bug, tes gagal, build gagal, atau perilaku tak terduga pada peta (MapLibre, react-map-gl, PMTiles, ubin), cache, Vercel (build, runtime, pratinjau), atau data (fixture, loader, Supabase, SIK, skrip impor). Ikuti empat fase. Cari akar masalah sebelum mengusulkan perbaikan. Skill ini tidak dipakai untuk perubahan salinan atau UI kecil yang tidak mengubah perilaku peta, cache, Vercel, atau data.
 - **`verification-before-completion`** (`docs/agents/skills/verification-before-completion/SKILL.md`) wajib sebelum klaim selesai, diperbaiki, atau lulus, termasuk sebelum commit dan sebelum membuka PR. Untuk perubahan kode, bukti segar pada giliran yang sama adalah keluaran perintah di bagian Verifikasi sebelum PR: `npm run lint`, `npm run typecheck`, dan `npm test`. `npm run build` dipakai bila perubahan menyentuh konfigurasi Next, rute, atau impor yang hanya pecah saat build. Perubahan UI tetap dicek di `/id` dan padanan `/en`.
-- **`writing-plans`** (`docs/agents/skills/writing-plans/SKILL.md`) wajib sebelum menyentuh kode pada tugas multi-langkah (lebih dari satu subsistem, atau beberapa berkas perilaku). Rencana disimpan di `docs/pengembangan/rencana/` kecuali pemilik menentukan lokasi lain. Tunggu tinjauan pemilik sebelum implementasi. Perubahan salinan atau UI kecil satu titik tidak memerlukan rencana ini.
+- **`writing-plans`** (`docs/agents/skills/writing-plans/SKILL.md`) wajib sebelum menyentuh kode pada tugas multi-langkah (lebih dari satu subsistem, atau beberapa berkas perilaku). Rencana disimpan di `docs/riwayat/rencana/` kecuali pemilik menentukan lokasi lain. Tunggu tinjauan pemilik sebelum implementasi. Perubahan salinan atau UI kecil satu titik tidak memerlukan rencana ini.
 - **`requesting-code-review`** (`docs/agents/skills/requesting-code-review/SKILL.md`) wajib setelah fitur besar, atau setelah perbaikan bug peta, cache, Vercel, atau data, sebelum PR dianggap siap ditinjau. Reviewer menilai diff. Temuan Critical dan Important diperbaiki di cabang fitur. Perubahan salinan atau UI kecil tidak memerlukan review subagen ini.
 
 Bagian Verifikasi sebelum PR tetap berlaku untuk setiap perubahan kode.
@@ -118,4 +118,4 @@ Agen membuka pull request. Merge, deploy, push ke `main`, dan auto-merge tidak d
 
 ### Jika bentrok
 
-`AGENTS.md` menang atas skill yang disalin. Berikutnya `.cursor/rules/guardrails.mdc`, lalu `docs/pengembangan/00-protokol.md`. Skill tidak memberi izin mengubah domain, nama variabel lingkungan, skema atau migrasi, nama rute, `vercel.json`, secret, atau kredit foto, dan tidak memberi izin mengarang kode Tatonas, zona KRB, atau angka korban.
+`AGENTS.md` menang atas skill yang disalin. Berikutnya `.cursor/rules/guardrails.mdc`, lalu `docs/agents/00-protokol.md`. Skill tidak memberi izin mengubah domain, nama variabel lingkungan, skema atau migrasi, nama rute, `vercel.json`, secret, atau kredit foto, dan tidak memberi izin mengarang kode Tatonas, zona KRB, atau angka korban.

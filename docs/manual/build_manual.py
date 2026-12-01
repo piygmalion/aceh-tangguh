@@ -98,16 +98,16 @@ def classify(rel: str) -> str:
     if rel == "SECURITY.md" or rel.startswith("docs/security/") or rel.startswith("security/"):
         return "B"
     if rel in {
-        "docs/pengembangan/00-protokol.md",
-        "docs/pengembangan/01-data.md",
-        "docs/pengembangan/02-backend.md",
-        "docs/pengembangan/03-frontend.md",
-        "docs/pengembangan/04-analis.md",
+        "docs/agents/00-protokol.md",
+        "docs/agents/01-data.md",
+        "docs/agents/02-backend.md",
+        "docs/agents/03-frontend.md",
+        "docs/agents/04-analis.md",
     }:
         return "C"
-    if rel == "docs/pengembangan/STATUS.md":
+    if rel == "docs/riwayat/STATUS.md":
         return "D"
-    if rel.startswith("docs/pengembangan/jurnal/"):
+    if rel.startswith("docs/riwayat/jurnal/"):
         return "E"
     if rel.startswith(".superdesign/"):
         return "F"
@@ -115,7 +115,7 @@ def classify(rel: str) -> str:
         return "G"
     if rel == "public/media/CREDITS.md":
         return "CREDITS"
-    if rel.startswith("docs/") and not rel.startswith("docs/pengembangan/"):
+    if rel.startswith("docs/") and not rel.startswith(("docs/pengembangan/", "docs/riwayat/")):
         return "A"
     return "OTHER"
 

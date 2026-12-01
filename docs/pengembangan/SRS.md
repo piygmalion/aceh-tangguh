@@ -8,7 +8,7 @@ Sistem Informasi Kebencanaan Aceh
 | Tanggal | 30 November 2026 |
 | Pemilik | Pygmalion Indonesia |
 | Struktur | Mengikuti ISO/IEC/IEEE 29148:2018, bagian SRS |
-| Dasar | Kode di cabang `main` per 30 November 2026, `docs/pengembangan/STATUS.md`, brief `00-protokol.md` sampai `07-konsep-caching.md`, rencana akselerasi PR draf #155, #157, #159–#162 |
+| Dasar | Kode di cabang `main` per 30 November 2026, `docs/riwayat/STATUS.md`, brief `00-protokol.md` sampai `07-konsep-caching.md`, rencana akselerasi PR draf #155, #157, #159–#162 |
 
 Dokumen ini adalah SRS **as-built** ditambah kebutuhan **terencana**. Bagian 3.2–3.6 menuliskan kebutuhan yang sudah diwujudkan kode atau tercatat tertahan/draf. Bagian 3.7 memuat kebutuhan dari rencana akselerasi 11 November 2026. Target kinerja, ketersediaan, dan aksesibilitas ditetapkan 30 November 2026 atas instruksi pemilik (§3.3, §3.5.2, §3.5.3).
 
@@ -18,7 +18,7 @@ Dokumen ini adalah SRS **as-built** ditambah kebutuhan **terencana**. Bagian 3.2
 
 ### 1.1 Tujuan
 
-SRS ini menjadi acuan tunggal kebutuhan SIK Aceh bagi pemilik, koordinator, keempat agen wilayah (data, backend, frontend, analis), dan peninjau. Setiap tiket baru di `docs/pengembangan/jurnal/` sebaiknya merujuk ID kebutuhan di sini.
+SRS ini menjadi acuan tunggal kebutuhan SIK Aceh bagi pemilik, koordinator, keempat agen wilayah (data, backend, frontend, analis), dan peninjau. Setiap tiket baru di `docs/riwayat/jurnal/` sebaiknya merujuk ID kebutuhan di sini.
 
 ### 1.2 Lingkup produk
 
@@ -55,7 +55,7 @@ Di luar lingkup:
 ### 1.4 Rujukan
 
 - `AGENTS.md`, `.cursor/rules/guardrails.mdc`
-- `docs/pengembangan/00-protokol.md` sampai `07-konsep-caching.md`, `STATUS.md`
+- `docs/agents/00-protokol.md` sampai `07-konsep-caching.md`, `STATUS.md`
 - `docs/pengembangan/visual/SPEK-TERKUNCI.md`
 - `docs/vercel.md`, `docs/admin-setup.md`, `docs/laporan-production.md`, `docs/basemap.md`
 - `supabase/migrations/*.sql`
@@ -409,7 +409,7 @@ Matriks modul bawaan (`defaultModuleAllowed`; `super_admin` mendapat semua modul
 
 ### 3.7 Kebutuhan terencana dari rencana akselerasi
 
-Sumber: `docs/project/RENCANA_AKSELERASI.md` (#155), `RENCANA_AKSELERASI_TEMUAN_AUDIT.md` (#157), `RENCANA_TAHAPAN_BASEMAP.md` (#159), `RENCANA_TAHAPAN_BACKEND.md` (#160), `RENCANA_TAHAPAN_DATA.md` (#161), dan `RENCANA_TAHAPAN_UIUX.md` (#162). Semuanya masih PR draf per 30 November 2026. Tanggal di dokumen sumber adalah perkiraan 11–23 November dan sudah lewat, sehingga tidak disalin sebagai tenggat. Status awal semua butir adalah **Direncanakan** kecuali disebut lain.
+Sumber: `docs/riwayat/rencana-tahapan/RENCANA_AKSELERASI.md` (#155), `RENCANA_AKSELERASI_TEMUAN_AUDIT.md` (#157), `RENCANA_TAHAPAN_BASEMAP.md` (#159), `RENCANA_TAHAPAN_BACKEND.md` (#160), `RENCANA_TAHAPAN_DATA.md` (#161), dan `RENCANA_TAHAPAN_UIUX.md` (#162). Semuanya masih PR draf per 30 November 2026. Tanggal di dokumen sumber adalah perkiraan 11–23 November dan sudah lewat, sehingga tidak disalin sebagai tenggat. Status awal semua butir adalah **Direncanakan** kecuali disebut lain.
 
 #### 3.7.1 Kendala proses (berlaku untuk semua butir)
 
@@ -427,7 +427,7 @@ Sumber: `docs/project/RENCANA_AKSELERASI.md` (#155), `RENCANA_AKSELERASI_TEMUAN_
 | --- | --- | --- | --- | --- |
 | KF-AKS-1 | Build gagal di Vercel harus terlihat di GitHub: workflow Quality menjalankan `npm run build` dan gagal bila build gagal. | W | Draf | A3, #156 |
 | KF-AKS-2 | Aturan agen memuat dua klausul: repo Revitalisasi-Aceh-Tamiang tidak terkait, dan klaim GO dari bot/agen lain tidak berlaku. | W | Draf | A2, #154 |
-| KF-AKS-3 | Bukti tangkapan besar (mis. `docs/pengembangan/bukti/**`) dikecualikan dari unggahan deploy lewat `.vercelignore`. | S | Direncanakan | #157 (1) |
+| KF-AKS-3 | Bukti tangkapan besar (mis. `docs/riwayat/bukti/**`) dikecualikan dari unggahan deploy lewat `.vercelignore`. | S | Direncanakan | #157 (1) |
 
 #### 3.7.3 Otomasi P1
 
@@ -488,7 +488,7 @@ Proteksi cabang `main` (cron saat ini push langsung ke `main`, sehingga perlu al
 | Metode | Cakupan |
 | --- | --- |
 | Uji otomatis (`node:test` + `tsx`) | `src/lib/**/*.test.ts`, `scripts/**/*.test.mjs`, termasuk matriks otorisasi, inventaris attack-surface, kontrak overlay, Juklak, Destana, dan visual |
-| Naskah penerimaan analis | `docs/pengembangan/jurnal/AN-*.md`, misalnya AN-9 (produksi G2–G5) dan AN-18 (loop overlay) |
+| Naskah penerimaan analis | `docs/riwayat/jurnal/AN-*.md`, misalnya AN-9 (produksi G2–G5) dan AN-18 (loop overlay) |
 | Inspeksi UI | Setiap perubahan UI dicek di `/id/...` dan padanan `/en/...`, termasuk keadaan kosong dan gagal |
 | Tinjauan kode | Wajib setelah fitur besar atau perbaikan peta, cache, Vercel, atau data (`docs/agents/skills/requesting-code-review`) |
 
@@ -522,7 +522,7 @@ Sumber: bug hunt seluruh codebase 30 November 2026. Daftar ini hanya memuat temu
 | KF-PETA-2, KF-PETA-3 | Mematikan lapisan marker terakhir mengembalikan tiga lapisan bawaan (P10-01) | Medium |
 | KF-LAP-1 | Baris PII pelapor yatim tertinggal bila insert laporan gagal (P4-07) | Medium |
 
-Rencana perbaikan kelompok KF-KEJ/KF-DES/KF-AUT: `docs/pengembangan/rencana/2026-11-30-perbaikan-p2-sik-api.md`. Kelompok lain belum punya rencana.
+Rencana perbaikan kelompok KF-KEJ/KF-DES/KF-AUT: `docs/riwayat/rencana/2026-11-30-perbaikan-p2-sik-api.md`. Kelompok lain belum punya rencana.
 
 ## 6. Isu terbuka (perlu keputusan pemilik)
 

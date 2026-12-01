@@ -1,7 +1,7 @@
 {
   "metadata": {
     "total": 23,
-    "join_key": "Kemendagri adm2 (keputusan pemilik 2026-10-28). Lihat docs/pengembangan/jurnal/data-kode-scheme/keputusan.md",
+    "join_key": "Kemendagri adm2 (keputusan pemilik 2026-10-28). Lihat docs/riwayat/jurnal/data-kode-scheme/keputusan.md",
     "kode_sik": "4 digit Kemendagri tanpa titik. Bukan BPS. Empat pasang Tamiang/Jaya dan Langsa/Lhokseumawe diselaraskan 2026-10-28",
     "adm2": "Kemendagri bertitik, kunci join. Sumber tetap kab-weather-registry + KRB",
     "kode_bps": "BPS kode_kab dari boundaries-aceh-kab.geojson, dicocokkan lewat nama. Kolom tambahan, bukan kunci join. null jika tidak ada padanan unik",

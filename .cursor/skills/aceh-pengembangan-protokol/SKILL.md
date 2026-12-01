@@ -9,10 +9,10 @@ description: >-
 
 # Protokol pengembangan
 
-Baca dan ikuti `docs/pengembangan/00-protokol.md`. Status hidup ada di `docs/pengembangan/STATUS.md`.
+Baca dan ikuti `docs/agents/00-protokol.md`. Status hidup ada di `docs/riwayat/STATUS.md`.
 
 1. Tentukan agent dari permintaan. Buka brief: `01-data.md`, `02-backend.md`, `03-frontend.md`, `04-analis.md`, atau `05-ecc.md` (harness/koordinator).
-2. Salin `docs/pengembangan/jurnal/_template.md` ke `jurnal/<ID>.md`.
+2. Salin `docs/riwayat/jurnal/_template.md` ke `jurnal/<ID>.md`.
 3. Tulis Niat. Baca ulang Niat. Baru kemudian ubah kode.
 4. Tulis Bukti. Baca ulang Bukti versus kriteria di brief. Ulangi sampai semua butir tertutup atau lima putaran.
 5. Perbarui STATUS. Jangan commit. Jangan mengerjakan tiket gelombang berikutnya yang masih menunggu.

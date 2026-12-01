@@ -1,6 +1,6 @@
 # Konsep caching Aceh Tangguh
 
-Sumber: skill `search-first` + `aceh-ecc` (9 September 2026) atas pohon `src/`, `supabase/migrations/`, dan kontrak AN-4 / AN-5 / AN-19 / AN-28 / AN-36. Jurnal: [jurnal/AN-ECC-6.md](jurnal/AN-ECC-6.md).
+Sumber: skill `search-first` + `aceh-ecc` (9 September 2026) atas pohon `src/`, `supabase/migrations/`, dan kontrak AN-4 / AN-5 / AN-19 / AN-28 / AN-36. Jurnal: [jurnal/AN-ECC-6.md](../riwayat/jurnal/AN-ECC-6.md).
 
 Ini skema, bukan izin mengulang tiket yang sudah `selesai`. DATA-4, P2 Juklak, dan POST nasional tetap tertahan. Jalur cuaca resmi dan inovasi tetap terpisah (AN-24). Upstash Redis **bukan** cache data — hanya rate limit POST publik.
 

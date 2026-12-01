@@ -6,7 +6,7 @@ metadata:
   origin: ECC
 ---
 
-> Aceh Tangguh overlay: `docs/pengembangan/00-protokol.md` menang jika bentrok. Jangan commit kecuali diminta. Jangan tebak Tatonas/KRB/korban.
+> Aceh Tangguh overlay: `docs/agents/00-protokol.md` menang jika bentrok. Jangan commit kecuali diminta. Jangan tebak Tatonas/KRB/korban.
 
 # Test-Driven Development Workflow
 
@@ -234,7 +234,7 @@ Recommended path:
 Store the evidence report in the project's standard documentation directory, for example:
 
 ```text
-docs/testing/<plan-or-task-name>.tdd.md
+docs/riwayat/naskah-uji/<plan-or-task-name>.tdd.md
 .github/tdd/<plan-or-task-name>.tdd.md
 .claude/tdd/<plan-or-task-name>.tdd.md
 ```

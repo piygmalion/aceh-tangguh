@@ -77,13 +77,13 @@ VISUAL_TEKNIS = [
         f"{TEKNIS}/12-empat-agen-siklus.png",
         "Empat agen dan siklus tulis–baca ulang",
         "Niat, baca ulang, kode, bukti, baca bukti, tutup STATUS. Maksimum lima putaran.",
-        "docs/pengembangan/00-protokol.md",
+        "docs/agents/00-protokol.md",
     ),
     (
         f"{TEKNIS}/13-gelombang-timeline.png",
         "Garis waktu gelombang 0–19",
         "Tema proses, bukan 19 tiket. DATA-4 tetap menunggu naskah.",
-        "docs/pengembangan/STATUS.md",
+        "docs/riwayat/STATUS.md",
     ),
     (
         f"{TEKNIS}/14-etl-offline.png",
@@ -153,7 +153,7 @@ def chapter_blocks() -> list[dict]:
             "text": (
                 "Bagian ini disusun khusus untuk manual, bukan salinan berkas Markdown. "
                 "Isinya merujuk kontrak di src/lib/data-sources.ts, scripts/lib/overlay-etl.mjs, "
-                "src/lib/supabase/fallback.ts, dan docs/pengembangan/01-data.md. "
+                "src/lib/supabase/fallback.ts, dan docs/agents/01-data.md. "
                 "Angka korban, zona KRB, dan kode perangkat Tatonas tidak dikarang di sini."
             ),
         },

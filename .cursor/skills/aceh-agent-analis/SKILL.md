@@ -9,6 +9,6 @@ disable-model-invocation: true
 
 # Agent analis
 
-Baca `docs/pengembangan/00-protokol.md` lalu `docs/pengembangan/04-analis.md`.
+Baca `docs/agents/00-protokol.md` lalu `docs/agents/04-analis.md`.
 
 Tulis naskah sampai bisa dijalankan tanpa tebakan. Baca ulang AN-3 dan AN-4 sebelum `siap-kode`. Tambah uji otorisasi; jangan mengubah aturan akses kecuali mengekstrak fungsi murni.
