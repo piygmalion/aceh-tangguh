@@ -58,9 +58,22 @@ jobs:
           echo "month=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
           echo "summary=$(node scripts/basemap/check-aceh-osm-retile.mjs public/tiles/aceh-osm.pmtiles | head -1)" >> "$GITHUB_OUTPUT"
 
+      # PR yang dibuka dengan GITHUB_TOKEN bawaan tidak memicu workflow lain
+      # (Quality, Vercel). RETILE_PR_TOKEN adalah fine-grained PAT khusus repo
+      # ini (Contents + Pull requests: read/write). Tanpa secret itu, PR tetap
+      # dibuka dan Quality dijalankan manual lewat workflow_dispatch.
+      - name: Cek token PR
+        env:
+          HAS_TOKEN: ${{ secrets.RETILE_PR_TOKEN != '' }}
+        run: |
+          if [ "$HAS_TOKEN" != "true" ]; then
+            echo "::warning::RETILE_PR_TOKEN belum diisi; PR re-tile tidak akan memicu Quality otomatis."
+          fi
+
       - name: Open / refresh draft PR
         uses: peter-evans/create-pull-request@v7
         with:
+          token: ${{ secrets.RETILE_PR_TOKEN || github.token }}
           branch: bm/retile-${{ steps.trackable.outputs.month }}
           add-paths: public/tiles/aceh-osm.pmtiles
           commit-message: "BM: re-tile basemap Aceh OSM ${{ steps.trackable.outputs.month }}"
