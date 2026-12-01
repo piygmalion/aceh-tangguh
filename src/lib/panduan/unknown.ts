@@ -2,24 +2,33 @@ import type { GuideLocale, GuideMatchReason } from "./types";
 
 const REASONS = new Set<GuideMatchReason>(["emergency", "out_of_scope", "low_confidence"]);
 
+/**
+ * Nomor telepon dengan pemisah ("0812-3456-7890", "0812 3456 7890",
+ * "+62 812.3456.7890") dulu lolos karena pola hanya mencari digit berurutan (B11).
+ */
+const POLA_TELEPON = /(?:\+\s?62|\b62|\b0)[\s.\-]?\d(?:[\s.\-]?\d){7,13}\b/g;
+/** Deret angka panjang lain (NIK, rekening), juga bila dipisah spasi/titik/strip. */
+const POLA_ANGKA_PANJANG = /\b\d(?:[\s.\-]?\d){9,}\b/g;
+
+/** Redaksi kontak pribadi dari teks pengguna sebelum dicatat atau dipulihkan. */
 export function sanitizeUnknownQuery(raw: string): string {
   return raw
     .replace(/\S+@\S+/g, "[email]")
-    .replace(/\b(?:\+62|0)\d{8,15}\b/g, "[tel]")
+    .replace(POLA_TELEPON, "[tel]")
+    .replace(POLA_ANGKA_PANJANG, "[angka]")
     .replace(/\b\d{8,}\b/g, "[angka]")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 160);
 }
 
-/** Bot thread bodies: strip contact patterns, keep official feed figures. */
+/**
+ * Isi jawaban bot saat riwayat dipulihkan. Jawaban bot berisi nomor resmi
+ * (Pusdalops, BPBD) dan tidak memuat teks pengguna, jadi tidak diredaksi (C10);
+ * dulu nomor darurat resmi hilang menjadi "[tel]".
+ */
 export function sanitizeBotThreadBody(raw: string): string {
-  return raw
-    .replace(/\S+@\S+/g, "[email]")
-    .replace(/\b(?:\+62|0)\d{8,15}\b/g, "[tel]")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 2000);
+  return raw.replace(/\s+/g, " ").trim().slice(0, 2000);
 }
 
 export function sanitizeUnknownPath(raw: string): string {
