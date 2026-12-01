@@ -13,7 +13,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "test": "TSX_TSCONFIG_PATH=./tsconfig.test.json node --import tsx --test src/lib/*.test.ts src/lib/**/*.test.ts \"scripts/**/*.test.mjs\"",
+    "test": "TSX_TSCONFIG_PATH=./tsconfig.test.json node --import tsx --experimental-test-module-mocks --no-warnings=ExperimentalWarning --test src/lib/*.test.ts src/lib/**/*.test.ts \"src/app/api/**/*.test.ts\" \"scripts/**/*.test.mjs\"",
     "test:db": "node --test \"supabase/tests/*.test.mjs\"",
     "build:tiles": "bash scripts/build-pmtiles.sh",
     "build:aceh-osm": "bash scripts/build-aceh-osm-pmtiles.sh",
