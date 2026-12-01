@@ -1,59 +1,61 @@
 # Dokumentasi SIK Aceh
 
-Indeks berkas yang sudah ada. Path di bawah tidak dipindah: banyak rujukan di kode, Actions, uji, dan jurnal memakai path persis ini. `docs/vercel.md` juga disebut aturan env repositori.
+Halaman ini membantu Anda menemukan dokumen yang tepat. Kalau baru bergabung, baca dulu [README](../README.md) dan [CONTRIBUTING](../CONTRIBUTING.md) di root repo, lalu kembali ke sini sesuai kebutuhan.
 
-`public/docs/` bukan folder ini. Isinya PDF yang disajikan situs (`Kepgub_Renduk_PRRPKA_26-28.pdf`).
+## Menjalankan dan men-deploy
 
-## Operasi
-
-| Berkas | Isi |
+| Dokumen | Kapan dibaca |
 | --- | --- |
-| [vercel.md](vercel.md) | Deploy Vercel, nama env, URL cron. Tanpa nilai secret |
-| [admin-setup.md](admin-setup.md) | Konsol staf `/id/admin` dan migrasi auth |
-| [laporan-production.md](laporan-production.md) | Laporan masyarakat di produksi |
-| [basemap.md](basemap.md) | PMTiles Aceh, Sentinel, dan ubin overlay |
-| [../SECURITY.md](../SECURITY.md) | Lapor kerentanan dan daftar periksa produksi |
-| [../security/attack-surface.md](../security/attack-surface.md) | Inventaris halaman dan API. Path dibaca uji |
-| [security/strix.md](security/strix.md) | Runbook Strix Cloud |
-| [../security/strix-instructions.md](../security/strix-instructions.md) | Aturan engagement |
-| [../security/strix-baseline.md](../security/strix-baseline.md) | Status baseline |
+| [vercel.md](vercel.md) | Menyiapkan proyek Vercel, variabel env, dan URL cron |
+| [admin-setup.md](admin-setup.md) | Menyiapkan konsol staf `/id/admin` dan akun admin |
+| [laporan-production.md](laporan-production.md) | Menyalakan formulir laporan warga di produksi |
+| [basemap.md](basemap.md) | Memahami peta dasar PMTiles, citra Sentinel, dan lapisan overlay |
+| [../supabase/README.md](../supabase/README.md) | Menambah migrasi database |
 
-Dua folder keamanan sengaja terpisah. `security/` di root menyimpan inventaris yang dikunci uji. `docs/security/` menyimpan runbook operator.
+## Keamanan
 
-## Pengembangan
-
-| Berkas | Isi |
+| Dokumen | Kapan dibaca |
 | --- | --- |
-| [pengembangan/00-protokol.md](pengembangan/00-protokol.md) | Protokol tiket dan larangan data |
-| [pengembangan/SRS.md](pengembangan/SRS.md) | Spesifikasi kebutuhan (as-built dan terencana) |
-| [pengembangan/STATUS.md](pengembangan/STATUS.md) | Status tiket |
-| [project/](project/) | Rencana akselerasi dan tahapan per lane (11 November 2026) |
-| [pengembangan/01-data.md](pengembangan/01-data.md) sampai [05-ecc.md](pengembangan/05-ecc.md) | Wilayah agent |
-| [pengembangan/06-skema-kerapian.md](pengembangan/06-skema-kerapian.md) | Skema kerapian data, tampilan, dan backend |
-| [pengembangan/07-konsep-caching.md](pengembangan/07-konsep-caching.md) | Konsep cache |
-| [pengembangan/visual/SPEK-TERKUNCI.md](pengembangan/visual/SPEK-TERKUNCI.md) | Spesifikasi visual yang dikunci |
-| [pengembangan/jurnal/](pengembangan/jurnal/) | Jurnal tiket. Jangan ditulis ulang hanya untuk mengganti path |
+| [../SECURITY.md](../SECURITY.md) | Melaporkan kerentanan, daftar periksa sebelum produksi |
+| [../security/attack-surface.md](../security/attack-surface.md) | Daftar semua halaman dan API publik |
+| [security/strix.md](security/strix.md) | Menjalankan uji penetrasi Strix |
 
-## Data dan keputusan
+Ada dua folder keamanan. `security/` di root berisi daftar yang dibaca uji otomatis, jadi path-nya tidak boleh berubah. `docs/security/` berisi panduan untuk operator.
 
-| Berkas | Isi |
+## Data
+
+| Dokumen | Kapan dibaca |
 | --- | --- |
-| [opendata-aceh-quality.md](opendata-aceh-quality.md) | Putusan: portal OpenData Aceh tidak dipakai sebagai sumber SIK |
-| [playbook-analisis-sistem-kebencanaan.md](playbook-analisis-sistem-kebencanaan.md) | Playbook analis, bukan tiket kode |
-| [../data/sik/README.md](../data/sik/README.md) | Berkas lokal Data Kejadian BPBA (`sik_aceh.db`, tidak di-commit) |
-| [../scripts/sik/SCHEMA.md](../scripts/sik/SCHEMA.md) | Pemetaan kolom impor |
-| [../data/drive-clean/README.md](../data/drive-clean/README.md) | Salinan kerja sheet |
+| [../data/sik/README.md](../data/sik/README.md) | Menyiapkan berkas lokal Data Kejadian BPBA (`sik_aceh.db`, tidak di-commit) |
+| [../scripts/sik/SCHEMA.md](../scripts/sik/SCHEMA.md) | Memahami pemetaan kolom saat impor |
+| [../data/drive-clean/README.md](../data/drive-clean/README.md) | Bekerja dengan salinan sheet |
+| [opendata-aceh-quality.md](opendata-aceh-quality.md) | Alasan portal OpenData Aceh tidak dipakai sebagai sumber |
+| [playbook-analisis-sistem-kebencanaan.md](playbook-analisis-sistem-kebencanaan.md) | Riset pembanding: apa yang membuat sistem kebencanaan lain unggul dan apa yang layak ditiru |
 
-## Uji, manual, agen
+## Rancangan dan keputusan
 
-| Berkas | Isi |
+| Dokumen | Kapan dibaca |
 | --- | --- |
-| [testing/](testing/) | Naskah uji tiket (`*.tdd.md`) |
-| [manual/](manual/) | Sumber manual dan gambar |
-| [agents/skills/](agents/skills/) | Salinan prosedur agen. Atribusi di [agents/skills/ATRIBUSI.md](agents/skills/ATRIBUSI.md) |
-| [../AGENTS.md](../AGENTS.md) | Konteks agen di repo ini |
-| [../.github/workflows/](../.github/workflows/) | `ci.yml` (job `quality`) dan cron penyegaran (cadangan `pg_cron` untuk overlay dan cuaca) |
+| [pengembangan/SRS.md](pengembangan/SRS.md) | Kebutuhan sistem, yang sudah dibangun maupun yang direncanakan |
+| [pengembangan/visual/SPEK-TERKUNCI.md](pengembangan/visual/SPEK-TERKUNCI.md) | Aturan visual yang sudah disepakati (warna, huruf, ukuran) |
+| [pengembangan/07-konsep-caching.md](pengembangan/07-konsep-caching.md) | Cara aplikasi menyimpan cache data luar |
 
-## Catatan ubin
+## Riwayat pengembangan
 
-`public/tiles/aceh-osm.pmtiles` terlacak git, bersama `irbi-2025.pmtiles`, `kecamatan-r3p.pmtiles`, dan `village-r3p.pmtiles`. Kalimat di `scripts/basemap/README.md` yang menyebut berkas OSM itu diabaikan git tidak sesuai dengan pohon yang di-commit. Jangan menghapus arsip yang sudah terlacak.
+Sebagian besar fitur dibangun lewat tiket bernomor seperti `FE-34` atau `AN-5`, dikerjakan oleh agen AI dengan pemilik repo sebagai peninjau. Catatan per tiket disimpan agar keputusan lama bisa ditelusuri. Anda tidak perlu membacanya untuk mulai bekerja. Kalau komentar kode menyebut nomor tiket, catatannya ada di `pengembangan/jurnal/<nomor>.md`.
+
+| Dokumen | Isi |
+| --- | --- |
+| [pengembangan/STATUS.md](pengembangan/STATUS.md) | Daftar tiket per gelombang dan statusnya |
+| [pengembangan/00-protokol.md](pengembangan/00-protokol.md) | Cara tiket dikerjakan dan diperiksa |
+| [pengembangan/jurnal/](pengembangan/jurnal/) | Catatan per tiket: niat, langkah, dan bukti |
+| [pengembangan/06-skema-kerapian.md](pengembangan/06-skema-kerapian.md) | Rencana merapikan data, tampilan, dan backend (September 2026) |
+| [pengembangan/rencana/](pengembangan/rencana/) | Rencana kerja yang lebih baru (per tanggal) |
+| [project/](project/) | Rencana tahapan per bidang, November 2026 |
+| [testing/](testing/) | Naskah uji untuk beberapa tiket |
+
+## Lain-lain
+
+- [manual/](manual/) berisi skrip Python yang menyusun manual Word dari dokumen Markdown, beserta gambarnya.
+- [agents/skills/](agents/skills/) berisi salinan prosedur kerja untuk agen AI. Sumber dan lisensinya ada di [ATRIBUSI.md](agents/skills/ATRIBUSI.md).
+- `public/docs/` bukan bagian folder ini. Isinya PDF yang disajikan situs, misalnya Kepgub Renduk PRRPKA.
