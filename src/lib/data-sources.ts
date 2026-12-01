@@ -377,7 +377,7 @@ export const DATA_SOURCES: DataSourceEntry[] = [
     titleId: "BMKG Maritim — cuaca perairan dan pelabuhan Aceh",
     titleEn: "BMKG Maritim — Aceh waters and port forecast",
     source:
-      "BMKG public maritime pages www.bmkg.go.id/cuaca/maritim/{KODE} and /cuaca/maritim/pelabuhan/{KODE} (forecast read from the page's Nuxt payload; maritim.bmkg.go.id/marine2026-data answers 403 Cloudflare challenge to server IPs since 11 Nov 2026). Static metadata (wilmetos geojson, port list) comes from repo fixtures. Official PDGT bulletin (www.bmkg.go.id/cuaca/maritim/peringatan-gelombang-tinggi); warning/*.json is tried first and usually 404. Aceh codes P.A.01–P.A.08, M.01, M.03.",
+      "BMKG public maritime pages www.bmkg.go.id/cuaca/maritim/{KODE} and /cuaca/maritim/pelabuhan/{KODE} (forecast read from the page's Nuxt payload; maritim.bmkg.go.id/marine2026-data answers 403 Cloudflare challenge to server IPs since 11 Nov 2026). Static metadata (wilmetos geojson, port list) comes from repo fixtures. High-wave warnings (PDGT) from dataweb.bmkg.go.id/maritim/fisp/api/warning/warnings.json, falling back to the Nuxt payload of www.bmkg.go.id/peringatan-dini/gelombang-tinggi (the old /cuaca/maritim/peringatan-gelombang-tinggi URL redirects there since late Nov 2026). Aceh codes P.A.01–P.A.08, M.01, M.03.",
     license:
       "Official BMKG maritime forecast and PDGT bulletin — attribution required. Wave height and wind are copied from the live payload; values are never invented when the feed is stale or missing. The early-warning card uses the bulletin, not the hourly forecast slot.",
     date: "Live (refresh every 3 hours, stale after 6 hours; BMKG issues ~12 UTC)",
@@ -385,7 +385,7 @@ export const DATA_SOURCES: DataSourceEntry[] = [
       "Forecast → GET /api/overlay/maritime/perairan and /api/overlay/maritime/pelabuhan/{kode}. Bulletin → GET /api/peringatan-dini field maritim.",
     usedFor:
       "Map Geospasial overlays maritimeWaters (choropleth wave_cat) and port popups; Peringatan Dini card ke-5 from the PDGT bulletin. Does not replace kabupaten/kota /api/weather. Does not write overlay_live_features.",
-    href: "https://www.bmkg.go.id/cuaca/maritim/peringatan-gelombang-tinggi",
+    href: "https://www.bmkg.go.id/peringatan-dini/gelombang-tinggi",
   },
   {
     id: "ruangkita-static-poi",
@@ -474,7 +474,7 @@ export const DATA_SOURCES: DataSourceEntry[] = [
     date: "Live official homepage; fail-closed empty card if blocked (revalidate ~10 min)",
     format: "Homepage public JSON list → GET /api/peringatan-dini/magma",
     usedFor:
-      "Homepage Peringatan Dini card 2 and map overlay magmaQuakes / magmaVolcanoes — latest Aceh-relevant gempa (bbox or wilayah text). Volcano markers only if the homepage vars exist; otherwise the overlay is empty. If live MAGMA is unreachable, the card is empty and marked delayed.",
+      "Homepage Peringatan Dini card 2 and map overlay magmaQuakes / magmaVolcanoes — latest Aceh-relevant gempa (bbox or wilayah text). Volcano markers (Peut Sague, Seulawah Agam, Bur Ni Telong) with their level come from data.volcanoes of the same /_api/home/maps JSON. If live MAGMA is unreachable, the card is empty and marked delayed.",
     href: "https://magma.esdm.go.id/",
   },
   {

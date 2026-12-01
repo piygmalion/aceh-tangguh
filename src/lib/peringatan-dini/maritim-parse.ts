@@ -366,3 +366,152 @@ export function buildMaritimCardFromWaters(
     source: meta.source,
   };
 }
+
+// ---------------------------------------------------------------------------
+// Format BMKG sejak akhir Nov 2026: daftar wilayah dengan peringatan per kategori.
+// Sumber: dataweb.bmkg.go.id/maritim/fisp/api/warning/warnings.json (objek per
+// wilayah, `data.warning` = { sedang: [...], tinggi: [...], ... }) dan halaman
+// www.bmkg.go.id/peringatan-dini/gelombang-tinggi (payload Nuxt, `regions[]` dengan
+// `warnings: [{ key, areas }]`).
+
+export const BMKG_WARNINGS_JSON_URL =
+  "https://dataweb.bmkg.go.id/maritim/fisp/api/warning/warnings.json";
+
+export type PdgtRegion = {
+  region: string;
+  synoptic: string | null;
+  valid_from: string | null;
+  valid_until: string | null;
+  time_zone: string | null;
+  /** Kunci kategori BMKG (sedang, tinggi, sangat_tinggi, ekstrem) ke nama perairan. */
+  warning: Record<string, string[]>;
+};
+
+const KATEGORI_BMKG: Record<string, { cat: string; min: number | null; max: number | null }> = {
+  sedang: { cat: "Sedang", min: 1.25, max: 2.5 },
+  tinggi: { cat: "Tinggi", min: 2.5, max: 4 },
+  sangat_tinggi: { cat: "Sangat tinggi", min: 4, max: 6 },
+  ekstrem: { cat: "Ekstrem", min: 6, max: null },
+};
+
+const OFFSET_ZONA: Record<string, string> = { WIB: "+07:00", WITA: "+08:00", WIT: "+09:00" };
+
+function rec(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
+}
+
+function teks(value: unknown): string | null {
+  return typeof value === "string" && value.trim() ? value.trim() : null;
+}
+
+function daftarTeks(value: unknown): string[] {
+  return Array.isArray(value) ? value.map(teks).filter((s): s is string => s !== null) : [];
+}
+
+/** "2026-12-01T07:00" + "WIB" -> "2026-12-01T07:00:00+07:00". */
+export function waktuZonaKeIso(local: string | null, zona: string | null): string | null {
+  if (!local) return null;
+  const m = local.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/);
+  if (!m) return null;
+  const offset = OFFSET_ZONA[(zona ?? "WIB").toUpperCase()] ?? "+07:00";
+  return `${m[1]}T${m[2]}:${m[3]}:${m[4] ?? "00"}${offset}`;
+}
+
+function regionDari(obj: Record<string, unknown>, warning: Record<string, string[]>): PdgtRegion | null {
+  const region = teks(obj.region) ?? teks(obj.slug);
+  if (!region) return null;
+  return {
+    region,
+    synoptic: teks(obj.synoptic),
+    valid_from: teks(obj.valid_from),
+    valid_until: teks(obj.valid_until),
+    time_zone: teks(obj.time_zone) ?? teks(obj.timezone),
+    warning,
+  };
+}
+
+/** warnings.json dataweb. null bila bentuknya tidak dikenali. */
+export function regionsFromWarningsJson(payload: unknown): PdgtRegion[] | null {
+  const root = rec(payload);
+  if (!root) return null;
+  const out: PdgtRegion[] = [];
+  for (const entry of Object.values(root)) {
+    const data = rec(rec(entry)?.data);
+    const warning = rec(data?.warning);
+    if (!data || !warning) continue;
+    const peta: Record<string, string[]> = {};
+    for (const [key, areas] of Object.entries(warning)) peta[key] = daftarTeks(areas);
+    const r = regionDari(data, peta);
+    if (r) out.push(r);
+  }
+  return out.length > 0 ? out : null;
+}
+
+/** Payload Nuxt halaman www (sudah dihidrasi). null bila tidak ada `regions`. */
+export function regionsFromNuxtPayload(root: unknown): PdgtRegion[] | null {
+  const data = rec(rec(root)?.data);
+  if (!data) return null;
+  for (const value of Object.values(data)) {
+    const regions = rec(value)?.regions;
+    if (!Array.isArray(regions)) continue;
+    const out: PdgtRegion[] = [];
+    for (const item of regions) {
+      const obj = rec(item);
+      if (!obj || !Array.isArray(obj.warnings)) continue;
+      const peta: Record<string, string[]> = {};
+      for (const w of obj.warnings) {
+        const key = teks(rec(w)?.key);
+        if (key) peta[key] = daftarTeks(rec(w)?.areas);
+      }
+      const r = regionDari(obj, peta);
+      if (r) out.push(r);
+    }
+    if (out.length > 0) return out;
+  }
+  return null;
+}
+
+function seksiWilayah(region: string): PdgtSection {
+  const n = region.toLowerCase().trim();
+  if (n === "aceh") return "aceh";
+  if (n === "indonesia") return "indonesia";
+  return "other";
+}
+
+/**
+ * Ubah daftar wilayah menjadi bentuk buletin. Masa berlaku dan sinoptik diambil
+ * dari wilayah Aceh (atau Indonesia bila Aceh tidak ada).
+ */
+export function parsedPdgtFromRegions(regions: PdgtRegion[]): ParsedPdgt {
+  const waters: ParsedPdgtWater[] = [];
+  for (const r of regions) {
+    const section = seksiWilayah(r.region);
+    for (const [key, areas] of Object.entries(r.warning)) {
+      const kat = KATEGORI_BMKG[key.toLowerCase()];
+      if (!kat) continue;
+      for (const nama of areas) {
+        waters.push({
+          nama,
+          wave_cat: kat.cat,
+          wave_min_m: kat.min,
+          wave_max_m: kat.max,
+          section,
+          kode: matchAcehPerairan(nama),
+        });
+      }
+    }
+  }
+  const acuan =
+    regions.find((r) => seksiWilayah(r.region) === "aceh") ??
+    regions.find((r) => seksiWilayah(r.region) === "indonesia") ??
+    null;
+  const valid_from = acuan ? waktuZonaKeIso(acuan.valid_from, acuan.time_zone) : null;
+  return {
+    valid_from,
+    valid_to: acuan ? waktuZonaKeIso(acuan.valid_until, acuan.time_zone) : null,
+    issued: valid_from,
+    no_surat: null,
+    sinoptik: acuan?.synoptic ?? null,
+    waters,
+  };
+}

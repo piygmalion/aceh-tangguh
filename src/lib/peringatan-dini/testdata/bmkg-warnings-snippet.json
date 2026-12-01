@@ -1,0 +1,66 @@
+{
+ "Banten": {
+  "data": {
+   "region": "Banten",
+   "synoptic": "Pola angin di wilayah Banten bergerak dari arah Selatan - Barat.",
+   "valid_from": "2026-12-01T07:00",
+   "valid_until": "2026-12-04T07:00",
+   "time_zone": "WIB",
+   "tinggi_on_second_post": false,
+   "warning": {
+    "sedang": [
+     "Selat Sunda Barat Pandeglang",
+     "Perairan Selatan Pandeglang"
+    ],
+    "tinggi": [],
+    "sangat_tinggi": [],
+    "ekstrem": []
+   }
+  },
+  "pdf": "banten.pdf"
+ },
+ "Aceh": {
+  "data": {
+   "region": "Aceh",
+   "synoptic": "Pola angin umumnya bergerak dari Barat Laut hingga Timur Laut dengan kecepatan angin berkisar 06-22 knot.",
+   "valid_from": "2026-12-01T07:00",
+   "valid_until": "2026-12-04T07:00",
+   "time_zone": "WIB",
+   "tinggi_on_second_post": false,
+   "warning": {
+    "sedang": [
+     "Perairan Aceh Besar - Meulaboh",
+     "Perairan Selatan Simeulue"
+    ],
+    "tinggi": [],
+    "sangat_tinggi": [],
+    "ekstrem": []
+   }
+  },
+  "pdf": "aceh.pdf"
+ },
+ "Indonesia": {
+  "data": {
+   "region": "Indonesia",
+   "synoptic": "Bibit Siklon Tropis 90S di Samudra Hindia barat Bengkulu memicu peningkatan kecepatan angin dan tinggi gelombang.",
+   "valid_from": "2026-12-01T07:00",
+   "valid_until": "2026-12-04T07:00",
+   "time_zone": "WIB",
+   "tinggi_on_second_post": false,
+   "warning": {
+    "sedang": [
+     "Selat Malaka bagian utara",
+     "Samudra Hindia barat Aceh",
+     "Samudra Hindia barat Kep. Nias",
+     "Laut Jawa bagian timur"
+    ],
+    "tinggi": [
+     "Samudra Pasifik utara Maluku"
+    ],
+    "sangat_tinggi": [],
+    "ekstrem": []
+   }
+  },
+  "pdf": "indonesia.pdf"
+ }
+}

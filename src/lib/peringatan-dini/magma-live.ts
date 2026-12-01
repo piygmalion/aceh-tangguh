@@ -8,7 +8,9 @@ import {
   cardFromMagmaRaws,
   extractMarkersGempa,
   magmaRawsFromPublicPayload,
+  magmaVolcanoesFromMapsPayload,
   mergeMagmaRaws,
+  type MagmaVolcano,
   type MagmaLiveCard,
   type MagmaRaw,
 } from "./magma-parse";
@@ -163,6 +165,30 @@ async function readOptionalList(fetchImpl: typeof fetch): Promise<MagmaRaw[]> {
 function reasonPart(label: "maps" | "vsi" | "home" | "vsi-home", code: string): string | null {
   if (!REASON_CODE.test(code)) return null;
   return `${label}:${code}`;
+}
+
+/**
+ * All volcanoes from the maps JSON (`data.volcanoes`). Tries magma.esdm.go.id,
+ * then vsi. Throws with the reason per host when neither gives a volcano list.
+ */
+export async function fetchMagmaVolcanoRows(
+  fetchImpl: typeof fetch = fetch,
+): Promise<MagmaVolcano[]> {
+  const parts: string[] = [];
+  const sources = [
+    ["maps", MAGMA_MAPS_URLS[0]],
+    ["vsi", MAGMA_MAPS_URLS[1]],
+  ] as const;
+  for (const [label, url] of sources) {
+    try {
+      const list = magmaVolcanoesFromMapsPayload(await fetchMagmaJson(url, fetchImpl));
+      if (list && list.length > 0) return list;
+      parts.push(`${label}:${list ? "empty" : "no_volcanoes"}`);
+    } catch (err) {
+      parts.push(`${label}:${codeFromThrown(err)}`);
+    }
+  }
+  throw new Error(`magmaVolcanoes: daftar gunung api MAGMA tidak terbaca (${parts.join(", ")})`);
 }
 
 export async function fetchMagmaQuakeRaws(

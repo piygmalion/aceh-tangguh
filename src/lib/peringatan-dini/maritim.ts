@@ -8,11 +8,17 @@ import {
 } from "@/lib/peringatan-dini-types";
 import { createServerClient, createServiceClient } from "@/lib/supabase/server";
 import type { Json } from "@/lib/supabase/types";
+import { parseNuxtData } from "@/lib/maritime-www";
+import { ringkasHalaman } from "@/lib/sumber-diagnosa";
 import {
+  BMKG_WARNINGS_JSON_URL,
   buildMaritimCardFromWaters,
   filterAcehBulletinWaters,
+  parsedPdgtFromRegions,
   parsePdgtBulletin,
   PDGT_NASIONAL_URL,
+  regionsFromNuxtPayload,
+  regionsFromWarningsJson,
   unavailableMaritimCard,
   type ParsedPdgt,
   type ParsedPdgtWater,
@@ -20,11 +26,6 @@ import {
 
 const UA =
   "AcehTangguh/0.1 (+https://github.com/piygmalion/aceh-tangguh; BMKG Maritim PDGT)";
-
-const WARNING_JSON_CANDIDATES = [
-  "https://maritim.bmkg.go.id/marine2026-data/warning/latest.json",
-  "https://maritim.bmkg.go.id/marine2026-data/warning/gelombang.json",
-] as const;
 
 export type MaritimeWarningRefresh = {
   ok: boolean;
@@ -84,34 +85,56 @@ async function fetchText(
   url: string,
   accept: string,
   timeoutMs: number,
-): Promise<{ ok: boolean; status: number; text: string }> {
+): Promise<{ ok: boolean; status: number; text: string; contentType: string | null }> {
   const res = await fetch(url, {
     headers: { Accept: accept, "User-Agent": UA },
     signal: AbortSignal.timeout(timeoutMs),
     cache: "no-store",
   });
   const text = await res.text();
-  return { ok: res.ok, status: res.status, text };
+  return { ok: res.ok, status: res.status, text, contentType: res.headers.get("content-type") };
 }
 
-async function tryWarningJson(): Promise<ParsedPdgt | null> {
-  for (const url of WARNING_JSON_CANDIDATES) {
-    try {
-      const res = await fetchText(url, "application/json", 8_000);
-      if (!res.ok) continue;
-      const data = JSON.parse(res.text) as unknown;
-      if (!data || typeof data !== "object") continue;
-      const blob = JSON.stringify(data);
-      if (blob.length < 8) continue;
-      const parsed = parsePdgtBulletin(blob);
-      if (filterAcehBulletinWaters(parsed).length > 0 || parsed.waters.length > 0) {
-        return parsed;
-      }
-    } catch {
-      continue;
+/**
+ * JSON peringatan dataweb BMKG (sumber yang dibaca halaman www). Mengembalikan
+ * null dengan catatan alasan bila tidak terbaca, supaya halaman www dicoba.
+ */
+async function tryWarningsJson(catatan: string[]): Promise<ParsedPdgt | null> {
+  try {
+    const res = await fetchText(BMKG_WARNINGS_JSON_URL, "application/json", 10_000);
+    if (!res.ok) {
+      catatan.push(`dataweb ${res.status}`);
+      return null;
     }
+    const regions = regionsFromWarningsJson(JSON.parse(res.text) as unknown);
+    if (!regions) {
+      catatan.push(`dataweb format tidak dikenali (${ringkasHalaman(res)})`);
+      return null;
+    }
+    return parsedPdgtFromRegions(regions);
+  } catch (err) {
+    catatan.push(`dataweb ${err instanceof Error ? err.message : "gagal"}`);
+    return null;
   }
-  return null;
+}
+
+/** Halaman www: payload Nuxt dulu, lalu buletin teks lama. */
+async function tryPdgtPage(catatan: string[]): Promise<ParsedPdgt> {
+  const page = await fetchText(PDGT_NASIONAL_URL, "text/html,text/markdown;q=0.9", 15_000);
+  if (!page.ok || !page.text.trim()) {
+    throw new Error(`PDGT ${page.status} (${ringkasHalaman(page)}; ${catatan.join("; ")})`);
+  }
+  const regions = regionsFromNuxtPayload(parseNuxtData(page.text));
+  if (regions) return parsedPdgtFromRegions(regions);
+  const parsed = parsePdgtBulletin(page.text);
+  // Halaman tanpa perairan, masa berlaku, maupun nomor surat bukan buletin
+  // (misalnya tantangan Cloudflare dengan status 200). Jangan hapus peringatan lama.
+  if (parsed.waters.length === 0 && !parsed.valid_from && !parsed.no_surat) {
+    throw new Error(
+      `PDGT tidak terbaca: halaman bukan buletin (${ringkasHalaman(page)}; ${catatan.join("; ")})`,
+    );
+  }
+  return parsed;
 }
 
 export async function refreshMaritimeWarnings(): Promise<MaritimeWarningRefresh> {
@@ -142,20 +165,12 @@ export async function refreshMaritimeWarnings(): Promise<MaritimeWarningRefresh>
   };
 
   try {
-    let parsed = await tryWarningJson();
-    let source = "warning-json";
+    const catatan: string[] = [];
+    let parsed = await tryWarningsJson(catatan);
+    let source = BMKG_WARNINGS_JSON_URL;
     if (!parsed) {
-      const page = await fetchText(PDGT_NASIONAL_URL, "text/html,text/markdown;q=0.9", 15_000);
-      if (!page.ok || !page.text.trim()) {
-        throw new Error(`PDGT ${page.status}`);
-      }
-      parsed = parsePdgtBulletin(page.text);
+      parsed = await tryPdgtPage(catatan);
       source = PDGT_NASIONAL_URL;
-      // Halaman tanpa perairan, masa berlaku, maupun nomor surat bukan buletin
-      // (misalnya tantangan Cloudflare dengan status 200). Jangan hapus peringatan lama.
-      if (parsed.waters.length === 0 && !parsed.valid_from && !parsed.no_surat) {
-        throw new Error("PDGT tidak terbaca: halaman bukan buletin");
-      }
     }
 
     const waters = filterAcehBulletinWaters(parsed);

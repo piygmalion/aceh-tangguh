@@ -229,22 +229,58 @@ describe("SiPongi titik panas (opsroom indoHotspot)", () => {
 
 // ---------------------------------------------------------------------------
 describe("MAGMA gunung api (magma.esdm.go.id)", () => {
-  it("beranda tanpa daftar gunung api: gagal, bukan kosong", async () => {
+  const MAPS = "magma.esdm.go.id/_api/home/maps";
+  const VSI = "vsi.esdm.go.id/data/api/public/home/maps";
+  const titik = () =>
+    (keadaan.db.overlay_live_features ?? []).filter((b) => b.layer_key === "magmaVolcanoes");
+
+  it("JSON peta: hanya gunung api Aceh yang disimpan, dengan status level", async () => {
+    const { refreshOverlayLive } = await overlayLive();
+    siapkan({ db: { overlay_live_features: [barisLama("magmaVolcanoes", "magma")] } });
+    fetchPalsu([{ cocok: MAPS, body: fixture("src/lib/peringatan-dini/testdata/magma-maps-volcanoes.json") }]);
+    const r = await refreshOverlayLive("magmaVolcanoes");
+    assert.equal(r.ok, true, r.error);
+    assert.equal(r.count, 3);
+    const judul = titik().map((b) => String((b.properties as { title?: string }).title)).sort();
+    assert.deepEqual(judul, ["Gunung Bur Ni Telong", "Gunung Peut Sague", "Gunung Seulawah Agam"]);
+    assert.ok(titik().every((b) => (b.properties as { status?: string }).status === "Level I (Normal)"));
+  });
+
+  it("magma.esdm.go.id diblokir: memakai vsi", async () => {
+    const { refreshOverlayLive } = await overlayLive();
+    siapkan();
+    fetchPalsu([
+      { cocok: MAPS, ...tantangan403 },
+      { cocok: VSI, body: fixture("src/lib/peringatan-dini/testdata/magma-maps-volcanoes.json") },
+    ]);
+    const r = await refreshOverlayLive("magmaVolcanoes");
+    assert.equal(r.ok, true, r.error);
+    assert.equal(r.count, 3);
+  });
+
+  it("JSON tanpa daftar gunung api: gagal, titik lama tetap", async () => {
     const { refreshOverlayLive } = await overlayLive();
     siapkan({ db: { overlay_live_features: [barisLama("magmaVolcanoes", "magma")] } });
     fetchPalsu([
-      { cocok: "magma.esdm.go.id/", body: fixture("src/lib/peringatan-dini/testdata/magma-homepage-snippet.html") },
+      { cocok: MAPS, body: { success: true, data: { earthquake: [] } } },
+      { cocok: VSI, body: { success: true, data: { earthquake: [] } } },
     ]);
     const r = await refreshOverlayLive("magmaVolcanoes");
     assert.equal(r.ok, false);
+    assert.match(String(r.error), /maps:no_volcanoes/);
     assert.equal(keadaan.db.overlay_live_features.length, 1);
   });
 
-  it("tantangan Cloudflare: gagal", async () => {
+  it("tantangan Cloudflare di kedua host: gagal", async () => {
     const { refreshOverlayLive } = await overlayLive();
     siapkan();
-    fetchPalsu([{ cocok: "magma.esdm.go.id/", ...tantangan403 }]);
-    assert.equal((await refreshOverlayLive("magmaVolcanoes")).ok, false);
+    fetchPalsu([
+      { cocok: MAPS, ...tantangan403 },
+      { cocok: VSI, ...tantangan403 },
+    ]);
+    const r = await refreshOverlayLive("magmaVolcanoes");
+    assert.equal(r.ok, false);
+    assert.match(String(r.error), /upstream_403/);
   });
 });
 
@@ -338,13 +374,63 @@ describe("Tatonas hidrologi (dt_data bertanda tangan)", () => {
 // ---------------------------------------------------------------------------
 describe("BMKG peringatan gelombang tinggi (PDGT)", () => {
   const maritim = () => import(urlModul("src/lib/peringatan-dini/maritim.ts"));
-  const HALAMAN = "www.bmkg.go.id/cuaca/maritim/peringatan-gelombang-tinggi";
+  const HALAMAN = "www.bmkg.go.id/peringatan-dini/gelombang-tinggi";
+  const DATAWEB = "dataweb.bmkg.go.id/maritim/fisp/api/warning/warnings.json";
+  const KODE_ACEH = ["M.01", "M.03", "P.A.05", "P.A.08"];
+  const kodeTersimpan = () =>
+    baris()
+      .filter((b) => b.external_id !== "__status__")
+      .map((b) => String(b.kode))
+      .sort();
   const baris = () => keadaan.db.maritime_warning_cache ?? [];
   const status = () => baris().find((b) => b.external_id === "__status__");
   const lama = () => ({
     maritime_warning_cache: [
       { external_id: "lama:m-01", kode: "M.01", nama: "Selat Malaka bagian utara", wave_cat: "Sedang" },
     ],
+  });
+
+  it("JSON dataweb: menyimpan perairan Aceh saja, dengan masa berlaku", async () => {
+    const { refreshMaritimeWarnings } = await maritim();
+    siapkan({ db: lama() });
+    fetchPalsu([{ cocok: DATAWEB, body: fixture("src/lib/peringatan-dini/testdata/bmkg-warnings-snippet.json") }]);
+    const r = await refreshMaritimeWarnings();
+    assert.equal(r.ok, true, r.error);
+    assert.deepEqual(kodeTersimpan(), KODE_ACEH);
+    assert.ok(!baris().some((b) => b.external_id === "lama:m-01"), "baris lama tidak diganti");
+    const m03 = baris().find((b) => b.kode === "M.03");
+    assert.equal(m03?.wave_cat, "Sedang");
+    assert.equal(m03?.valid_from, "2026-12-01T07:00:00+07:00");
+    assert.equal(m03?.valid_to, "2026-12-04T07:00:00+07:00");
+  });
+
+  it("dataweb diblokir: membaca payload Nuxt halaman www", async () => {
+    const { refreshMaritimeWarnings } = await maritim();
+    siapkan({ db: lama() });
+    fetchPalsu([
+      { cocok: DATAWEB, ...tantangan403 },
+      { cocok: HALAMAN, body: fixture("src/lib/peringatan-dini/testdata/pdgt-www-nuxt-snippet.html") },
+    ]);
+    const r = await refreshMaritimeWarnings();
+    assert.equal(r.ok, true, r.error);
+    assert.deepEqual(kodeTersimpan(), KODE_ACEH);
+  });
+
+  it("tidak ada peringatan untuk Aceh: sukses dengan 0 perairan, baris lama dihapus", async () => {
+    const { refreshMaritimeWarnings } = await maritim();
+    siapkan({ db: lama() });
+    const data = JSON.parse(fixture("src/lib/peringatan-dini/testdata/bmkg-warnings-snippet.json")) as Record<
+      string,
+      { data: { warning: Record<string, string[]> } }
+    >;
+    delete data.Aceh;
+    data.Indonesia.data.warning.sedang = ["Laut Jawa bagian timur"];
+    fetchPalsu([{ cocok: DATAWEB, body: data }]);
+    const r = await refreshMaritimeWarnings();
+    assert.equal(r.ok, true, r.error);
+    assert.equal(r.count, 0);
+    assert.deepEqual(kodeTersimpan(), []);
+    assert.equal((status()?.payload as { ok: boolean }).ok, true);
   });
 
   it("membaca buletin dari halaman www (JSON maritim diblokir) dan menyimpan perairan Aceh", async () => {

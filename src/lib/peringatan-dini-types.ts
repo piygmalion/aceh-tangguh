@@ -113,8 +113,8 @@ export const MAGMA_VSI_HOME = "https://magma.vsi.esdm.go.id/";
 export const SIPONGI_PETA = "https://sipongi.gakkum.kehutanan.go.id/peta";
 export const SIPONGI_OPSROOM = "https://opsroom.sipongidata.my.id";
 export const CUACA_HREF = "#cuaca";
-export const PDGT_NASIONAL_URL =
-  "https://www.bmkg.go.id/cuaca/maritim/peringatan-gelombang-tinggi";
+/** Halaman PDGT nasional. Alamat lama /cuaca/maritim/peringatan-gelombang-tinggi dialihkan ke sini. */
+export const PDGT_NASIONAL_URL = "https://www.bmkg.go.id/peringatan-dini/gelombang-tinggi";
 export const MARITIM_MAP_HREF = "/peta?overlays=maritimeWaters";
 export const MARITIME_WARNING_STATUS_ID = "__status__";
 

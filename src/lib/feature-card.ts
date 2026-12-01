@@ -405,8 +405,8 @@ const LAYER_CATALOG: Record<string, LayerCatalog> = {
     categoryKey: "categoryMagmaVolcanoes",
     layerLabel: "Gunung api",
     fields: [
-      field("magnitudo", "Magnitudo", ["magnitude", "status"], "optional", "detail"),
-      field("kedalaman", "Kedalaman", ["depth"], "optional", "detail"),
+      field("statusOperasional", "Status", ["status_label", "status"], "optional", "detail"),
+      field("elevasi", "Elevasi (m)", ["elevasi_m"], "optional", "detail"),
       field("updatedAt", "Diperbarui", UPDATED_ALIASES, "optional", "updated"),
     ],
   },
