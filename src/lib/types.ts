@@ -64,7 +64,8 @@ export type OverlayLayerKey =
   | "inariskBahayaLongsor"
   | "inariskBahayaBanjir"
   | "inariskBahayaKarhutla"
-  | "inariskBahayaGunungApi";
+  | "inariskBahayaGunungApi"
+  | "wilayahSungai";
 
 export type ReportTopic =
   | "banjir"

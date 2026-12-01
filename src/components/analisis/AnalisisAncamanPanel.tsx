@@ -12,6 +12,7 @@ import {
 import type { ProyeksiDampak, ProyeksiRange } from "@/lib/proyeksi-dampak";
 import { fetchKrb } from "@/lib/krb-by-kab";
 import type { KejadianAnalisisPayload } from "@/lib/kejadian-analisis";
+import { formatJutaRupiah, paparanFor, type PaparanPayload } from "@/lib/paparan-inarisk";
 import { fetchPublicApi } from "@/lib/preview/public-api";
 import { qk } from "@/lib/qk";
 import { kelasFill } from "@/lib/chart-colors";
@@ -51,6 +52,75 @@ async function fetchIrbi(): Promise<IrbiPayload> {
   const res = await fetchPublicApi("/api/irbi");
   if (!res.ok) throw new Error("irbi");
   return res.json();
+}
+
+async function fetchPaparan(): Promise<PaparanPayload> {
+  const res = await fetchPublicApi("/api/paparan");
+  if (!res.ok) throw new Error("paparan");
+  return res.json();
+}
+
+function PaparanBlock({
+  payload,
+  kab,
+  ancaman,
+  locale,
+}: {
+  payload: PaparanPayload | undefined;
+  kab: string;
+  ancaman: string;
+  locale: string;
+}) {
+  const t = useTranslations("analisisData");
+  if (!payload) return null;
+  const row = paparanFor(payload, kab, ancaman);
+  const loc = locale === "en" ? "en-US" : "id-ID";
+  const rupiahLocale = locale === "en" ? "en" : "id";
+  const num = (n: number) => n.toLocaleString(loc, { maximumFractionDigits: 0 });
+  return (
+    <div
+      className="flex flex-col gap-1 border-t border-[var(--glass-border)] pt-2 text-sm"
+      data-analisis-ancaman="paparan"
+    >
+      <div className={cn("text-[var(--text-dim)]", TYPE_KICKER_CLASS)}>{t("paparanTitle")}</div>
+      {row ? (
+        <>
+          <div>
+            {t("paparanJiwa")}:{" "}
+            <span className="font-semibold tabular-nums" data-analisis-ancaman="paparan-jiwa">
+              {num(row.jiwa_terpapar)}
+            </span>
+          </div>
+          <div>
+            {t("paparanLuas")}: <span className="tabular-nums">{num(row.luas_risiko_ha)} ha</span>
+          </div>
+          <div>
+            {t("paparanKerugianFisik")}:{" "}
+            <span className="tabular-nums">
+              {formatJutaRupiah(row.kerugian_fisik_juta_rp, rupiahLocale)}
+            </span>
+          </div>
+          <div>
+            {t("paparanKerugianEkonomi")}:{" "}
+            <span className="tabular-nums">
+              {formatJutaRupiah(row.kerugian_ekonomi_juta_rp, rupiahLocale)}
+            </span>
+          </div>
+          {row.kerusakan_lingkungan_ha > 0 ? (
+            <div>
+              {t("paparanLingkungan")}:{" "}
+              <span className="tabular-nums">{num(row.kerusakan_lingkungan_ha)} ha</span>
+            </div>
+          ) : null}
+        </>
+      ) : (
+        <p className="text-[var(--text-dim)]">{t("paparanMissing")}</p>
+      )}
+      <p className={cn("text-[var(--text-dim)]", TYPE_FLOOR_CLASS)} data-analisis-ancaman="paparan-note">
+        {t("paparanNote", { snapshot: payload.metadata.snapshot ?? "" })}
+      </p>
+    </div>
+  );
 }
 
 function KelasChip({ kelas }: { kelas: string }) {
@@ -215,6 +285,11 @@ export function AnalisisAncamanPanel({
     queryKey: qk.krb,
     queryFn: () => fetchKrb(),
     staleTime: 60_000,
+  });
+  const { data: paparan } = useQuery({
+    queryKey: qk.paparan,
+    queryFn: fetchPaparan,
+    staleTime: 3_600_000,
   });
 
   const localQs = useMemo(
@@ -386,6 +461,7 @@ export function AnalisisAncamanPanel({
                 ) : null}
               </div>
             ) : null}
+            <PaparanBlock payload={paparan} kab={kab} ancaman={ancaman} locale={locale} />
             {result.kawasan.length > 0 ? (
               <ul className="flex flex-col gap-1 text-sm">
                 <li className="text-[var(--text-dim)]">{t("kawasanTitle")}</li>

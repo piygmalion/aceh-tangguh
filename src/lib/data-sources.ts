@@ -65,6 +65,19 @@ export const DATA_SOURCES: DataSourceEntry[] = [
     href: "https://docs.google.com/spreadsheets/d/1aKKoxhsrSil2K9dq2ioIfzD5o44f8nFGBLJjJsFX3w8",
   },
   {
+    id: "inarisk-fasyankes",
+    titleId: "InaRISK — puskesmas dan rumah sakit Aceh",
+    titleEn: "InaRISK — Aceh community health centres and hospitals",
+    source:
+      "BNPB InaRISK API (pcode 11): puskesmas dan rumah sakit. Snapshot di data/inarisk/ (scripts/import-inarisk-faskes.py).",
+    license: "Public InaRISK / BNPB data — attribute BNPB InaRISK.",
+    date: "2026-08-09 (310 titik baru; 98 sudah ada atau baris ganda; 7 dikarantina)",
+    format: "CSV → GeoJSON markers (facHealth, id INR-*)",
+    usedFor:
+      "Melengkapi Fasilitas kesehatan ke 23 kab/kota. Titik InaRISK tidak membawa status operasional atau tingkat kerusakan; titik FSK-* tidak diubah.",
+    href: "https://inarisk.bnpb.go.id/",
+  },
+  {
     id: "fasilitas-pendidikan",
     titleId: "Fasilitas pendidikan (sekolah terdampak)",
     titleEn: "Education facilities (affected schools)",
@@ -412,6 +425,31 @@ export const DATA_SOURCES: DataSourceEntry[] = [
     usedFor:
       "Geospasial fill overlays inariskBahaya*. Tile proxy remains for old URLs but the map does not request it.",
     href: "https://inarisk.bnpb.go.id/",
+  },
+  {
+    id: "inarisk-paparan",
+    titleId: "InaRISK — paparan risiko per kab/kota",
+    titleEn: "InaRISK — risk exposure by regency",
+    source:
+      "BNPB InaRISK API wilayah-vs-risiko (pcode 11): jiwa terpapar, luas risiko, potensi kerugian fisik/ekonomi, kerusakan lingkungan per jenis bencana. Snapshot data/inarisk/agregat_risiko.csv.",
+    license: "Public InaRISK / BNPB data — attribute BNPB InaRISK.",
+    date: "2026-08-09 (23 kab/kota × 11 jenis bencana; COVID-19 dan multi bahaya dibuang)",
+    format: "CSV → public/fixtures/paparan-inarisk.json (scripts/build-paparan-inarisk.py)",
+    usedFor:
+      "Analisis data — blok Paparan model InaRISK di panel Ancaman × riwayat. Angka potensi model, bukan korban atau dampak kejadian. Kerugian dalam juta rupiah.",
+    href: "https://inarisk.bnpb.go.id/",
+  },
+  {
+    id: "geoportal-wilayah-sungai",
+    titleId: "Geoportal Aceh — wilayah sungai (WS)",
+    titleEn: "Aceh Geoportal — river basin territories (WS)",
+    source:
+      "Geoportal Aceh Hosted/Wilayah_Sungai_Aceh FeatureServer layer 0 (diambil 3 September 2026), koordinat dibulatkan 5 desimal.",
+    license: "Public geodata Geoportal Aceh — attribute Geoportal Aceh.",
+    date: "2026-09-03 (8 wilayah sungai)",
+    format: "GeoJSON → public/fixtures/overlays/wilayah-sungai-aceh.geojson",
+    usedFor: "Geospasial overlay wilayahSungai (grup Hidrologi). Konteks hidrologi, bukan zona bahaya banjir.",
+    href: "https://geoportal.acehprov.go.id/server/rest/services/Hosted/Wilayah_Sungai_Aceh/FeatureServer/0",
   },
   {
     id: "inatews-sensors",

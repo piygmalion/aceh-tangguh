@@ -74,6 +74,7 @@ export const OVERLAY_LAYER_ICON_FILES: Record<OverlayLayerKey, string> = {
   inariskBahayaBanjir: "icon-banjir.png",
   inariskBahayaKarhutla: "icon-kebakaran-hutan-lahan.png",
   inariskBahayaGunungApi: "icon-lainnya.png",
+  wilayahSungai: "icon-banjir.png",
 };
 
 export function getOverlayLayerIconPath(key: OverlayLayerKey): string {

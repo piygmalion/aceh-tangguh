@@ -200,6 +200,13 @@ async function resolveStaticGet(input: string): Promise<Response> {
     >;
     return jsonResponse({ ...data, source: "fixture" });
   }
+  if (path === "/api/paparan") {
+    const data = (await fetchJson("/fixtures/paparan-inarisk.json")) as Record<
+      string,
+      unknown
+    >;
+    return jsonResponse({ ...data, source: "fixture" });
+  }
   if (path === "/api/krb") {
     const data = (await fetchJson("/fixtures/krb-aceh.json")) as KrbPayload;
     const filtered = filterKrb(data, {

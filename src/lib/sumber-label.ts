@@ -6,6 +6,9 @@ export const KEJADIAN_OPERASI_SOURCE = "kejadian_operasi";
 export const SIK_OPERASIONAL_SOURCE = "SIK operasional";
 export const KEJADIAN_OPERASIONAL_LABEL = "Kejadian operasional";
 export const OPERATIONAL_INCIDENTS_LABEL = "Operational incidents";
+/** Source token on facHealth points imported from InaRISK (DATA-29). */
+export const INARISK_BNPB_SOURCE = "inarisk_bnpb";
+export const INARISK_BNPB_LABEL = "InaRISK BNPB";
 
 export type SumberLocale = "id" | "en";
 
@@ -19,6 +22,7 @@ export function displaySumberEntry(value: string, locale?: string | null): strin
   if (value === SIK_ACEH_DB_SOURCE) {
     return loc === "en" ? BPBA_INCIDENT_DATA_LABEL : DATA_KEJADIAN_BPBA_LABEL;
   }
+  if (value === INARISK_BNPB_SOURCE) return INARISK_BNPB_LABEL;
   if (value === KEJADIAN_OPERASI_SOURCE || value === SIK_OPERASIONAL_SOURCE) {
     return loc === "en" ? OPERATIONAL_INCIDENTS_LABEL : KEJADIAN_OPERASIONAL_LABEL;
   }
