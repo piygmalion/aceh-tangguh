@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { FieldError, FieldGroup } from "@/components/ui/field";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { FormFieldRenderer } from "@/components/laporan/FormFieldRenderer";
 import { GpsCapture, type LokasiValue } from "@/components/laporan/GpsCapture";
@@ -31,6 +31,7 @@ export function ReportPenangananForm() {
     kontak_darurat: "",
   });
   const [jawaban, setJawaban] = useState<Record<string, unknown>>({});
+  const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
 
@@ -76,6 +77,7 @@ export function ReportPenangananForm() {
           rating_kepuasan: fieldValue("rating_kepuasan") as number | undefined,
           jawaban,
           addendum: jawaban.addendum as string | undefined,
+          consent: true,
         }),
       });
       const json = await res.json().catch(() => null);
@@ -128,11 +130,26 @@ export function ReportPenangananForm() {
             laporanTipe="penanganan"
             onChange={(k, v) => setJawaban((prev) => ({ ...prev, [k]: v }))}
           />
+          <Field
+            orientation="horizontal"
+            className="cursor-pointer items-start rounded-xl border border-input bg-background/30 p-4"
+          >
+            <input
+              id="penanganan-consent"
+              type="checkbox"
+              checked={consent}
+              onChange={(e) => setConsent(e.target.checked)}
+              className="mt-0.5 h-5 w-5 shrink-0 accent-primary"
+            />
+            <FieldLabel htmlFor="penanganan-consent" className="font-normal leading-relaxed text-muted-foreground">
+              {t("consent")}
+            </FieldLabel>
+          </Field>
           <div className="flex gap-2">
             <Button type="button" variant="outline" onClick={() => setStep(1)}>{t("back")}</Button>
             <Button
               type="button"
-              disabled={busy}
+              disabled={busy || !consent}
               onClick={submit}
               className="flex-1"
               data-icon={busy ? "inline-start" : undefined}

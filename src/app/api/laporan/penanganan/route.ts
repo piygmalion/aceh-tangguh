@@ -3,6 +3,7 @@ import { penangananSubmitSchema } from "@/lib/laporan/schemas";
 import { pesanValidasi } from "@/lib/laporan/api-error";
 import { LaporanConfigError, submitPenanganan } from "@/lib/laporan/service";
 import { guardPublicPost } from "@/lib/security/public-post";
+import { LokasiDiLuarAcehError } from "@/lib/laporan/crypto";
 import { validasiJawaban } from "@/lib/laporan/validasi-jawaban";
 import { getPenangananFields } from "@/lib/laporan/definitions";
 
@@ -41,7 +42,14 @@ export async function POST(req: NextRequest) {
         { status: 503 },
       );
     }
-    const message = err instanceof Error ? err.message : "Submit failed";
-    return NextResponse.json({ error: message }, { status: 400 });
+    if (err instanceof LokasiDiLuarAcehError) {
+      return NextResponse.json({ error: err.message }, { status: 400 });
+    }
+    // Galat Postgres mentah tidak dikirim ke warga (B10).
+    console.error("[laporan] gagal menyimpan", err instanceof Error ? err.message : err);
+    return NextResponse.json(
+      { error: "Laporan gagal disimpan. Coba lagi beberapa saat lagi, atau hubungi 112 bila darurat." },
+      { status: 500 },
+    );
   }
 }
