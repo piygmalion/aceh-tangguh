@@ -20,9 +20,12 @@ Job `quality` pada push `main` dan pada pull request:
 3. `npm run lint`
 4. `npm run typecheck`
 5. `npm test`
-6. `python3 scripts/check-marker-kab-pip.py --tolerance-m 20` dengan `continue-on-error: true` (report-only, bukan gerbang)
+6. pemeriksaan lokal `scripts/ci/` (pengulangan migrasi cron, fixture DIBI, kontrak kesegaran, anggaran `aceh-osm.pmtiles`)
+7. `npm run build`
+8. smoke Range ubin loopback (`scripts/ci/smoke-local-tiles.mjs`)
+9. `python3 scripts/check-marker-kab-pip.py --tolerance-m 20` dengan `continue-on-error: true` (report-only, bukan gerbang)
 
-`vercel.json` memakai framework Next.js, `installCommand` `npm ci`, `buildCommand` `npm run build`, region `sin1`. `npm run build` adalah `node scripts/run-next-build.mjs`. Quality tidak menjalankan perintah itu. Pratinjau Vercel bisa gagal saat Quality hijau.
+`vercel.json` memakai framework Next.js, `installCommand` `npm ci`, `buildCommand` `npm run build`, region `sin1`. `npm run build` adalah `node scripts/run-next-build.mjs`. Quality juga menjalankan perintah itu, tetapi tanpa env produksi, jadi pratinjau Vercel masih bisa gagal saat Quality hijau (env, region, atau batas bundel).
 
 Node produksi dan CI adalah 22, bukan 24: `.nvmrc` `22`, `package.json` `engines.node` `22.x`, dan `docs/vercel.md` bagian Node.js 22.x. Jangan mengubah `engines.node`.
 

@@ -28,6 +28,6 @@ npm run build
 
 `scripts/run-next-build.mjs` memanggil `next build` bila `STATIC_EXPORT` dan `GITHUB_PAGES` tidak disetel `1`. Jangan mengekspor `STATIC_EXPORT`, `GITHUB_PAGES`, atau `NEXT_PUBLIC_BASE_PATH` supaya build lulus.
 
-Job `quality` menjalankan `npm ci`, `npm run lint`, `npm run typecheck`, dan `npm test`. Job itu tidak menjalankan `npm run build`. Skill ini tetap menjalankan build. Langkah `python3 scripts/check-marker-kab-pip.py --tolerance-m 20` di CI `continue-on-error` dan bukan bagian skill ini.
+Job `quality` menjalankan `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, pemeriksaan `scripts/ci/`, `npm run build`, dan smoke ubin loopback. Skill ini tetap menjalankan build lokal supaya bukti ada sebelum push. Langkah `python3 scripts/check-marker-kab-pip.py --tolerance-m 20` di CI `continue-on-error` dan bukan bagian skill ini.
 
 Laporkan tiap perintah, kode keluar, dan kutipan kegagalan. Jangan menulis lulus untuk perintah yang tidak dijalankan. Empat perintah hijau bukan GO untuk merge atau deploy.
