@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireStaffApi } from "@/lib/auth/admin";
 import { canAccessModule, isDesaRole, scopeDesa } from "@/lib/sik/roles";
-import { authorizePkdAksi, type PkdAksi, type PkdTugasRef } from "@/lib/sik/pkd-access";
+import { authorizePkdAksi, authorizePkdEnsureTugas, type PkdAksi, type PkdTugasRef } from "@/lib/sik/pkd-access";
 import { hitungIndeksKetangguhan } from "@/lib/sik/pkd";
 import { rejectCrossOrigin } from "@/lib/security/origin";
 import { createServerClient } from "@/lib/supabase/server";
@@ -58,10 +58,23 @@ export async function POST(req: NextRequest) {
   const action = String(json.action ?? "");
 
   if (action === "ensure-tugas") {
-    const kode = isDesaRole(auth.profile)
+    const publicClient = createServerClient();
+    const kodeDiminta = isDesaRole(auth.profile)
       ? scopeDesa(auth.profile)
-      : String(json.kode_desa_kelurahan ?? "");
-    if (!kode) return NextResponse.json({ error: "kode desa required" }, { status: 400 });
+      : String(json.kode_desa_kelurahan ?? "").trim();
+    const desa =
+      publicClient && kodeDiminta
+        ? (
+            await publicClient
+              .from("profil_desa")
+              .select("nama, kabupaten, kode_kabupaten")
+              .eq("kode_desa_kelurahan", kodeDiminta)
+              .maybeSingle()
+          ).data
+        : null;
+    const decided = authorizePkdEnsureTugas(auth.profile, kodeDiminta, desa);
+    if (!decided.ok) return NextResponse.json({ error: decided.error }, { status: decided.status });
+    const kode = decided.kode;
     const year = Number(json.tahun ?? new Date().getFullYear());
     let { data: tahunRow } = await auth.supabase
       .from("pkd_tahun")
@@ -86,23 +99,14 @@ export async function POST(req: NextRequest) {
       .maybeSingle();
     if (existing.data) return NextResponse.json({ item: existing.data });
 
-    const publicClient = createServerClient();
-    const desa = publicClient
-      ? await publicClient
-          .from("profil_desa")
-          .select("nama, kabupaten, kode_kabupaten")
-          .eq("kode_desa_kelurahan", kode)
-          .maybeSingle()
-      : { data: null };
-
     const { data, error } = await auth.supabase
       .from("pkd_tugas")
       .insert({
         tahun_id: tahunRow.id,
         kode_desa_kelurahan: kode,
-        nama_desa: desa.data?.nama ?? auth.profile.desa,
-        kabupaten: desa.data?.kabupaten ?? auth.profile.kabupaten,
-        kode_kabupaten: desa.data?.kode_kabupaten ?? auth.profile.kodeKabupaten,
+        nama_desa: desa?.nama ?? auth.profile.desa,
+        kabupaten: desa?.kabupaten ?? auth.profile.kabupaten,
+        kode_kabupaten: desa?.kode_kabupaten ?? auth.profile.kodeKabupaten,
         status: "draft",
       })
       .select("*")

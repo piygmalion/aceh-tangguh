@@ -61,3 +61,36 @@ export function authorizePkdAksi(
   if (!PKD_STATUS_ASAL[aksi].includes(tugas.status)) return STATUS_SALAH;
   return { ok: true };
 }
+
+export type PkdDesaRef = {
+  nama?: string | null;
+  kabupaten?: string | null;
+  kode_kabupaten?: string | null;
+};
+
+export type PkdEnsureDecision =
+  | { ok: true; kode: string }
+  | { ok: false; status: 400 | 403 | 404; error: string };
+
+/**
+ * Siapa boleh membuat tugas PKD untuk desa mana (uji manual 1 Des 2026).
+ * Desa memakai kodenya sendiri. Peran lain wajib menyebut kode desa 10 digit yang ada di
+ * `profil_desa`; kab hanya untuk desa di kabnya. Kab tugas diambil dari baris desa,
+ * tidak pernah dari profil pembuat.
+ */
+export function authorizePkdEnsureTugas(
+  profile: AdminProfile | null,
+  kodeDiminta: string | null | undefined,
+  desa: PkdDesaRef | null,
+): PkdEnsureDecision {
+  if (isDesaRole(profile)) {
+    const kode = scopeDesa(profile);
+    return kode ? { ok: true, kode } : FORBIDDEN;
+  }
+  if (!isProvinsiOps(profile) && !isPenilaiPkd(profile) && !isKabScoped(profile)) return FORBIDDEN;
+  const kode = (kodeDiminta ?? "").trim();
+  if (!/^\d{10}$/.test(kode)) return { ok: false, status: 400, error: "kode desa harus 10 digit" };
+  if (!desa) return { ok: false, status: 404, error: "kode desa tidak dikenal" };
+  if (isKabScoped(profile) && !matchesKabScope(profile, desa)) return FORBIDDEN;
+  return { ok: true, kode };
+}
