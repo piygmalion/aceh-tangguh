@@ -713,6 +713,8 @@ export type RekapStatis = {
   sapras: number;
   kerugian_sapras_rp: number | null;
   lahan_ha: number | null;
+  /** Total semua kategori lahan (Ha), untuk DIBI. */
+  lahan_total_ha: number;
   toko: number;
   pabrik: number;
   kerugian_ekonomi_rp: number | null;
@@ -838,6 +840,7 @@ export function rekapStatis(rows: readonly DampakSnapshot[]): RekapStatis | null
     sapras: last.sapras,
     kerugian_sapras_rp: last.kerugian_sapras_rp ?? rolledKerugian.kerugian_sapras_rp,
     lahan_ha: last.lahan_ha,
+    lahan_total_ha: totalLahanHa(last),
     toko: last.toko,
     pabrik: last.pabrik,
     kerugian_ekonomi_rp: last.kerugian_ekonomi_rp ?? rolledKerugian.kerugian_ekonomi_rp,
@@ -906,8 +909,7 @@ export function rekapStatis(rows: readonly DampakSnapshot[]): RekapStatis | null
 export function dampakToAmbang(row: DampakSnapshot): DampakAmbangInput {
   const matrix = row.korban_terpilah;
   const totals = matrix ? totalsFromKorbanTerpilah(matrix) : null;
-  const lahan =
-    row.lahan_ha == null || Number.isNaN(Number(row.lahan_ha)) ? 0 : Number(row.lahan_ha);
+  const lahan = totalLahanHa(row);
   return {
     meninggal: totals ? Math.max(row.meninggal, totals.meninggal) : row.meninggal,
     luka: lukaTotal(row),
@@ -949,6 +951,17 @@ export function deskripsiPlaceholder(kodeJenis: number | null | undefined): stri
 
 function unitSum(...vals: Array<number | null | undefined>): number {
   return vals.reduce<number>((acc, v) => acc + (Number(v) || 0), 0);
+}
+
+/** Total semua kategori lahan terdampak (Ha). Kategori kosong dihitung 0. */
+export function totalLahanHa(row: {
+  sawah_ha?: number | null;
+  lahan_ha?: number | null;
+  kebun_ha?: number | null;
+  hutan_ha?: number | null;
+  kolam_ha?: number | null;
+}): number {
+  return unitSum(row.sawah_ha, row.lahan_ha, row.kebun_ha, row.hutan_ha, row.kolam_ha);
 }
 
 /** Isi kolom total dari matriks / rincian RB-RS-RR agar DIBI tetap baca field lama. */
@@ -1013,7 +1026,7 @@ export function rollupDampakFields(input: {
   pasar: number;
   toko: number;
   pabrik: number;
-  lahan_ha: number;
+  lahan_total_ha: number;
   sapras: number;
   kerugian_rinci: KerugianRinci;
   kerugian_ekonomi_rp: number | null;
@@ -1046,7 +1059,9 @@ export function rollupDampakFields(input: {
     pasar: unitSum(input.pasar_rb, input.pasar_rs, input.pasar_rr, input.pasar_terendam),
     toko: unitSum(input.toko_rb, input.toko_rs, input.toko_rr, input.toko_terendam),
     pabrik: unitSum(input.pabrik_rb, input.pabrik_rs, input.pabrik_rr, input.pabrik_terendam),
-    lahan_ha: unitSum(input.sawah_ha, input.lahan_ha, input.kebun_ha, input.hutan_ha, input.kolam_ha),
+    // lahan_ha adalah kategori "Lahan" dari form dan tidak ditimpa. Total semua lahan
+    // (sawah + lahan + kebun + hutan + kolam) disimpan terpisah untuk DIBI dan ambang.
+    lahan_total_ha: totalLahanHa(input),
     sapras: unitSum(input.jembatan_rb, input.jembatan_rs, input.jembatan_rr, input.jembatan_terendam),
     kerugian_rinci: rinci,
     kerugian_ekonomi_rp: kerugian.kerugian_ekonomi_rp || input.kerugian_ekonomi_rp || null,
