@@ -2,7 +2,13 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { isMaritimeCacheStale, outlookPeakWaveCat, pickCurrentSlot, waveCatFill } from "./maritime";
+import {
+  isMaritimeCacheStale,
+  outlookPeakWaveCat,
+  pickCurrentSlot,
+  shouldRefreshForecast,
+  waveCatFill,
+} from "./maritime";
 import { inariskExportImageUrl, webMercatorTileBbox } from "./inarisk-tiles";
 
 describe("BE-16 maritime cache read vs cron write", () => {
@@ -21,10 +27,10 @@ describe("BE-16 maritime cache read vs cron write", () => {
     );
     assert.match(loadFn, /readCachedForecast/);
     assert.equal(loadFn.includes("persistForecast"), false);
-    assert.equal(loadFn.includes("fetchForecastJson"), false);
+    assert.equal(loadFn.includes("fetchForecast("), false);
     const refreshFn = src.slice(src.indexOf("export async function refreshMaritimeForecasts"));
     assert.match(refreshFn, /persistForecast/);
-    assert.match(refreshFn, /fetchForecastJson/);
+    assert.match(refreshFn, /fetchForecast\(/);
     const perairan = readFileSync(
       join(process.cwd(), "src/app/api/overlay/maritime/perairan/route.ts"),
       "utf8",
@@ -103,5 +109,15 @@ describe("summarizeMaritimeFailures", () => {
     assert.equal(line.includes("\n"), false);
     assert.match(line, /^\[maritime-refresh\] 4\/30 kode gagal; 3x BMKG maritim <kode> 403; 1x BMKG maritim unreadable/);
     assert.match(line, /contoh: pelabuhan\/XA001, pelabuhan\/XA007, perairan\/P\.A\.06$/);
+  });
+});
+
+describe("jeda refresh prakiraan maritim", () => {
+  it("mengambil ulang hanya bila cache kosong atau berumur 3 jam lebih", () => {
+    const now = Date.parse("2026-12-01T12:00:00Z");
+    assert.equal(shouldRefreshForecast(null, now), true);
+    assert.equal(shouldRefreshForecast("bukan-tanggal", now), true);
+    assert.equal(shouldRefreshForecast("2026-12-01T10:00:00Z", now), false);
+    assert.equal(shouldRefreshForecast("2026-12-01T09:00:00Z", now), true);
   });
 });

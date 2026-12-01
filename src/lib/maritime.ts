@@ -5,9 +5,11 @@ import type { Feature, FeatureCollection, Geometry } from "geojson";
 import { ACEH_PERAIRAN_CODES } from "@/lib/overlay-layers";
 import { COLOR_TOKENS } from "@/lib/layer-colors";
 import { readMaritimeWarningIndex } from "@/lib/maritime-warning-index";
+import { parseWwwMaritimePage, wwwMaritimeUrl } from "@/lib/maritime-www";
 import { createServerClient, createServiceClient } from "@/lib/supabase/server";
 import type { Json } from "@/lib/supabase/types";
 
+/** Hanya metadata statis (fixture); prakiraan dibaca dari www.bmkg.go.id, lihat maritime-www.ts. */
 export const BMKG_MARINE_BASE = "https://maritim.bmkg.go.id/marine2026-data";
 const UA =
   "AcehTangguh/0.1 (+https://github.com/piygmalion/aceh-tangguh; BMKG Maritim)";
@@ -107,17 +109,25 @@ export function pickCurrentSlot(forecast: MaritimeForecast, now = Date.now()): M
   return upcoming ?? slots[0] ?? null;
 }
 
-async function fetchForecastJson(jenis: MaritimeJenis, kode: string): Promise<MaritimeForecast> {
-  const url = `${BMKG_MARINE_BASE}/${jenis}/${encodeURIComponent(kode)}.json`;
+/**
+ * Ambil prakiraan dari halaman publik www.bmkg.go.id/cuaca/maritim/... (lihat
+ * maritime-www.ts). marine2026-data di maritim.bmkg.go.id menjawab 403 Cloudflare
+ * challenge untuk IP server sejak 11 Nov 2026, sehingga tidak dicoba lagi.
+ */
+async function fetchForecast(jenis: MaritimeJenis, kode: string): Promise<MaritimeForecast> {
+  const url = wwwMaritimeUrl(jenis, kode);
   const res = await fetch(url, {
-    headers: { Accept: "application/json", "User-Agent": UA },
+    headers: { Accept: "text/html", "User-Agent": UA },
     signal: AbortSignal.timeout(20_000),
     cache: "no-store",
   });
-  if (!res.ok) throw new Error(`BMKG maritim ${jenis}/${kode} ${res.status}`);
-  const data = (await res.json()) as MaritimeForecast;
-  if (!data || typeof data !== "object") throw new Error("BMKG maritim unreadable");
-  return { ...data, code: data.code || kode };
+  if (!res.ok) {
+    const challenged = res.headers.get("cf-mitigated") === "challenge" ? " (Cloudflare challenge)" : "";
+    throw new Error(`BMKG maritim ${jenis}/${kode} ${res.status}${challenged}`);
+  }
+  const forecast = parseWwwMaritimePage(await res.text(), kode);
+  if (!forecast) throw new Error(`BMKG maritim ${jenis}/${kode} payload tidak terbaca`);
+  return forecast;
 }
 
 function summarize(forecast: MaritimeForecast, stale: boolean): MaritimeSlotSummary {
@@ -153,6 +163,36 @@ export function isMaritimeCacheStale(
   return Number.isFinite(ms) && ms < nowMs;
 }
 
+/**
+ * BMKG menerbitkan prakiraan maritim sekali sehari (12:00 UTC). Cron overlay berjalan
+ * tiap 15 menit; kode yang di-cache kurang dari 3 jam lalu tidak diambil ulang agar
+ * tidak membebani www.bmkg.go.id (±23 halaman per 3 jam, bukan per 15 menit).
+ */
+export const MARITIME_FORECAST_REFRESH_MS = 3 * 60 * 60 * 1000;
+/** Prakiraan dianggap usang bila tidak berhasil diperbarui selama 2 siklus refresh. */
+export const MARITIME_FORECAST_TTL_MS = 2 * MARITIME_FORECAST_REFRESH_MS;
+
+export function shouldRefreshForecast(
+  fetchedAt: string | null | undefined,
+  nowMs: number = Date.now(),
+): boolean {
+  if (!fetchedAt) return true;
+  const ms = Date.parse(fetchedAt);
+  return !Number.isFinite(ms) || nowMs - ms >= MARITIME_FORECAST_REFRESH_MS;
+}
+
+async function readForecastFetchedAt(): Promise<Map<string, string>> {
+  const client = createServiceClient();
+  const out = new Map<string, string>();
+  if (!client) return out;
+  const { data, error } = await client.from("maritime_forecast_cache").select("kode, fetched_at");
+  if (error || !data) return out;
+  for (const row of data) {
+    if (row.kode && row.fetched_at) out.set(String(row.kode), String(row.fetched_at));
+  }
+  return out;
+}
+
 async function persistForecast(jenis: MaritimeJenis, forecast: MaritimeForecast): Promise<void> {
   const client = createServiceClient();
   if (!client) return;
@@ -165,7 +205,7 @@ async function persistForecast(jenis: MaritimeJenis, forecast: MaritimeForecast)
     valid_to: forecast.valid_to ?? null,
     payload: forecast as unknown as Json,
     fetched_at: now.toISOString(),
-    expires_at: maritimeExpiresAt(now.getTime()),
+    expires_at: new Date(now.getTime() + MARITIME_FORECAST_TTL_MS).toISOString(),
   });
 }
 
@@ -219,6 +259,8 @@ export type MaritimeRefreshCode = {
   jenis: MaritimeJenis;
   kode: string;
   ok: boolean;
+  /** true bila cache masih segar dan BMKG tidak dihubungi pada run ini. */
+  skipped?: boolean;
 };
 
 export async function refreshMaritimeForecasts(): Promise<{
@@ -231,11 +273,16 @@ export async function refreshMaritimeForecasts(): Promise<{
     ...ACEH_PERAIRAN_CODES.map((kode) => ({ jenis: "perairan" as const, kode })),
     ...Array.from(ports).map((kode) => ({ jenis: "pelabuhan" as const, kode })),
   ];
+  const fetchedAt = await readForecastFetchedAt();
+  const nowMs = Date.now();
   const failures: string[] = [];
   const codes = await Promise.all(
     jobs.map(async ({ jenis, kode }): Promise<MaritimeRefreshCode> => {
+      if (!shouldRefreshForecast(fetchedAt.get(kode), nowMs)) {
+        return { jenis, kode, ok: true, skipped: true };
+      }
       try {
-        const forecast = await fetchForecastJson(jenis, kode);
+        const forecast = await fetchForecast(jenis, kode);
         await persistForecast(jenis, forecast);
         return { jenis, kode, ok: true };
       } catch (err) {
@@ -245,8 +292,8 @@ export async function refreshMaritimeForecasts(): Promise<{
     }),
   );
   if (failures.length > 0) {
-    // Satu baris per run, bukan satu error per kode: 403 BMKG sejak 11 Nov 2026
-    // menghasilkan ±800 error per jam dan menenggelamkan error lain di log Vercel.
+    // Satu baris per run, bukan satu error per kode, agar kegagalan BMKG tidak
+    // menenggelamkan error lain di log Vercel.
     console.error(summarizeMaritimeFailures(failures, jobs.length));
   }
   return {
