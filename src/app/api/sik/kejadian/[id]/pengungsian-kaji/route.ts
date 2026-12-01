@@ -4,17 +4,13 @@ import { matchesKabScope } from "@/lib/sik/roles";
 import { pengungsianKajiSchema } from "@/lib/sik/schemas";
 import { rejectCrossOrigin } from "@/lib/security/origin";
 import {
-  emptyKorbanTerpilah,
-  normalizeKorbanTerpilah,
   normalizePengungsiJiwa,
   normalizeRentanPengungsi,
-  rollupDampakFields,
   rollupPengungsiKeJuklak7,
   sumPengungsiJiwa,
-  totalsFromKorbanTerpilah,
 } from "@/lib/sik/juklak";
-import { refreshIsBencana } from "@/lib/sik/kejadian-write";
-import type { KejadianDampakRow, KejadianOperasiRow, PengungsianKajiRow } from "@/lib/sik/db-tables";
+import { recomputeIsBencana, simpanMengungsiKeDampak } from "@/lib/sik/kejadian-write";
+import type { KejadianOperasiRow, PengungsianKajiRow } from "@/lib/sik/db-tables";
 import type { Json } from "@/lib/supabase/json";
 
 export const dynamic = "force-dynamic";
@@ -119,53 +115,13 @@ export async function POST(
   );
   const mengungsiUmur = rollupPengungsiKeJuklak7(summed);
 
-  const { data: existingDampak } = await auth.supabase
-    .from("kejadian_dampak")
-    .select("*")
-    .eq("kejadian_id", params.id)
-    .eq("tanggal", tanggal)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  const current = (existingDampak as KejadianDampakRow | null) ?? null;
-  const matrix = current ? normalizeKorbanTerpilah(current.korban_terpilah) : emptyKorbanTerpilah();
-  matrix.mengungsi = mengungsiUmur;
-  const rolled = rollupDampakFields({
-    ...(current ?? {}),
-    korban_terpilah: matrix,
+  await simpanMengungsiKeDampak(auth.supabase, {
+    kejadianId: params.id,
+    tanggal,
+    mengungsiUmur,
+    userId: auth.profile.userId,
   });
-  const totals = totalsFromKorbanTerpilah(matrix);
-
-  if (current) {
-    await auth.supabase
-      .from("kejadian_dampak")
-      .update({
-        korban_terpilah: matrix as unknown as Json,
-        mengungsi: totals.mengungsi,
-        meninggal: rolled.meninggal,
-        hilang: rolled.hilang,
-        menderita: rolled.menderita,
-      })
-      .eq("id", current.id);
-  } else {
-    await auth.supabase.from("kejadian_dampak").insert({
-      kejadian_id: params.id,
-      tanggal,
-      korban_terpilah: matrix as unknown as Json,
-      mengungsi: totals.mengungsi,
-      created_by: auth.profile.userId,
-    });
-  }
-
-  const { data: latest } = await auth.supabase
-    .from("kejadian_dampak")
-    .select("*")
-    .eq("kejadian_id", params.id)
-    .order("tanggal", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  await refreshIsBencana(auth.supabase, header, (latest as KejadianDampakRow | null) ?? null);
+  await recomputeIsBencana(auth.supabase, params.id);
 
   return NextResponse.json({ item: data }, { status: 201 });
 }

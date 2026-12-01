@@ -30,7 +30,8 @@ export async function GET(
       .from("kejadian_dampak")
       .select("*")
       .eq("kejadian_id", params.id)
-      .order("tanggal", { ascending: true }),
+      .order("tanggal", { ascending: true })
+      .order("created_at", { ascending: true }),
     auth.supabase.from("pengungsian_kaji").select("*").eq("kejadian_id", params.id).order("tanggal"),
     auth.supabase
       .from("tempat_pengungsian")

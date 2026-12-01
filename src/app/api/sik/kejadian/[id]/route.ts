@@ -3,7 +3,7 @@ import { requireOpsApi } from "@/lib/auth/admin";
 import { authorizeKejadianDelete, matchesKabScope } from "@/lib/sik/roles";
 import { kejadianWizardSchema } from "@/lib/sik/schemas";
 import { rejectCrossOrigin } from "@/lib/security/origin";
-import { allocateKib, resolveTarikh } from "@/lib/sik/kejadian-write";
+import { allocateKib, recomputeIsBencana, resolveTarikh } from "@/lib/sik/kejadian-write";
 import { kibPerluAlokasiUlang, resolveKejadianKabWrite } from "@/lib/sik/kejadian-scope";
 import type { KejadianDampakRow, KejadianLokasiRow, KejadianOperasiRow } from "@/lib/sik/db-tables";
 
@@ -34,7 +34,8 @@ export async function GET(
       .from("kejadian_dampak")
       .select("*")
       .eq("kejadian_id", params.id)
-      .order("tanggal", { ascending: false }),
+      .order("tanggal", { ascending: false })
+      .order("created_at", { ascending: false }),
   ]);
 
   return NextResponse.json({
@@ -138,7 +139,15 @@ export async function PATCH(
     }
   }
 
-  return NextResponse.json({ item: data });
+  let item = data as KejadianOperasiRow;
+  if ("status_darurat" in header || "permintaan_bantuan_nasional" in header) {
+    // Status darurat dan permintaan bantuan nasional ikut menentukan ambang
+    // bencana, jadi is_bencana harus dihitung ulang saat keduanya berubah.
+    const isBencana = await recomputeIsBencana(auth.supabase, params.id);
+    if (isBencana !== null) item = { ...item, is_bencana: isBencana };
+  }
+
+  return NextResponse.json({ item });
 }
 
 export async function DELETE(
