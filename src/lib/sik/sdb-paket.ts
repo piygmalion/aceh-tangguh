@@ -124,6 +124,7 @@ export function bangunSdbPaket(input: {
         kebun_ha: rekap?.kebun_ha ?? null,
         hutan_ha: rekap?.hutan_ha ?? null,
         kolam_ha: rekap?.kolam_ha ?? null,
+        lahan_total_ha: rekap?.lahan_total_ha ?? null,
         kerugian_rinci: Object.fromEntries(
           (Object.keys(KERUGIAN_RINCI_LABEL) as Array<keyof typeof KERUGIAN_RINCI_LABEL>).map((k) => [
             k,

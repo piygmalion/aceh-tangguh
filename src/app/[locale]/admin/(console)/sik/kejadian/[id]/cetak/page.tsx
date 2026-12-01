@@ -3,6 +3,7 @@ import { canAccessModule } from "@/lib/sik/roles";
 import { createServerClient } from "@/lib/supabase/server";
 import { SikForbidden } from "@/components/sik/SikForbidden";
 import type { KejadianDampakRow, KejadianOperasiRow } from "@/lib/sik/db-tables";
+import { totalLahanHa } from "@/lib/sik/juklak";
 
 export default async function CetakKejadianPage({ params }: { params: { id: string } }) {
   const { profile, roleModules } = await requireStaffPage();
@@ -89,7 +90,7 @@ export default async function CetakKejadianPage({ params }: { params: { id: stri
           </section>
           <section className="mt-4 text-sm">
             <h2 className="font-semibold">4. Kerusakan sosial ekonomi</h2>
-            <p>Sawah {latest.sawah_ha ?? "—"} Ha · Lahan {latest.lahan_ha ?? "—"} Ha · Kebun {latest.kebun_ha ?? "—"} Ha · Hutan {latest.hutan_ha ?? "—"} Ha · Kolam {latest.kolam_ha ?? "—"} Ha</p>
+            <p>Sawah {latest.sawah_ha ?? "—"} Ha · Lahan {latest.lahan_ha ?? "—"} Ha · Kebun {latest.kebun_ha ?? "—"} Ha · Hutan {latest.hutan_ha ?? "—"} Ha · Kolam {latest.kolam_ha ?? "—"} Ha · Total {totalLahanHa(latest)} Ha</p>
             <p>Toko RB/RS/RR/terendam: {latest.toko_rb}/{latest.toko_rs}/{latest.toko_rr}/{latest.toko_terendam}</p>
             <p>Pabrik RB/RS/RR/terendam: {latest.pabrik_rb}/{latest.pabrik_rs}/{latest.pabrik_rr}/{latest.pabrik_terendam}</p>
           </section>

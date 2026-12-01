@@ -97,6 +97,8 @@ export type KejadianDampakRow = {
   sapras: number;
   kerugian_sapras_rp: number | null;
   lahan_ha: number | null;
+  /** Total semua kategori lahan (Ha), diisi server untuk DIBI. */
+  lahan_total_ha: number | null;
   toko: number;
   pabrik: number;
   kerugian_ekonomi_rp: number | null;
