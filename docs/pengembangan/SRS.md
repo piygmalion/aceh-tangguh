@@ -551,11 +551,12 @@ Sumber awal: bug hunt seluruh codebase 30 November 2026 (temuan yang direproduks
 | KF-PAN-1, KF-PAN-2 | Regex penyaring berjalan pada seluruh body sebelum dipotong 160 karakter, sehingga body sangat panjang memakan CPU lama per permintaan publik (P8-01) | High | `sanitizeUnknownQuery` di `src/lib/panduan/unknown.ts` memotong di akhir |
 | BTS-4 | Pemilahan "Aceh" untuk Tatonas dan gempa BMKG memakai bbox, sehingga titik di Langkat, Sumatera Utara ikut masuk (P5-04) | Medium | `isInsideAcehBbox` di `src/lib/peringatan-dini/aceh.ts` |
 | KF-DAT-2 | Filter `/api/krb?kabupaten=Pidie` ikut menghitung Pidie Jaya karena nama dicocokkan dengan `includes`; dipakai Tanggapi (P9-01) | Medium | `matchesKabupaten` di `src/lib/krb-filter.ts` |
+| KF-ING-1, KF-KEJ-7 | Calon yang sudah ditolak muncul lagi sebagai draf pada siklus cron berikutnya: setiap refresh menulis ulang `updated_at` baris overlay walau datanya sama, sehingga selalu "lebih baru" dari keputusan tolak (P5-03) | Medium | `persistLive` di `src/lib/overlay-live.ts` mengisi `updated_at` = waktu refresh; `decideDedup` di `src/lib/overlay-calon.ts` memakai nilai itu untuk `insert_after_tolak` |
 | KF-LAP-4 | Metadata video MP4/MOV belum dibuang (P4-06) | Low | Hanya gambar yang dibersihkan |
 
 ### 5.2 Belum dicek ulang
 
-Cacat berikut tidak lagi terlihat jelas di kode, tetapi belum dibuktikan tertutup dengan repro: BMKG sebagian gagal tercatat sebagai sepi sah (P5-01), calon yang sudah ditolak muncul lagi saat data overlay diperbarui (P5-03), validator LLM meloloskan angka korban di luar jendela 3 kata atau ditulis terbilang (P8-02), dan konteks live Tanggapi di server selalu "tertunda" karena URL relatif (P8-04).
+Cacat berikut tidak lagi terlihat jelas di kode, tetapi belum dibuktikan tertutup dengan repro: BMKG sebagian gagal tercatat sebagai sepi sah (P5-01), validator LLM meloloskan angka korban di luar jendela 3 kata atau ditulis terbilang (P8-02), dan konteks live Tanggapi di server selalu "tertunda" karena URL relatif (P8-04).
 
 ### 5.3 Tertutup sejak v0.3
 
@@ -597,4 +598,4 @@ Keputusan yang sudah diambil dan tidak perlu diangkat lagi: perlindungan kata sa
 | 0.1 | 30 November 2026 | Draf pertama as-built dari kode dan STATUS.md |
 | 0.2 | 30 November 2026 | Menetapkan target kinerja, ketersediaan (uptime, RTO, RPO), dan WCAG 2.1 AA; menambah §3.7 dari rencana akselerasi; `pg_cron` BE-78/BE-83 ditandai aktif; cron WhatsApp laporan dikeluarkan dari lingkup |
 | 0.3 | 30 November 2026 | Menambah §5 cacat terbuka dari bug hunt yang lolos uji silang; koreksi KF-LAP-4 (video belum dibersihkan metadatanya) |
-| 0.4 | 2 Desember 2026 | Menyelaraskan dengan PR #165–#203: penjadwalan `pg_cron` untuk Daily Brief dan GC media, RLS per modul dan kab, laporan transaksional dan karantina video, sumber BMKG maritim dan MAGMA baru, lapisan InaRISK dan wilayah sungai, uji RLS/E2E/cakupan di CI. Status §3.7 diperbarui. §5 dicek ulang ke kode: 6 cacat masih terbuka, 4 belum dicek ulang, sisanya tertutup. Rujukan berkas yang pindah ke `docs/riwayat/` dan `docs/agents/` diperbaiki |
+| 0.4 | 2 Desember 2026 | Menyelaraskan dengan PR #165–#203: penjadwalan `pg_cron` untuk Daily Brief dan GC media, RLS per modul dan kab, laporan transaksional dan karantina video, sumber BMKG maritim dan MAGMA baru, lapisan InaRISK dan wilayah sungai, uji RLS/E2E/cakupan di CI. Status §3.7 diperbarui. §5 dicek ulang ke kode: 7 cacat masih terbuka, 3 belum dicek ulang, sisanya tertutup. Rujukan berkas yang pindah ke `docs/riwayat/` dan `docs/agents/` diperbaiki |
