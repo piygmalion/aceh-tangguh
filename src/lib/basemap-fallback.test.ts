@@ -185,7 +185,7 @@ describe("BM-fallback owned PMTiles basemap", () => {
   it("reads attribution from the style source and keeps status layers above labels", () => {
     const viewport = read("src/components/map/MapViewport.tsx");
     const sheet = read("src/components/map/MapFeatureSheet.tsx");
-    assert.match(viewport, /addProtocol\("pmtiles"/);
+    assert.match(viewport, /ensurePmtilesProtocol\(\)/);
     assert.match(viewport, /statusOverlayBeforeId/);
     assert.match(viewport, /styleSourceAttributions\(mapStyle\)/);
     assert.match(viewport, /data-basemap-notice/);
@@ -197,5 +197,19 @@ describe("BM-fallback owned PMTiles basemap", () => {
     assert.doesNotMatch(sheet, /OpenStreetMap contributors/);
     const css = read("src/app/globals.css");
     assert.match(css, /\.map-stage \.maplibregl-canvas/);
+  });
+
+  it("registers the pmtiles protocol for every map that uses the Aceh basemap", () => {
+    const protocol = read("src/lib/pmtiles-protocol.ts");
+    assert.match(protocol, /addProtocol\("pmtiles"/);
+    for (const file of [
+      "src/components/map/MapViewport.tsx",
+      "src/components/laporan/LokasiMapPicker.tsx",
+      "src/components/analisis/AnalisisKabMap.tsx",
+    ]) {
+      const source = read(file);
+      assert.match(source, /getBasemapStyle/);
+      assert.match(source, /ensurePmtilesProtocol\(\)/, `${file} must register pmtiles://`);
+    }
   });
 });

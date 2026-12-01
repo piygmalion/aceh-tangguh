@@ -1,7 +1,6 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Protocol } from "pmtiles";
 import maplibregl from "maplibre-gl";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Map, {
@@ -26,6 +25,7 @@ import type {
   MarkerLayerKey,
   OverlayLayerKey,
 } from "@/lib/types";
+import { ensurePmtilesProtocol } from "@/lib/pmtiles-protocol";
 import { basemapCanvasColor, basemapOwnsVectorStyle, getBasemapStyle } from "@/lib/basemap";
 import { styleSourceAttributions } from "@/lib/map-sheet";
 import { basemapPmtilesUrl, overlayPmtilesUrl } from "@/lib/tiles-url";
@@ -168,14 +168,6 @@ const PMTILES_AREA: Partial<
     sourceLayer: "irbi",
   },
 };
-
-let pmtilesProtocolReady = false;
-function ensurePmtilesProtocol() {
-  if (pmtilesProtocolReady || typeof window === "undefined") return;
-  const protocol = new Protocol();
-  maplibregl.addProtocol("pmtiles", protocol.tile);
-  pmtilesProtocolReady = true;
-}
 
 ensurePmtilesProtocol();
 

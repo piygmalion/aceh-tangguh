@@ -8,6 +8,10 @@ import type { MapRef } from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { getBasemapStyle } from "@/lib/basemap";
+import { ensurePmtilesProtocol } from "@/lib/pmtiles-protocol";
+
+// Basemap memakai sumber pmtiles://; daftarkan protokolnya sebelum peta dibuat.
+ensurePmtilesProtocol();
 
 type Props = {
   latitude: number;

@@ -12,8 +12,12 @@ import type { KabupatenCount } from "@/lib/kejadian-analisis";
 import { fetchPublicApi } from "@/lib/preview/public-api";
 import { DEFAULT_VIEW } from "@/lib/types";
 import { getBasemapStyle } from "@/lib/basemap";
+import { ensurePmtilesProtocol } from "@/lib/pmtiles-protocol";
 import { TYPE_FLOOR_CLASS } from "@/lib/type-floor";
 import { cn } from "@/lib/utils";
+
+// Basemap memakai sumber pmtiles://; daftarkan protokolnya sebelum peta dibuat.
+ensurePmtilesProtocol();
 
 async function fetchBoundaries(): Promise<FeatureCollection> {
   const res = await fetchPublicApi("/api/boundaries");
