@@ -4,6 +4,7 @@ import {
   MEDIA_GC_MAX_AGE_MS,
   MEDIA_GC_PREFIXES,
   collectReferencedMediaPathsFromRows,
+  fetchAllJawaban,
   findOrphanMediaPaths,
   type StorageListItem,
 } from "@/lib/laporan/media-gc";
@@ -52,22 +53,23 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Supabase service role missing" }, { status: 503 });
   }
 
-  const [kejadianRes, penangananRes] = await Promise.all([
-    supabase.from("laporan_kejadian").select("jawaban_json"),
-    supabase.from("laporan_penanganan").select("jawaban_json"),
-  ]);
-
-  if (kejadianRes.error) {
-    return NextResponse.json({ error: kejadianRes.error.message }, { status: 502 });
+  // Semua baris wajib terbaca. PostgREST memotong di max_rows (1000 di Supabase), dan
+  // referensi yang terlewat berarti media laporan yang sah ikut terhapus.
+  let referenced: Set<string>;
+  try {
+    const [kejadianRows, penangananRows] = await Promise.all([
+      fetchAllJawaban((from, to) =>
+        supabase.from("laporan_kejadian").select("jawaban_json").order("id").range(from, to),
+      ),
+      fetchAllJawaban((from, to) =>
+        supabase.from("laporan_penanganan").select("jawaban_json").order("id").range(from, to),
+      ),
+    ]);
+    referenced = collectReferencedMediaPathsFromRows([...kejadianRows, ...penangananRows]);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    return NextResponse.json({ error: message }, { status: 502 });
   }
-  if (penangananRes.error) {
-    return NextResponse.json({ error: penangananRes.error.message }, { status: 502 });
-  }
-
-  const referenced = collectReferencedMediaPathsFromRows([
-    ...(kejadianRes.data ?? []),
-    ...(penangananRes.data ?? []),
-  ]);
 
   const listed: Array<{ prefix: string; items: StorageListItem[] }> = [];
   try {
