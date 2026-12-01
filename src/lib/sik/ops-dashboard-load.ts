@@ -284,10 +284,24 @@ export async function loadOpsDashboardView(
   if (access.rehab) {
     jobs.push(
       (async () => {
+        // rehab_monitoring dan rehab_penerima tidak punya kolom kabupaten; bagi
+        // admin kab keduanya dibatasi lewat rehab_kebutuhan milik kabnya (P2-08).
+        let kebutuhanIds: string[] = [];
+        if (kab) {
+          const scoped = await safeList(
+            applyKab(asQuery(from("rehab_kebutuhan").select("id")), kab).limit(500),
+          );
+          kebutuhanIds = scoped.map((row) => String(row.id ?? "")).filter(Boolean);
+        }
+        const viaKebutuhan = (query: CountQuery) => {
+          if (!kab) return query;
+          if (kebutuhanIds.length === 0) return query.eq("kebutuhan_id", "__none__");
+          return query.in("kebutuhan_id", kebutuhanIds);
+        };
         const [rehabKebutuhan, rehabMonitoring, rehabPenerima, rehabRows] = await Promise.all([
           safeCount(applyKab(asQuery(from("rehab_kebutuhan").select("id", { count: "exact", head: true })), kab)),
-          safeCount(applyKab(asQuery(from("rehab_monitoring").select("id", { count: "exact", head: true })), kab)),
-          safeCount(asQuery(from("rehab_penerima").select("id", { count: "exact", head: true }))),
+          safeCount(viaKebutuhan(asQuery(from("rehab_monitoring").select("id", { count: "exact", head: true })))),
+          safeCount(viaKebutuhan(asQuery(from("rehab_penerima").select("id", { count: "exact", head: true })))),
           safeList(
             applyKab(asQuery(from("rehab_kebutuhan").select("id, status, kabupaten, created_at")), kab)
               .order("created_at", { ascending: false })
