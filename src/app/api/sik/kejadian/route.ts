@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { kabScopeOrFilter } from "@/lib/sik/kab-scope";
 import { requireOpsApi, sanitizeSearch } from "@/lib/auth/admin";
 import { createServiceClient } from "@/lib/supabase/server";
-import { matchesKabScope, scopeKabupaten } from "@/lib/sik/roles";
+import { isKabScoped, matchesKabScope, scopeKabupaten } from "@/lib/sik/roles";
 import { kejadianWizardSchema } from "@/lib/sik/schemas";
 import { rejectCrossOrigin } from "@/lib/security/origin";
 import { allocateKib, resolveTarikh } from "@/lib/sik/kejadian-write";
@@ -32,8 +33,7 @@ export async function GET(req: NextRequest) {
     .order("waktu_kejadian", { ascending: false })
     .range(from, to);
 
-  const kabScope = scopeKabupaten(auth.profile);
-  if (kabScope) query = query.or(`kode_kabupaten.eq.${kabScope},kabupaten.eq.${kabScope}`);
+  if (isKabScoped(auth.profile)) query = query.or(kabScopeOrFilter(scopeKabupaten(auth.profile)));
   if (kabupaten) query = query.ilike("kabupaten", `%${kabupaten}%`);
   if (status) query = query.eq("status", status);
   if (tahun) query = query.gte("waktu_kejadian", `${tahun}-01-01`).lte("waktu_kejadian", `${tahun}-12-31`);

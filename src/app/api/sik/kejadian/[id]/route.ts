@@ -74,7 +74,16 @@ export async function PATCH(
     return NextResponse.json({ error: "Data statis terkunci. Buka kunci lewat walidata." }, { status: 409 });
   }
 
-  const update: Record<string, unknown> = { ...header };
+  // Tautan laporan hanya dibuat saat POST atau verifikasi, yang memeriksa kab
+  // laporan dan menautkan dua arah. PATCH tidak boleh menggantinya (P1-06).
+  if (
+    header.laporan_id !== undefined &&
+    (header.laporan_id ?? null) !== (current.laporan_id ?? null)
+  ) {
+    return NextResponse.json({ error: "laporan_id tidak bisa diubah" }, { status: 400 });
+  }
+  const { laporan_id: _laporan, ...headerTanpaLaporan } = header;
+  const update: Record<string, unknown> = { ...headerTanpaLaporan };
   if ("kode_kabupaten" in header || "kabupaten" in header) {
     const kabDecision = resolveKejadianKabWrite(auth.profile, header);
     if (!kabDecision.ok) {

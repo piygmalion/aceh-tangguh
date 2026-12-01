@@ -99,20 +99,29 @@ describe("AN-1 authorization matrix", () => {
     assert.equal(matchesKabScope(staff("admin_provinsi"), rowA), true);
   });
 
-  it("kab helper is exact match only — 1116 does not equal 11.16", () => {
+  it("kab helper cocok lewat katalog, sama dengan SQL sik_kab_ok", () => {
     assert.equal(
       kabScopeEqualsRow("1116", { kode_kabupaten: "1116", kabupaten: "Aceh Tamiang" }),
       true,
     );
     assert.equal(
       kabScopeEqualsRow("1116", { kode_kabupaten: "11.16", kabupaten: "Aceh Tamiang" }),
-      false,
+      true,
     );
+    // Form logistik/rehab hanya mengirim nama (B1).
+    assert.equal(kabScopeEqualsRow("1106", { kabupaten: "Aceh Besar" }), true);
+    assert.equal(kabScopeEqualsRow("1106", { kabupaten: "kab. aceh besar" }), true);
+    // Profil lama berisi nama huruf kecil (P1-08).
+    assert.equal(kabScopeEqualsRow("aceh besar", { kode_kabupaten: "1106", kabupaten: "Aceh Besar" }), true);
+    // Kode dan nama yang saling bertentangan ditolak.
+    assert.equal(kabScopeEqualsRow("1116", { kode_kabupaten: "1116", kabupaten: "Banda Aceh" }), false);
+    assert.equal(kabScopeEqualsRow("1116", { kode_kabupaten: null, kabupaten: null }), false);
     const actor = staff("admin_kabkota", { kode: "1116", nama: "Aceh Tamiang" });
     assert.equal(
       matchesKabScope(actor, { kode_kabupaten: "11.16", kabupaten: "Aceh Tamiang" }),
-      false,
+      true,
     );
+    assert.equal(matchesKabScope(actor, { kode_kabupaten: "1171", kabupaten: null }), false);
   });
 
   it("denies moderasi (GET laporan PII) to admin_desa and penilai_pkd", () => {
