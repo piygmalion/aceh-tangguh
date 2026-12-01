@@ -16,25 +16,29 @@ import type { LooseInsert } from "@/lib/sik/db-tables";
 
 export const dynamic = "force-dynamic";
 
+// Kolom urut dan updated_at berbeda antartabel (dicek ke skema produksi
+// 2026-12-01): disabilitas_agregat tidak punya created_at, sedangkan tabel
+// distribusi, permintaan_pelatihan, dan rehab_monitoring/penerima tidak punya
+// updated_at (P2-01, P2-02).
 const RESOURCES = {
-  instansi: { table: "instansi", module: "master" as SikModule },
-  pengungsian: { table: "tempat_pengungsian", module: "master" as SikModule },
-  korban: { table: "kejadian_korban", module: "kejadian" as SikModule },
-  pengungsi: { table: "pengungsi_terpilah", module: "kejadian" as SikModule },
-  kerusakan: { table: "kerusakan_aset", module: "kejadian" as SikModule },
-  personil: { table: "personil", module: "logistik" as SikModule },
-  peralatan: { table: "peralatan", module: "logistik" as SikModule },
-  kebutuhan: { table: "kebutuhan_dasar", module: "logistik" as SikModule },
-  distPersonil: { table: "distribusi_personil", module: "logistik" as SikModule },
-  distPeralatan: { table: "distribusi_peralatan", module: "logistik" as SikModule },
-  distKebutuhan: { table: "distribusi_kebutuhan", module: "logistik" as SikModule },
-  nomorPenting: { table: "nomor_penting", module: "publikCms" as SikModule },
-  pelatihan: { table: "pelatihan", module: "publikCms" as SikModule },
-  permintaanPelatihan: { table: "permintaan_pelatihan", module: "publikCms" as SikModule },
-  disabilitas: { table: "disabilitas_agregat", module: "disabilitas" as SikModule },
-  rehab: { table: "rehab_kebutuhan", module: "rehab" as SikModule },
-  rehabMonitoring: { table: "rehab_monitoring", module: "rehab" as SikModule },
-  rehabPenerima: { table: "rehab_penerima", module: "rehab" as SikModule },
+  instansi: { table: "instansi", module: "master" as SikModule, urut: "created_at", adaUpdatedAt: true },
+  pengungsian: { table: "tempat_pengungsian", module: "master" as SikModule, urut: "created_at", adaUpdatedAt: true },
+  korban: { table: "kejadian_korban", module: "kejadian" as SikModule, urut: "created_at", adaUpdatedAt: true },
+  pengungsi: { table: "pengungsi_terpilah", module: "kejadian" as SikModule, urut: "created_at", adaUpdatedAt: true },
+  kerusakan: { table: "kerusakan_aset", module: "kejadian" as SikModule, urut: "created_at", adaUpdatedAt: true },
+  personil: { table: "personil", module: "logistik" as SikModule, urut: "created_at", adaUpdatedAt: true },
+  peralatan: { table: "peralatan", module: "logistik" as SikModule, urut: "created_at", adaUpdatedAt: true },
+  kebutuhan: { table: "kebutuhan_dasar", module: "logistik" as SikModule, urut: "created_at", adaUpdatedAt: true },
+  distPersonil: { table: "distribusi_personil", module: "logistik" as SikModule, urut: "created_at", adaUpdatedAt: false },
+  distPeralatan: { table: "distribusi_peralatan", module: "logistik" as SikModule, urut: "created_at", adaUpdatedAt: false },
+  distKebutuhan: { table: "distribusi_kebutuhan", module: "logistik" as SikModule, urut: "created_at", adaUpdatedAt: false },
+  nomorPenting: { table: "nomor_penting", module: "publikCms" as SikModule, urut: "created_at", adaUpdatedAt: true },
+  pelatihan: { table: "pelatihan", module: "publikCms" as SikModule, urut: "created_at", adaUpdatedAt: true },
+  permintaanPelatihan: { table: "permintaan_pelatihan", module: "publikCms" as SikModule, urut: "created_at", adaUpdatedAt: false },
+  disabilitas: { table: "disabilitas_agregat", module: "disabilitas" as SikModule, urut: "updated_at", adaUpdatedAt: true },
+  rehab: { table: "rehab_kebutuhan", module: "rehab" as SikModule, urut: "created_at", adaUpdatedAt: true },
+  rehabMonitoring: { table: "rehab_monitoring", module: "rehab" as SikModule, urut: "created_at", adaUpdatedAt: false },
+  rehabPenerima: { table: "rehab_penerima", module: "rehab" as SikModule, urut: "created_at", adaUpdatedAt: false },
 } as const;
 
 type ResourceKey = keyof typeof RESOURCES;
@@ -160,7 +164,7 @@ export async function GET(req: NextRequest) {
   let query = auth.supabase
     .from(spec.table as keyof Database["public"]["Tables"])
     .select("*")
-    .order("created_at", { ascending: false })
+    .order(spec.urut, { ascending: false })
     .limit(200);
 
   if (kejadianId) {
@@ -245,11 +249,13 @@ export async function PATCH(req: NextRequest) {
 
   const { data, error } = await auth.supabase
     .from(spec.table as TableName)
-    .update({ ...payload, updated_at: new Date().toISOString() })
+    .update((spec.adaUpdatedAt ? { ...payload, updated_at: new Date().toISOString() } : payload) as LooseInsert)
     .eq("id", id)
     .select("*")
     .maybeSingle();
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  // RLS bisa menyaring UPDATE menjadi 0 baris tanpa error; jangan laporkan sukses.
+  if (!data) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   return NextResponse.json({ item: data });
 }
 
@@ -275,7 +281,14 @@ export async function DELETE(req: NextRequest) {
   });
   if (!gated.ok) return NextResponse.json({ error: gated.error }, { status: gated.status });
 
-  const { error } = await auth.supabase.from(spec.table as TableName).delete().eq("id", id);
+  const { data: terhapus, error } = await auth.supabase
+    .from(spec.table as TableName)
+    .delete()
+    .eq("id", id)
+    .select("id");
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (!terhapus || terhapus.length === 0) {
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  }
   return NextResponse.json({ ok: true });
 }

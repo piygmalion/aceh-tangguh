@@ -105,6 +105,8 @@ export async function POST(
     .select("*")
     .maybeSingle();
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  // RLS bisa menyaring UPDATE menjadi 0 baris tanpa error; jangan laporkan sukses.
+  if (!updated) return NextResponse.json({ error: "forbidden" }, { status: 403 });
 
   if (next === "statis") {
     const { error: validasiError } = await insertSdbValidasi(auth.supabase, {

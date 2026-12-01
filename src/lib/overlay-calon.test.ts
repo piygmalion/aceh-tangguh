@@ -450,7 +450,7 @@ describe("sumber BE-6", () => {
     assert.match(list, /status.*=.*"draf"|\"draf\"/);
     assert.match(terima, /requireOpsApi/);
     assert.match(terima, /rejectCrossOrigin/);
-    assert.match(terima, /allocateKib/);
+    assert.match(terima, /insertKejadianDenganKib/);
     assert.match(terima, /resolveWaktuTerima/);
     assert.match(terima, /buildKejadianInsertFromCalon/);
     assert.doesNotMatch(terima, /kejadian_dampak/);
