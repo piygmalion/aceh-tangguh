@@ -25,7 +25,9 @@ Dua folder keamanan sengaja terpisah. `security/` di root menyimpan inventaris y
 | Berkas | Isi |
 | --- | --- |
 | [pengembangan/00-protokol.md](pengembangan/00-protokol.md) | Protokol tiket dan larangan data |
+| [pengembangan/SRS.md](pengembangan/SRS.md) | Spesifikasi kebutuhan (as-built dan terencana) |
 | [pengembangan/STATUS.md](pengembangan/STATUS.md) | Status tiket |
+| [project/](project/) | Rencana akselerasi dan tahapan per lane (11 November 2026) |
 | [pengembangan/01-data.md](pengembangan/01-data.md) sampai [05-ecc.md](pengembangan/05-ecc.md) | Wilayah agent |
 | [pengembangan/06-skema-kerapian.md](pengembangan/06-skema-kerapian.md) | Skema kerapian data, tampilan, dan backend |
 | [pengembangan/07-konsep-caching.md](pengembangan/07-konsep-caching.md) | Konsep cache |
@@ -50,7 +52,7 @@ Dua folder keamanan sengaja terpisah. `security/` di root menyimpan inventaris y
 | [manual/](manual/) | Sumber manual dan gambar |
 | [agents/skills/](agents/skills/) | Salinan prosedur agen. Atribusi di [agents/skills/ATRIBUSI.md](agents/skills/ATRIBUSI.md) |
 | [../AGENTS.md](../AGENTS.md) | Konteks agen di repo ini |
-| [../.github/workflows/](../.github/workflows/) | `ci.yml` (job `quality`) dan cron penyegaran |
+| [../.github/workflows/](../.github/workflows/) | `ci.yml` (job `quality`) dan cron penyegaran (cadangan `pg_cron` untuk overlay dan cuaca) |
 
 ## Catatan ubin
 

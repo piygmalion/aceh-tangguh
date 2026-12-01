@@ -12,7 +12,7 @@ Halaman ada di `src/app/[locale]`. Rute API ada di `src/app/api` (tanpa prefiks 
 
 Data domain (kejadian, lapisan, publikasi, laporan) dibaca dari Supabase proyek `whojoxrbcdyotrpolgav` bila env terpasang. Geometri tidak disimpan di PostGIS: poligon dan titik ada di `public/fixtures`, ubin vektor di `public/tiles`. Jika env kosong, kueri gagal, atau tabel kosong, loader jatuh ke fixture. Fixture staf (anggaran, PRRPKA) ada di `data/staff` dan hanya untuk sesi staf.
 
-Peta memakai MapLibre, react-map-gl, dan PMTiles. `vercel.json` tidak memasang cron. Penyegaran terjadwal ada di GitHub Actions (`.github/workflows/`). Inventaris rute yang dipelihara: [`security/attack-surface.md`](security/attack-surface.md).
+Peta memakai MapLibre, react-map-gl, dan PMTiles. `vercel.json` tidak memasang cron. Penyegaran overlay hidup dan cache cuaca dijadwalkan `pg_cron` di Supabase sebagai penjadwal primer, dengan GitHub Actions sebagai cadangan. Tugas berkala lain (DIBI, SiPongi, Daily Brief, ubin) berjalan di GitHub Actions (`.github/workflows/`). Kebutuhan sistem: [`docs/pengembangan/SRS.md`](docs/pengembangan/SRS.md). Inventaris rute yang dipelihara: [`security/attack-surface.md`](security/attack-surface.md).
 
 ## Peta folder
 
