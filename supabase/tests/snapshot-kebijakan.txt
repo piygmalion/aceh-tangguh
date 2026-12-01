@@ -1,0 +1,591 @@
+# Dibuat oleh supabase/tests/rls.test.mjs. Jangan sunting tangan; jalankan PERBARUI_SNAPSHOT=1 npm run test:db.
+admin_profiles.admin_profiles_select_own [SELECT] -> authenticated
+  using: (user_id = auth.uid())
+  check: -
+admin_role_modules.admin_role_modules_select_super [SELECT] -> authenticated
+  using: is_super_admin()
+  check: -
+anggaran_analisis.anggaran_analisis_select_staff [SELECT] -> authenticated
+  using: is_staff()
+  check: -
+anggaran_kegiatan.anggaran_kegiatan_delete_super_admin [DELETE] -> authenticated
+  using: is_super_admin()
+  check: -
+anggaran_kegiatan.anggaran_kegiatan_insert_super_admin [INSERT] -> authenticated
+  using: -
+  check: is_super_admin()
+anggaran_kegiatan.anggaran_kegiatan_select_staff [SELECT] -> authenticated
+  using: is_staff()
+  check: -
+anggaran_kegiatan.anggaran_kegiatan_update_super_admin [UPDATE] -> authenticated
+  using: is_super_admin()
+  check: is_super_admin()
+area_feature_meta.area_feature_meta_delete_super_admin [DELETE] -> authenticated
+  using: is_super_admin()
+  check: -
+area_feature_meta.area_feature_meta_insert_super_admin [INSERT] -> authenticated
+  using: -
+  check: is_super_admin()
+area_feature_meta.area_feature_meta_select [SELECT] -> anon,authenticated
+  using: true
+  check: -
+area_feature_meta.area_feature_meta_update_super_admin [UPDATE] -> authenticated
+  using: is_super_admin()
+  check: is_super_admin()
+daily_briefs.daily_briefs_public_select [SELECT] -> anon,authenticated
+  using: true
+  check: -
+data_documents.data_documents_select [SELECT] -> anon,authenticated
+  using: true
+  check: -
+destana_aktivitas.destana_aktivitas_insert_desa [INSERT] -> authenticated
+  using: -
+  check: ((staff_kode_desa() = kode_desa_kelurahan) OR (EXISTS ( SELECT 1
+   FROM admin_profiles p
+  WHERE ((p.user_id = auth.uid()) AND (p.role = 'super_admin'::text)))))
+destana_aktivitas.destana_aktivitas_select_staff [SELECT] -> authenticated
+  using: is_staff()
+  check: -
+destana_aktivitas.destana_aktivitas_update_desa [UPDATE] -> authenticated
+  using: ((staff_kode_desa() = kode_desa_kelurahan) OR (EXISTS ( SELECT 1
+   FROM admin_profiles p
+  WHERE ((p.user_id = auth.uid()) AND (p.role = 'super_admin'::text)))))
+  check: ((staff_kode_desa() = kode_desa_kelurahan) OR (EXISTS ( SELECT 1
+   FROM admin_profiles p
+  WHERE ((p.user_id = auth.uid()) AND (p.role = 'super_admin'::text)))))
+destana_si.destana_si_insert_desa [INSERT] -> authenticated
+  using: -
+  check: ((staff_kode_desa() = kode_desa_kelurahan) OR (EXISTS ( SELECT 1
+   FROM admin_profiles p
+  WHERE ((p.user_id = auth.uid()) AND (p.role = 'super_admin'::text)))))
+destana_si.destana_si_select_staff [SELECT] -> authenticated
+  using: is_staff()
+  check: -
+destana_si.destana_si_update_desa [UPDATE] -> authenticated
+  using: ((staff_kode_desa() = kode_desa_kelurahan) OR (EXISTS ( SELECT 1
+   FROM admin_profiles p
+  WHERE ((p.user_id = auth.uid()) AND (p.role = 'super_admin'::text)))))
+  check: ((staff_kode_desa() = kode_desa_kelurahan) OR (EXISTS ( SELECT 1
+   FROM admin_profiles p
+  WHERE ((p.user_id = auth.uid()) AND (p.role = 'super_admin'::text)))))
+disabilitas_agregat.disabilitas_agregat_select_public [SELECT] -> anon,authenticated
+  using: true
+  check: -
+disabilitas_agregat.disabilitas_agregat_write_staff [ALL] -> authenticated
+  using: (sik_can('disabilitas'::text) AND sik_kab_ok(kode_kabupaten, kabupaten))
+  check: (sik_can('disabilitas'::text) AND sik_kab_ok(kode_kabupaten, kabupaten))
+distribusi_kebutuhan.distribusi_kebutuhan_select_staff [SELECT] -> authenticated
+  using: is_staff()
+  check: -
+distribusi_kebutuhan.distribusi_kebutuhan_write_staff [ALL] -> authenticated
+  using: (sik_can('logistik'::text) AND sik_kejadian_kab_ok(kejadian_id))
+  check: (sik_can('logistik'::text) AND sik_kejadian_kab_ok(kejadian_id))
+distribusi_peralatan.distribusi_peralatan_select_staff [SELECT] -> authenticated
+  using: is_staff()
+  check: -
+distribusi_peralatan.distribusi_peralatan_write_staff [ALL] -> authenticated
+  using: (sik_can('logistik'::text) AND sik_kejadian_kab_ok(kejadian_id))
+  check: (sik_can('logistik'::text) AND sik_kejadian_kab_ok(kejadian_id))
+distribusi_personil.distribusi_personil_select_staff [SELECT] -> authenticated
+  using: is_staff()
+  check: -
+distribusi_personil.distribusi_personil_write_staff [ALL] -> authenticated
+  using: (sik_can('logistik'::text) AND sik_kejadian_kab_ok(kejadian_id))
+  check: (sik_can('logistik'::text) AND sik_kejadian_kab_ok(kejadian_id))
+hazard_status.hazard_status_delete_super_admin [DELETE] -> authenticated
+  using: is_super_admin()
+  check: -
+hazard_status.hazard_status_insert_super_admin [INSERT] -> authenticated
+  using: -
+  check: is_super_admin()
+hazard_status.hazard_status_select [SELECT] -> anon,authenticated
+  using: true
+  check: -
+hazard_status.hazard_status_update_super_admin [UPDATE] -> authenticated
+  using: is_super_admin()
+  check: is_super_admin()
+instansi.instansi_select_public [SELECT] -> anon,authenticated
+  using: true
+  check: -
+instansi.instansi_write_staff [ALL] -> authenticated
+  using: (sik_can('master'::text) AND sik_kab_ok(kode_kabupaten, kabupaten))
+  check: (sik_can('master'::text) AND sik_kab_ok(kode_kabupaten, kabupaten))
+irbi_documents.irbi_documents_select [SELECT] -> anon,authenticated
+  using: true
+  check: -
+jenis_bencana.jenis_bencana_select_public [SELECT] -> anon,authenticated
+  using: true
+  check: -
+jenis_bencana.jenis_bencana_write_staff [ALL] -> authenticated
+  using: sik_can('master'::text)
+  check: sik_can('master'::text)
+kebutuhan_dasar.kebutuhan_dasar_select_staff [SELECT] -> authenticated
+  using: is_staff()
+  check: -
+kebutuhan_dasar.kebutuhan_dasar_write_staff [ALL] -> authenticated
+  using: (sik_can('logistik'::text) AND sik_kab_ok(kode_kabupaten, kabupaten))
+  check: (sik_can('logistik'::text) AND sik_kab_ok(kode_kabupaten, kabupaten))
+kejadian_bencana.kejadian_bencana_delete_super_admin [DELETE] -> authenticated
+  using: is_super_admin()
+  check: -
+kejadian_bencana.kejadian_bencana_insert_super_admin [INSERT] -> authenticated
+  using: -
+  check: is_super_admin()
+kejadian_bencana.kejadian_bencana_select [SELECT] -> anon,authenticated
+  using: true
+  check: -
+kejadian_bencana.kejadian_bencana_update_super_admin [UPDATE] -> authenticated
+  using: is_super_admin()
+  check: is_super_admin()
+kejadian_dampak.kejadian_dampak_select_public [SELECT] -> anon,authenticated
+  using: true
+  check: -
+kejadian_dampak.kejadian_dampak_write_staff [ALL] -> authenticated
+  using: (sik_can('kejadian'::text) AND sik_kejadian_kab_ok(kejadian_id) AND (EXISTS ( SELECT 1
+   FROM kejadian_operasi o
+  WHERE ((o.id = kejadian_dampak.kejadian_id) AND (o.fase_data IS DISTINCT FROM 'statis'::text)))))
+  check: (sik_can('kejadian'::text) AND sik_kejadian_kab_ok(kejadian_id) AND (EXISTS ( SELECT 1
+   FROM kejadian_operasi o
+  WHERE ((o.id = kejadian_dampak.kejadian_id) AND (o.fase_data IS DISTINCT FROM 'statis'::text)))))
+kejadian_korban.kejadian_korban_select_staff [SELECT] -> authenticated
+  using: is_staff()
+  check: -
+kejadian_korban.kejadian_korban_write_staff [ALL] -> authenticated
+  using: (sik_can('kejadian'::text) AND sik_kejadian_kab_ok(kejadian_id))
+  check: (sik_can('kejadian'::text) AND sik_kejadian_kab_ok(kejadian_id))
+kejadian_lokasi.kejadian_lokasi_select_public [SELECT] -> anon,authenticated
+  using: true
+  check: -
+kejadian_lokasi.kejadian_lokasi_write_staff [ALL] -> authenticated
+  using: (sik_can('kejadian'::text) AND sik_kejadian_kab_ok(kejadian_id) AND (EXISTS ( SELECT 1
+   FROM kejadian_operasi o
+  WHERE ((o.id = kejadian_lokasi.kejadian_id) AND ((o.fase_data IS DISTINCT FROM 'statis'::text) OR is_walidata())))))
+  check: (sik_can('kejadian'::text) AND sik_kejadian_kab_ok(kejadian_id) AND (EXISTS ( SELECT 1
+   FROM kejadian_operasi o
+  WHERE ((o.id = kejadian_lokasi.kejadian_id) AND ((o.fase_data IS DISTINCT FROM 'statis'::text) OR is_walidata())))))
+kejadian_operasi.kejadian_operasi_select_public [SELECT] -> anon,authenticated
+  using: ((status = ANY (ARRAY['aktif'::text, 'selesai'::text])) OR is_staff())
+  check: -
+kejadian_operasi.kejadian_operasi_write_staff [ALL] -> authenticated
+  using: (sik_can('kejadian'::text) AND sik_kab_ok(kode_kabupaten, kabupaten) AND ((fase_data IS DISTINCT FROM 'statis'::text) OR is_walidata()))
+  check: (sik_can('kejadian'::text) AND sik_kab_ok(kode_kabupaten, kabupaten) AND ((fase_data IS DISTINCT FROM 'statis'::text) OR is_walidata()))
+kerusakan_aset.kerusakan_aset_select_staff [SELECT] -> authenticated
+  using: is_staff()
+  check: -
+kerusakan_aset.kerusakan_aset_write_staff [ALL] -> authenticated
+  using: (sik_can('kejadian'::text) AND
+CASE
+    WHEN (kejadian_id IS NOT NULL) THEN sik_kejadian_kab_ok(kejadian_id)
+    ELSE sik_kab_ok(kode_kabupaten, kabupaten)
+END)
+  check: (sik_can('kejadian'::text) AND
+CASE
+    WHEN (kejadian_id IS NOT NULL) THEN sik_kejadian_kab_ok(kejadian_id)
+    ELSE sik_kab_ok(kode_kabupaten, kabupaten)
+END)
+krb_dokumen.krb_dokumen_delete_super_admin [DELETE] -> authenticated
+  using: is_super_admin()
+  check: -
+krb_dokumen.krb_dokumen_insert_super_admin [INSERT] -> authenticated
+  using: -
+  check: is_super_admin()
+krb_dokumen.krb_dokumen_select_public [SELECT] -> anon,authenticated
+  using: true
+  check: -
+krb_dokumen.krb_dokumen_update_super_admin [UPDATE] -> authenticated
+  using: is_super_admin()
+  check: is_super_admin()
+krb_jenis_bahaya.krb_jenis_bahaya_delete_super_admin [DELETE] -> authenticated
+  using: is_super_admin()
+  check: -
+krb_jenis_bahaya.krb_jenis_bahaya_insert_super_admin [INSERT] -> authenticated
+  using: -
+  check: is_super_admin()
+krb_jenis_bahaya.krb_jenis_bahaya_select_public [SELECT] -> anon,authenticated
+  using: true
+  check: -
+krb_jenis_bahaya.krb_jenis_bahaya_update_super_admin [UPDATE] -> authenticated
+  using: is_super_admin()
+  check: is_super_admin()
+krb_kabupaten.krb_kabupaten_delete_super_admin [DELETE] -> authenticated
+  using: is_super_admin()
+  check: -
+krb_kabupaten.krb_kabupaten_insert_super_admin [INSERT] -> authenticated
+  using: -
+  check: is_super_admin()
+krb_kabupaten.krb_kabupaten_select_public [SELECT] -> anon,authenticated
+  using: true
+  check: -
+krb_kabupaten.krb_kabupaten_update_super_admin [UPDATE] -> authenticated
+  using: is_super_admin()
+  check: is_super_admin()
+krb_kawasan.krb_kawasan_delete_super_admin [DELETE] -> authenticated
+  using: is_super_admin()
+  check: -
+krb_kawasan.krb_kawasan_insert_super_admin [INSERT] -> authenticated
+  using: -
+  check: is_super_admin()
+krb_kawasan.krb_kawasan_select_public [SELECT] -> anon,authenticated
+  using: true
+  check: -
+krb_kawasan.krb_kawasan_update_super_admin [UPDATE] -> authenticated
+  using: is_super_admin()
+  check: is_super_admin()
+krb_wilayah.krb_wilayah_delete_super_admin [DELETE] -> authenticated
+  using: is_super_admin()
+  check: -
+krb_wilayah.krb_wilayah_insert_super_admin [INSERT] -> authenticated
+  using: -
+  check: is_super_admin()
+krb_wilayah.krb_wilayah_select_public [SELECT] -> anon,authenticated
+  using: true
+  check: -
+krb_wilayah.krb_wilayah_update_super_admin [UPDATE] -> authenticated
+  using: is_super_admin()
+  check: is_super_admin()
+laporan_kejadian.laporan_kejadian_select_published [SELECT] -> anon,authenticated
+  using: ((status = 'approved'::text) AND (tampil_di_peta = true))
+  check: -
+laporan_kejadian.laporan_kejadian_select_staff [SELECT] -> authenticated
+  using: is_staff()
+  check: -
+laporan_kejadian.laporan_kejadian_update_staff [UPDATE] -> authenticated
+  using: (sik_can('moderasi'::text) AND sik_kab_ok(kabupaten_kota, kabupaten_kota))
+  check: (sik_can('moderasi'::text) AND sik_kab_ok(kabupaten_kota, kabupaten_kota))
+laporan_pelapor.laporan_pelapor_select_staff [SELECT] -> authenticated
+  using: (is_ops() AND ((sik_role() IS DISTINCT FROM 'admin_kabkota'::text) OR (EXISTS ( SELECT 1
+   FROM laporan_kejadian lk
+  WHERE ((lk.pelapor_id = laporan_pelapor.id) AND sik_kab_ok(lk.kabupaten_kota, lk.kabupaten_kota)))) OR (EXISTS ( SELECT 1
+   FROM laporan_penanganan lp
+  WHERE ((lp.pelapor_id = laporan_pelapor.id) AND sik_kab_ok(lp.kabupaten_kota, lp.kabupaten_kota))))))
+  check: -
+laporan_penanganan.laporan_penanganan_select_published [SELECT] -> anon,authenticated
+  using: ((status = 'approved'::text) AND (tampil_di_peta = true))
+  check: -
+laporan_penanganan.laporan_penanganan_select_staff [SELECT] -> authenticated
+  using: is_staff()
+  check: -
+laporan_penanganan.laporan_penanganan_update_staff [UPDATE] -> authenticated
+  using: (sik_can('moderasi'::text) AND sik_kab_ok(kabupaten_kota, kabupaten_kota))
+  check: (sik_can('moderasi'::text) AND sik_kab_ok(kabupaten_kota, kabupaten_kota))
+live_stats.live_stats_delete_super_admin [DELETE] -> authenticated
+  using: is_super_admin()
+  check: -
+live_stats.live_stats_insert_super_admin [INSERT] -> authenticated
+  using: -
+  check: is_super_admin()
+live_stats.live_stats_select [SELECT] -> anon,authenticated
+  using: true
+  check: -
+live_stats.live_stats_update_super_admin [UPDATE] -> authenticated
+  using: is_super_admin()
+  check: is_super_admin()
+map_layers.map_layers_delete_super_admin [DELETE] -> authenticated
+  using: is_super_admin()
+  check: -
+map_layers.map_layers_insert_super_admin [INSERT] -> authenticated
+  using: -
+  check: is_super_admin()
+map_layers.map_layers_select [SELECT] -> anon,authenticated
+  using: (enabled = true)
+  check: -
+map_layers.map_layers_update_super_admin [UPDATE] -> authenticated
+  using: is_super_admin()
+  check: is_super_admin()
+maritime_forecast_cache.maritime_forecast_cache_select_public [SELECT] -> anon,authenticated
+  using: true
+  check: -
+maritime_forecast_cache.maritime_forecast_cache_write_super_admin [ALL] -> authenticated
+  using: is_super_admin()
+  check: is_super_admin()
+maritime_warning_cache.maritime_warning_cache_select_public [SELECT] -> anon,authenticated
+  using: true
+  check: -
+marker_features.marker_features_delete_super_admin [DELETE] -> authenticated
+  using: is_super_admin()
+  check: -
+marker_features.marker_features_insert_super_admin [INSERT] -> authenticated
+  using: -
+  check: is_super_admin()
+marker_features.marker_features_select [SELECT] -> anon,authenticated
+  using: true
+  check: -
+marker_features.marker_features_update_super_admin [UPDATE] -> authenticated
+  using: is_super_admin()
+  check: is_super_admin()
+mitra_halaman.mitra_halaman_select_public [SELECT] -> anon,authenticated
+  using: true
+  check: -
+mitra_halaman.mitra_halaman_write_staff [ALL] -> authenticated
+  using: sik_can('publikCms'::text)
+  check: sik_can('publikCms'::text)
+nama_kejadian.nama_kejadian_select_public [SELECT] -> anon,authenticated
+  using: true
+  check: -
+nama_kejadian.nama_kejadian_write_staff [ALL] -> authenticated
+  using: sik_can('kejadian'::text)
+  check: sik_can('kejadian'::text)
+nomor_penting.nomor_penting_select_public [SELECT] -> anon,authenticated
+  using: true
+  check: -
+nomor_penting.nomor_penting_write_staff [ALL] -> authenticated
+  using: (sik_can('publikCms'::text) AND sik_kab_ok(kode_kabupaten, kabupaten))
+  check: (sik_can('publikCms'::text) AND sik_kab_ok(kode_kabupaten, kabupaten))
+notifikasi_wa.notifikasi_wa_select_staff [SELECT] -> authenticated
+  using: is_ops()
+  check: -
+objects.cms_media_select [SELECT] -> public
+  using: (bucket_id = 'cms-media'::text)
+  check: -
+objects.laporan_media_select_staff [SELECT] -> authenticated
+  using: ((bucket_id = 'laporan-media'::text) AND is_ops())
+  check: -
+overlay_calon_kejadian.overlay_calon_kejadian_insert_ops [INSERT] -> authenticated
+  using: -
+  check: (sik_can('kejadian'::text) AND sik_kab_ok(kode_kabupaten, kabupaten))
+overlay_calon_kejadian.overlay_calon_kejadian_select_ops [SELECT] -> authenticated
+  using: (sik_can('kejadian'::text) AND sik_kab_ok(kode_kabupaten, kabupaten))
+  check: -
+overlay_calon_kejadian.overlay_calon_kejadian_update_ops [UPDATE] -> authenticated
+  using: (sik_can('kejadian'::text) AND sik_kab_ok(kode_kabupaten, kabupaten))
+  check: (sik_can('kejadian'::text) AND sik_kab_ok(kode_kabupaten, kabupaten))
+overlay_live_features.overlay_live_features_select_public [SELECT] -> anon,authenticated
+  using: true
+  check: -
+overlay_live_features.overlay_live_features_write_super_admin [ALL] -> authenticated
+  using: is_super_admin()
+  check: is_super_admin()
+overlay_live_refresh.overlay_live_refresh_select_public [SELECT] -> anon,authenticated
+  using: true
+  check: -
+overlay_static_features.overlay_static_features_select_public [SELECT] -> anon,authenticated
+  using: true
+  check: -
+overlay_static_features.overlay_static_features_write_super_admin [ALL] -> authenticated
+  using: is_super_admin()
+  check: is_super_admin()
+panduan_faq.panduan_faq_select_public [SELECT] -> anon,authenticated
+  using: ((published = true) OR is_staff())
+  check: -
+panduan_faq.panduan_faq_write_staff [ALL] -> authenticated
+  using: sik_can('publikCms'::text)
+  check: sik_can('publikCms'::text)
+panduan_unknown.panduan_unknown_select_staff [SELECT] -> authenticated
+  using: is_staff()
+  check: -
+panduan_unknown.panduan_unknown_write_staff [ALL] -> authenticated
+  using: sik_can('publikCms'::text)
+  check: sik_can('publikCms'::text)
+pelatihan.pelatihan_select_public [SELECT] -> anon,authenticated
+  using: true
+  check: -
+pelatihan.pelatihan_write_staff [ALL] -> authenticated
+  using: sik_can('publikCms'::text)
+  check: sik_can('publikCms'::text)
+pengungsi_terpilah.pengungsi_terpilah_select_staff [SELECT] -> authenticated
+  using: is_staff()
+  check: -
+pengungsi_terpilah.pengungsi_terpilah_write_staff [ALL] -> authenticated
+  using: (sik_can('kejadian'::text) AND sik_kejadian_kab_ok(kejadian_id))
+  check: (sik_can('kejadian'::text) AND sik_kejadian_kab_ok(kejadian_id))
+pengungsian_kaji.pengungsian_kaji_read_staff [SELECT] -> authenticated
+  using: is_staff()
+  check: -
+pengungsian_kaji.pengungsian_kaji_write_staff [ALL] -> authenticated
+  using: (sik_can('kejadian'::text) AND sik_kejadian_kab_ok(kejadian_id) AND (EXISTS ( SELECT 1
+   FROM kejadian_operasi o
+  WHERE ((o.id = pengungsian_kaji.kejadian_id) AND (o.fase_data IS DISTINCT FROM 'statis'::text)))))
+  check: (sik_can('kejadian'::text) AND sik_kejadian_kab_ok(kejadian_id) AND (EXISTS ( SELECT 1
+   FROM kejadian_operasi o
+  WHERE ((o.id = pengungsian_kaji.kejadian_id) AND (o.fase_data IS DISTINCT FROM 'statis'::text)))))
+peralatan.peralatan_select_staff [SELECT] -> authenticated
+  using: is_staff()
+  check: -
+peralatan.peralatan_write_staff [ALL] -> authenticated
+  using: (sik_can('logistik'::text) AND sik_kab_ok(kode_kabupaten, kabupaten))
+  check: (sik_can('logistik'::text) AND sik_kab_ok(kode_kabupaten, kabupaten))
+permintaan_pelatihan.permintaan_pelatihan_select_staff [SELECT] -> authenticated
+  using: is_staff()
+  check: -
+permintaan_pelatihan.permintaan_pelatihan_write_staff [ALL] -> authenticated
+  using: sik_can('publikCms'::text)
+  check: sik_can('publikCms'::text)
+personil.personil_select_staff [SELECT] -> authenticated
+  using: is_staff()
+  check: -
+personil.personil_write_staff [ALL] -> authenticated
+  using: (sik_can('logistik'::text) AND sik_kab_ok(kode_kabupaten, kabupaten))
+  check: (sik_can('logistik'::text) AND sik_kab_ok(kode_kabupaten, kabupaten))
+pkd_indikator.pkd_indikator_select_public [SELECT] -> anon,authenticated
+  using: true
+  check: -
+pkd_indikator.pkd_indikator_write_staff [ALL] -> authenticated
+  using: is_walidata()
+  check: is_walidata()
+pkd_jawaban.pkd_jawaban_select_staff [SELECT] -> authenticated
+  using: is_staff()
+  check: -
+pkd_jawaban.pkd_jawaban_write_staff [ALL] -> authenticated
+  using: sik_pkd_tugas_id_ok(tugas_id)
+  check: sik_pkd_tugas_id_ok(tugas_id)
+pkd_komponen.pkd_komponen_select_public [SELECT] -> anon,authenticated
+  using: true
+  check: -
+pkd_komponen.pkd_komponen_write_staff [ALL] -> authenticated
+  using: is_walidata()
+  check: is_walidata()
+pkd_pertanyaan.pkd_pertanyaan_select_public [SELECT] -> anon,authenticated
+  using: true
+  check: -
+pkd_pertanyaan.pkd_pertanyaan_write_staff [ALL] -> authenticated
+  using: is_walidata()
+  check: is_walidata()
+pkd_tahun.pkd_tahun_insert_staff [INSERT] -> authenticated
+  using: -
+  check: (sik_role() = ANY (ARRAY['super_admin'::text, 'admin_provinsi'::text, 'admin_kabkota'::text, 'admin_desa'::text, 'penilai_pkd'::text]))
+pkd_tahun.pkd_tahun_modify_walidata [ALL] -> authenticated
+  using: is_walidata()
+  check: is_walidata()
+pkd_tahun.pkd_tahun_select_public [SELECT] -> anon,authenticated
+  using: true
+  check: -
+pkd_tugas.pkd_tugas_select_public [SELECT] -> anon,authenticated
+  using: ((status = 'final'::text) OR is_staff())
+  check: -
+pkd_tugas.pkd_tugas_write_staff [ALL] -> authenticated
+  using: sik_pkd_tugas_ok(kode_desa_kelurahan, kode_kabupaten, kabupaten)
+  check: sik_pkd_tugas_ok(kode_desa_kelurahan, kode_kabupaten, kabupaten)
+profil_desa.profil_desa_delete_super_admin [DELETE] -> authenticated
+  using: is_super_admin()
+  check: -
+profil_desa.profil_desa_insert_super_admin [INSERT] -> authenticated
+  using: -
+  check: is_super_admin()
+profil_desa.profil_desa_select_anon [SELECT] -> anon,authenticated
+  using: true
+  check: -
+profil_desa.profil_desa_update_super_admin [UPDATE] -> authenticated
+  using: is_super_admin()
+  check: is_super_admin()
+publikasi.publikasi_delete_super_admin [DELETE] -> authenticated
+  using: is_super_admin()
+  check: -
+publikasi.publikasi_insert_super_admin [INSERT] -> authenticated
+  using: -
+  check: is_super_admin()
+publikasi.publikasi_select [SELECT] -> anon,authenticated
+  using: true
+  check: -
+publikasi.publikasi_update_super_admin [UPDATE] -> authenticated
+  using: is_super_admin()
+  check: is_super_admin()
+publikasi_kegiatan.publikasi_kegiatan_delete_super [DELETE] -> authenticated
+  using: is_super_admin()
+  check: -
+publikasi_kegiatan.publikasi_kegiatan_insert_super [INSERT] -> authenticated
+  using: -
+  check: is_super_admin()
+publikasi_kegiatan.publikasi_kegiatan_select_public [SELECT] -> anon,authenticated
+  using: true
+  check: -
+publikasi_kegiatan.publikasi_kegiatan_update_super [UPDATE] -> authenticated
+  using: is_super_admin()
+  check: is_super_admin()
+publikasi_meta.publikasi_meta_delete_super_admin [DELETE] -> authenticated
+  using: is_super_admin()
+  check: -
+publikasi_meta.publikasi_meta_insert_super_admin [INSERT] -> authenticated
+  using: -
+  check: is_super_admin()
+publikasi_meta.publikasi_meta_select [SELECT] -> anon,authenticated
+  using: true
+  check: -
+publikasi_meta.publikasi_meta_update_super_admin [UPDATE] -> authenticated
+  using: is_super_admin()
+  check: is_super_admin()
+r3p_summary.r3p_summary_select_staff [SELECT] -> authenticated
+  using: is_staff()
+  check: -
+rehab_kebutuhan.rehab_kebutuhan_select_public [SELECT] -> anon,authenticated
+  using: true
+  check: -
+rehab_kebutuhan.rehab_kebutuhan_write_staff [ALL] -> authenticated
+  using: (sik_can('rehab'::text) AND
+CASE
+    WHEN (kejadian_id IS NOT NULL) THEN sik_kejadian_kab_ok(kejadian_id)
+    ELSE sik_kab_ok(kode_kabupaten, kabupaten)
+END)
+  check: (sik_can('rehab'::text) AND
+CASE
+    WHEN (kejadian_id IS NOT NULL) THEN sik_kejadian_kab_ok(kejadian_id)
+    ELSE sik_kab_ok(kode_kabupaten, kabupaten)
+END)
+rehab_monitoring.rehab_monitoring_select_public [SELECT] -> anon,authenticated
+  using: true
+  check: -
+rehab_monitoring.rehab_monitoring_write_staff [ALL] -> authenticated
+  using: (sik_can('rehab'::text) AND sik_rehab_kab_ok(kebutuhan_id))
+  check: (sik_can('rehab'::text) AND sik_rehab_kab_ok(kebutuhan_id))
+rehab_penerima.rehab_penerima_select_staff [SELECT] -> authenticated
+  using: is_staff()
+  check: -
+rehab_penerima.rehab_penerima_write_staff [ALL] -> authenticated
+  using: (sik_can('rehab'::text) AND sik_rehab_kab_ok(kebutuhan_id))
+  check: (sik_can('rehab'::text) AND sik_rehab_kab_ok(kebutuhan_id))
+reports.reports_select_published [SELECT] -> anon,authenticated
+  using: ((status = 'published'::text) AND (consent_map_display = true))
+  check: -
+reports.reports_select_staff [SELECT] -> authenticated
+  using: is_staff()
+  check: -
+reports.reports_update_staff [UPDATE] -> authenticated
+  using: (sik_can('moderasi'::text) AND (sik_role() IS DISTINCT FROM 'admin_kabkota'::text))
+  check: (sik_can('moderasi'::text) AND (sik_role() IS DISTINCT FROM 'admin_kabkota'::text))
+sdb_jadwal_kirim.sdb_jadwal_kirim_delete_walidata [DELETE] -> authenticated
+  using: is_walidata()
+  check: -
+sdb_jadwal_kirim.sdb_jadwal_kirim_insert_walidata [INSERT] -> authenticated
+  using: -
+  check: is_walidata()
+sdb_jadwal_kirim.sdb_jadwal_kirim_select_staff [SELECT] -> authenticated
+  using: is_staff()
+  check: -
+sdb_jadwal_kirim.sdb_jadwal_kirim_update_walidata [UPDATE] -> authenticated
+  using: is_walidata()
+  check: is_walidata()
+sdb_katalog.sdb_katalog_delete_walidata [DELETE] -> authenticated
+  using: is_walidata()
+  check: -
+sdb_katalog.sdb_katalog_insert_walidata [INSERT] -> authenticated
+  using: -
+  check: is_walidata()
+sdb_katalog.sdb_katalog_select_staff [SELECT] -> authenticated
+  using: is_staff()
+  check: -
+sdb_katalog.sdb_katalog_update_walidata [UPDATE] -> authenticated
+  using: is_walidata()
+  check: is_walidata()
+sdb_validasi.sdb_validasi_insert_ops [INSERT] -> authenticated
+  using: -
+  check: (sik_can('kejadian'::text) AND sik_kejadian_kab_ok(kejadian_id) AND ((status = 'diajukan'::text) OR is_walidata()) AND ((created_by IS NULL) OR (created_by = auth.uid())))
+sdb_validasi.sdb_validasi_select_staff [SELECT] -> authenticated
+  using: is_staff()
+  check: -
+tempat_pengungsian.tempat_pengungsian_select_public [SELECT] -> anon,authenticated
+  using: true
+  check: -
+tempat_pengungsian.tempat_pengungsian_write_staff [ALL] -> authenticated
+  using: (sik_can('master'::text) AND sik_kab_ok(kode_kabupaten, kabupaten))
+  check: (sik_can('master'::text) AND sik_kab_ok(kode_kabupaten, kabupaten))
+tilikan_kerusakan_infra.tilikan_kerusakan_infra_select_staff [SELECT] -> authenticated
+  using: is_staff()
+  check: -
+tilikan_kerusakan_infra.tilikan_kerusakan_infra_write_walidata [ALL] -> authenticated
+  using: is_walidata()
+  check: is_walidata()
+weather_forecasts.weather_forecasts_select [SELECT] -> anon,authenticated
+  using: true
+  check: -
+weather_inovasi_snapshot.weather_inovasi_snapshot_select [SELECT] -> anon,authenticated
+  using: true
+  check: -

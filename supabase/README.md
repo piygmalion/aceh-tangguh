@@ -80,3 +80,23 @@ Sebelumnya berkas memakai awalan tanggal 8 digit (10 awalan dipakai lebih dari s
 | `20261201_rls_modul_kab.sql` | `20261201071500_rls_modul_kab.sql` |
 | `20261201_permintaan_pelatihan_terbatas.sql` | `20261201071600_permintaan_pelatihan_terbatas.sql` |
 | `20261201_laporan_media_gc_pg_cron.sql` | `20261201071700_laporan_media_gc_pg_cron.sql` |
+
+## Tes RLS dan RPC
+
+`supabase/tests/` menjalankan seluruh migrasi di database kosong, lalu menguji kebijakan RLS dan hak RPC per peran. Stub `stub-supabase.sql` meniru peran API (`anon`, `authenticated`, `service_role`) serta skema `auth`, `storage`, `vault`, `cron`, dan `net`, sehingga cukup Postgres polos (15 atau lebih baru). CI memakai `postgres:17` (job `db-tests`).
+
+```bash
+DATABASE_URL_TEST=postgres://postgres:postgres@localhost:5432/postgres npm run test:db
+```
+
+Akun di alamat itu harus boleh `CREATE DATABASE` dan `CREATE ROLE`. Tes membuat database sementara dan menghapusnya di akhir. Jangan arahkan ke produksi.
+
+Yang diuji:
+
+- Setiap tabel `public` memakai RLS dan tercatat di `KELAS` (`publik`, `staf`, `tertutup`) di `rls.test.mjs`. Tabel baru wajib ditambahkan di sana.
+- Tidak ada kebijakan tulis untuk `anon`, tidak ada kolom `_enc`/`_hash` di tabel publik, dan fungsi `SECURITY DEFINER` memasang `search_path`.
+- `anon` dan warga login tidak bisa menulis tabel mana pun atau memanggil RPC khusus server.
+- Skenario per peran: cakupan kabupaten, moderasi laporan, validasi SDB, PKD.
+- `snapshot-kebijakan.txt` berisi semua kebijakan. Perubahan kebijakan yang disengaja: jalankan `PERBARUI_SNAPSHOT=1 npm run test:db` dan commit snapshot-nya, supaya perubahannya terlihat di diff PR.
+
+Hasil replay migrasi pada 1 Desember 2026: 180 kebijakan dan hak tabel `anon`/`authenticated` identik dengan produksi. Produksi masih punya lima tabel sisa impor (`_tmp_*`, `_remain2_sql_blob`) dan dua fungsi (`_apply_demografi_values`, `_stg_upsert_profil_rows`) yang tidak ada di migrasi.
