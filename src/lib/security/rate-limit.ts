@@ -1,5 +1,7 @@
+import { createHash } from "node:crypto";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
+import { createServiceClient } from "@/lib/supabase/server";
 
 type Bucket = { count: number; resetAt: number };
 
@@ -33,11 +35,20 @@ export function rateLimit(key: string, limit: number, windowMs: number, now = Da
   return true;
 }
 
+/**
+ * Kredensial Upstash. Integrasi Vercel Marketplace mengisi KV_REST_API_URL/TOKEN;
+ * pemasangan manual memakai UPSTASH_REDIS_REST_URL/TOKEN. Keduanya diterima.
+ */
+export function upstashCredentials(): { url: string; token: string } | null {
+  const url =
+    process.env.UPSTASH_REDIS_REST_URL?.trim() || process.env.KV_REST_API_URL?.trim() || "";
+  const token =
+    process.env.UPSTASH_REDIS_REST_TOKEN?.trim() || process.env.KV_REST_API_TOKEN?.trim() || "";
+  return url && token ? { url, token } : null;
+}
+
 export function isUpstashConfigured(): boolean {
-  return Boolean(
-    process.env.UPSTASH_REDIS_REST_URL?.trim() &&
-      process.env.UPSTASH_REDIS_REST_TOKEN?.trim()
-  );
+  return upstashCredentials() !== null;
 }
 
 function upstashLimiter(limit: number, windowMs: number): Ratelimit {
@@ -46,8 +57,10 @@ function upstashLimiter(limit: number, windowMs: number): Ratelimit {
   if (cached) return cached;
 
   const windowSec = Math.max(1, Math.ceil(windowMs / 1000));
+  const creds = upstashCredentials();
+  if (!creds) throw new Error("Upstash credentials missing");
   const limiter = new Ratelimit({
-    redis: Redis.fromEnv(),
+    redis: new Redis({ url: creds.url, token: creds.token }),
     limiter: Ratelimit.slidingWindow(limit, `${windowSec} s`),
     prefix: "aceh-tangguh",
     analytics: false,
@@ -56,20 +69,49 @@ function upstashLimiter(limit: number, windowMs: number): Ratelimit {
   return limiter;
 }
 
+/** Penghitung terdistribusi di Postgres (public.rate_limit_hit). true = masih dalam batas. */
+export type DbRateLimiter = (key: string, limit: number, windowSec: number) => Promise<boolean>;
+
+/** Kunci dikirim ke database sebagai hash, jadi IP mentah tidak tersimpan. */
+export function dbRateLimitKey(key: string): string {
+  return `rl:${createHash("sha256").update(key).digest("hex")}`;
+}
+
+function defaultDbLimiter(): DbRateLimiter | null {
+  const client = createServiceClient();
+  if (!client) return null;
+  type RpcClient = {
+    rpc(
+      fn: "rate_limit_hit",
+      args: { p_key: string; p_limit: number; p_window_seconds: number }
+    ): PromiseLike<{ data: unknown; error: { message: string } | null }>;
+  };
+  return async (key, limit, windowSec) => {
+    const { data, error } = await (client as unknown as RpcClient).rpc("rate_limit_hit", {
+      p_key: dbRateLimitKey(key),
+      p_limit: limit,
+      p_window_seconds: windowSec,
+    });
+    if (error) throw new Error(error.message);
+    return data === true;
+  };
+}
+
 export type RateLimitOutcome =
   | { allowed: true }
   | { allowed: false; reason: "too_many_requests" }
   | { allowed: false; reason: "rate_limit_unconfigured" };
 
 /**
- * Distributed rate limit via Upstash Redis.
- * Without Upstash, falls back to in-memory (per instance). Set
- * RATE_LIMIT_REQUIRE_UPSTASH=1 in production to fail closed instead.
+ * Distributed rate limit: Upstash Redis bila dipasang, lalu penghitung Postgres
+ * (public.rate_limit_hit lewat service role), lalu memori per instance sebagai jalan terakhir.
+ * RATE_LIMIT_REQUIRE_UPSTASH=1 di produksi menolak permintaan bila keduanya tidak tersedia.
  */
 export async function rateLimitAsync(
   key: string,
   limit: number,
-  windowMs: number
+  windowMs: number,
+  deps: { db?: DbRateLimiter | null } = {}
 ): Promise<RateLimitOutcome> {
   if (isUpstashConfigured()) {
     try {
@@ -80,6 +122,17 @@ export async function rateLimitAsync(
     } catch (err) {
       console.error("[rate-limit] Upstash error — denying request:", err);
       return { allowed: false, reason: "too_many_requests" };
+    }
+  }
+
+  // Tanpa Upstash: penghitung Postgres (berlaku lintas instance) bila service role tersedia.
+  const db = deps.db === undefined ? defaultDbLimiter() : deps.db;
+  if (db) {
+    try {
+      const ok = await db(key, limit, Math.max(1, Math.ceil(windowMs / 1000)));
+      return ok ? { allowed: true } : { allowed: false, reason: "too_many_requests" };
+    } catch (err) {
+      console.error("[rate-limit] Postgres limiter error — falling back to in-memory:", err);
     }
   }
 
@@ -94,7 +147,7 @@ export async function rateLimitAsync(
 
   if (process.env.NODE_ENV === "production") {
     console.warn(
-      "[rate-limit] Upstash unset — using in-memory limiter (per instance). Set UPSTASH_REDIS_REST_* for distributed limits."
+      "[rate-limit] Upstash and Postgres limiter unavailable — using in-memory limiter (per instance)."
     );
   }
 
