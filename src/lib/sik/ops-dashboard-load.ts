@@ -303,7 +303,9 @@ export async function loadOpsDashboardView(
           safeCount(viaKebutuhan(asQuery(from("rehab_monitoring").select("id", { count: "exact", head: true })))),
           safeCount(viaKebutuhan(asQuery(from("rehab_penerima").select("id", { count: "exact", head: true })))),
           safeList(
-            applyKab(asQuery(from("rehab_kebutuhan").select("id, status, kabupaten, created_at")), kab)
+            // rehab_kebutuhan tidak punya kolom status; dulu query ini galat 42703 dan
+            // daftar aktivitas rehab selalu kosong.
+            applyKab(asQuery(from("rehab_kebutuhan").select("id, sektor, subsektor, kabupaten, created_at")), kab)
               .order("created_at", { ascending: false })
               .limit(6),
           ),
@@ -311,7 +313,14 @@ export async function loadOpsDashboardView(
         counts.rehabKebutuhan = rehabKebutuhan;
         counts.rehabMonitoring = rehabMonitoring;
         counts.rehabPenerima = isKabScoped(profile) ? 0 : rehabPenerima;
-        pushRecent(recent, "rehab", rehabRows);
+        pushRecent(
+          recent,
+          "rehab",
+          rehabRows.map((row) => ({
+            ...row,
+            nama: [row.sektor, row.subsektor].filter((v) => typeof v === "string" && v).join(" · ") || undefined,
+          })),
+        );
       })(),
     );
   }

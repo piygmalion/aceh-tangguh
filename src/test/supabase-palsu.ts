@@ -8,7 +8,8 @@ export type Db = Record<string, Baris[]>;
 export type GalatPalsu = { message: string; code?: string };
 type Hasil = { data: unknown; error: GalatPalsu | null; count?: number | null };
 
-export type Panggilan = { jenis: string; args: unknown[] };
+/** Satu operasi yang dijalankan. `galat` terisi bila operasi itu mengembalikan galat. */
+export type Panggilan = { jenis: string; args: unknown[]; galat?: GalatPalsu };
 
 export type OpsiPalsu = {
   /** Kolom unik per tabel; insert yang bentrok mengembalikan galat 23505. */
@@ -171,10 +172,13 @@ export class KueriPalsu {
   }
 
   private jalankan(): Hasil {
-    this.catat({ jenis: `${this.tabel}:${this.op}`, args: this.op === "update" ? [this.tambal] : this.muatan });
-    if (this.galatSkema) return { data: null, error: this.galatSkema };
-    const paksa = this.opsi.galat?.[`${this.tabel}:${this.op}`];
-    if (paksa) return { data: null, error: paksa };
+    const catatan: Panggilan = { jenis: `${this.tabel}:${this.op}`, args: this.op === "update" ? [this.tambal] : this.muatan };
+    this.catat(catatan);
+    const galat = this.galatSkema ?? this.opsi.galat?.[`${this.tabel}:${this.op}`];
+    if (galat) {
+      catatan.galat = galat;
+      return { data: null, error: galat };
+    }
 
     this.db[this.tabel] ??= [];
     const t = this.db[this.tabel];

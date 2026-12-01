@@ -357,23 +357,34 @@ export async function addSubscriber(input: {
   if (!client) throw new Error("Supabase service role missing");
   const normalized = normalizeWhatsAppPhone(input.phone);
   if (normalized.length < 10) throw new Error("Nomor tidak valid");
-  const phoneEnc = encryptPii(normalized);
-  const { data, error } = await client
+  // AES-GCM memakai IV acak, jadi nomor yang sama menghasilkan phone_enc berbeda
+  // dan upsert onConflict phone_enc tidak pernah bentrok. Cari baris lama dengan
+  // mendekripsi; tanpa ini nomor yang ditambah ulang tersimpan dua kali dan
+  // menerima brief dua kali.
+  const { data: semua, error: listError } = await client
     .from("daily_brief_subscribers")
-    .upsert(
-      {
-        phone_enc: phoneEnc,
-        name: input.name?.trim() || null,
-        status: "active",
-        subscribed_at: new Date().toISOString(),
-        unsubscribed_at: null,
-        created_by: input.createdBy ?? null,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "phone_enc" }
-    )
-    .select("id, name, status, subscribed_at")
-    .single();
+    .select("id, phone_enc");
+  if (listError) throw new Error(listError.message);
+  const lama = (semua ?? []).find((row) => phoneFromEnc(row.phone_enc) === normalized);
+  const nilai = {
+    name: input.name?.trim() || null,
+    status: "active" as const,
+    subscribed_at: new Date().toISOString(),
+    unsubscribed_at: null,
+    updated_at: new Date().toISOString(),
+  };
+  const { data, error } = lama
+    ? await client
+        .from("daily_brief_subscribers")
+        .update(nilai)
+        .eq("id", lama.id)
+        .select("id, name, status, subscribed_at")
+        .single()
+    : await client
+        .from("daily_brief_subscribers")
+        .insert({ ...nilai, phone_enc: encryptPii(normalized), created_by: input.createdBy ?? null })
+        .select("id, name, status, subscribed_at")
+        .single();
   if (error || !data) throw new Error(error?.message ?? "Gagal menambah nomor");
   return {
     id: data.id,
@@ -425,8 +436,18 @@ export async function enqueueAndSend(briefDate: string): Promise<{
     .eq("status", "active");
   if (subError) throw new Error(subError.message);
 
+  // Satu pesan per nomor, walau nomor yang sama tersimpan di beberapa baris.
+  const nomorTerlihat = new Set<string>();
+  const unik = (subscribers ?? []).filter((sub) => {
+    const phone = phoneFromEnc(sub.phone_enc);
+    if (!phone) return true;
+    if (nomorTerlihat.has(phone)) return false;
+    nomorTerlihat.add(phone);
+    return true;
+  });
+
   let enqueued = 0;
-  for (const sub of subscribers ?? []) {
+  for (const sub of unik) {
     const { error } = await client.from("daily_brief_message_logs").upsert(
       {
         subscriber_id: sub.id,
