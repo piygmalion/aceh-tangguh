@@ -58,12 +58,14 @@ export async function POST(request: Request) {
   let referenced: Set<string>;
   try {
     const [kejadianRows, penangananRows] = await Promise.all([
-      fetchAllJawaban((from, to) =>
-        supabase.from("laporan_kejadian").select("jawaban_json").order("id").range(from, to),
-      ),
-      fetchAllJawaban((from, to) =>
-        supabase.from("laporan_penanganan").select("jawaban_json").order("id").range(from, to),
-      ),
+      fetchAllJawaban((afterId, limit) => {
+        const q = supabase.from("laporan_kejadian").select("id, jawaban_json").order("id").limit(limit);
+        return afterId ? q.gt("id", afterId) : q;
+      }),
+      fetchAllJawaban((afterId, limit) => {
+        const q = supabase.from("laporan_penanganan").select("id, jawaban_json").order("id").limit(limit);
+        return afterId ? q.gt("id", afterId) : q;
+      }),
     ]);
     referenced = collectReferencedMediaPathsFromRows([...kejadianRows, ...penangananRows]);
   } catch (err) {

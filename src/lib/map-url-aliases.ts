@@ -132,8 +132,19 @@ export function layersRawHasCitizenReportsAlias(raw: string | null): boolean {
   return raw.split(",").some((s) => s.trim() === "citizenReports");
 }
 
+/**
+ * Nilai `layers` untuk peta tanpa lapisan marker. Tanpa penanda ini, parameter yang
+ * kosong dihapus dari URL dan peta kembali ke lapisan bawaan, jadi peta tak bisa dikosongkan.
+ */
+export const MARKER_LAYERS_NONE = "none";
+
+export function encodeMarkerLayers(layers: readonly string[]): string {
+  return layers.join(",") || MARKER_LAYERS_NONE;
+}
+
 export function parseMarkerLayers(raw: string | null): MarkerLayerKey[] {
   if (!raw) return [...DEFAULT_LAYERS];
+  if (raw.trim() === MARKER_LAYERS_NONE) return [];
   return expandMarkerLayerKeys(
     raw
       .split(",")
@@ -201,7 +212,7 @@ export function canonicalMapUrlPatch(resolved: ResolvedMapUrlAliases): Record<
   string | null
 > {
   return {
-    layers: resolved.markerLayers.join(",") || null,
+    layers: encodeMarkerLayers(resolved.markerLayers),
     disasterJenis: encodeDisasterJenis(resolved.disasterJenis),
     area: resolved.areaLayer,
     cluster: null,

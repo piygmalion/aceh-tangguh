@@ -15,10 +15,12 @@ import { normalizeBasemapId, rewriteHiddenDarkBasemap } from "@/lib/basemap";
 import { nextDisasterJenisToggle } from "@/lib/disaster-jenis";
 import {
   canonicalMapUrlPatch,
+  encodeMarkerLayers,
   parseClusterId,
   parseHazardKind,
   resolveMapUrlAliases,
 } from "@/lib/map-url-aliases";
+import { parseViewNumber } from "@/lib/map-view-number";
 import { FASILITAS_UMUM_LAYER_KEYS } from "@/lib/map-layers-catalog";
 import { parseKrbJenis } from "@/lib/krb-by-kab";
 import {
@@ -37,6 +39,7 @@ import {
 import type { NasaNrtLayerKey } from "@/lib/nasa-nrt/types";
 
 export { DEFAULT_LAYERS } from "@/lib/map-url-aliases";
+
 
 const VIEW_SYNC_MS = 250;
 
@@ -93,14 +96,11 @@ export function useMapUrlState() {
   );
 
   const state: MapUrlState = useMemo(() => {
-    const lat = Number(params.get("lat") ?? DEFAULT_VIEW.latitude);
-    const lng = Number(params.get("lng") ?? DEFAULT_VIEW.longitude);
-    const z = Number(params.get("z") ?? DEFAULT_VIEW.zoom);
     return {
       view: {
-        latitude: Number.isFinite(lat) ? lat : DEFAULT_VIEW.latitude,
-        longitude: Number.isFinite(lng) ? lng : DEFAULT_VIEW.longitude,
-        zoom: Number.isFinite(z) ? z : DEFAULT_VIEW.zoom,
+        latitude: parseViewNumber(params.get("lat"), DEFAULT_VIEW.latitude, -85, 85),
+        longitude: parseViewNumber(params.get("lng"), DEFAULT_VIEW.longitude, -180, 180),
+        zoom: parseViewNumber(params.get("z"), DEFAULT_VIEW.zoom, 0, 22),
       },
       basemap: normalizeBasemapId(params.get("basemap")),
       preferVector: params.get("vector") === "1",
@@ -185,14 +185,14 @@ export function useMapUrlState() {
         if (set.has(k)) {
           set.delete(k);
           push({
-            layers: Array.from(set).join(",") || null,
+            layers: encodeMarkerLayers(Array.from(set)),
             disasterJenis: null,
           });
         } else {
           set.add(k);
           // Parent ON → all jenis (empty disasterJenis)
           push({
-            layers: Array.from(set).join(",") || null,
+            layers: encodeMarkerLayers(Array.from(set)),
             disasterJenis: null,
           });
         }
@@ -200,7 +200,7 @@ export function useMapUrlState() {
       }
       if (set.has(k)) set.delete(k);
       else set.add(k);
-      push({ layers: Array.from(set).join(",") || null });
+      push({ layers: encodeMarkerLayers(Array.from(set)) });
     },
     [push, state.markerLayers]
   );
@@ -220,7 +220,7 @@ export function useMapUrlState() {
         jenis
       );
       push({
-        layers: next.markerLayers.join(",") || null,
+        layers: encodeMarkerLayers(next.markerLayers),
         disasterJenis: next.disasterJenisEncoded,
       });
     },
@@ -235,7 +235,7 @@ export function useMapUrlState() {
     } else {
       for (const k of FASILITAS_UMUM_LAYER_KEYS) set.add(k);
     }
-    push({ layers: Array.from(set).join(",") || null });
+    push({ layers: encodeMarkerLayers(Array.from(set)) });
   }, [push, state.markerLayers]);
 
   const toggleOverlay = useCallback(

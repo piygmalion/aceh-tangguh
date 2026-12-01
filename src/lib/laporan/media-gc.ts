@@ -33,27 +33,31 @@ export function collectReferencedMediaPathsFromRows(
 export const MEDIA_GC_REF_PAGE = 1000;
 
 type JawabanPage = PromiseLike<{
-  data: Array<{ jawaban_json?: Json | null }> | null;
+  data: Array<{ id: string; jawaban_json?: Json | null }> | null;
   error: { message: string } | null;
 }>;
 
 /**
- * Baca semua baris jawaban_json per halaman. Melempar bila satu halaman gagal, supaya GC
+ * Baca semua baris jawaban_json per halaman dengan keyset (id > id terakhir), bukan offset.
+ * Dengan offset, baris yang dihapus saat GC berjalan menggeser halaman sehingga satu baris
+ * bisa terlewat dan medianya ikut terhapus. Melempar bila satu halaman gagal, supaya GC
  * berhenti alih-alih menghapus media yang rujukannya tidak sempat terbaca.
+ * `page(afterId, limit)` harus mengurutkan menurut id naik dan memfilter id > afterId.
  */
 export async function fetchAllJawaban(
-  page: (from: number, to: number) => JawabanPage,
+  page: (afterId: string | null, limit: number) => JawabanPage,
   pageSize = MEDIA_GC_REF_PAGE,
 ): Promise<Array<{ jawaban_json?: Json | null }>> {
   const rows: Array<{ jawaban_json?: Json | null }> = [];
-  for (let from = 0; ; ) {
-    const { data, error } = await page(from, from + pageSize - 1);
+  let afterId: string | null = null;
+  for (;;) {
+    const { data, error } = await page(afterId, pageSize);
     if (error) throw new Error(error.message);
     const batch = data ?? [];
     // Berhenti hanya pada halaman kosong: max_rows server bisa lebih kecil dari pageSize.
     if (batch.length === 0) return rows;
     rows.push(...batch);
-    from += batch.length;
+    afterId = batch[batch.length - 1].id;
   }
 }
 

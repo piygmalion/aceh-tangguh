@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { MapPin, Navigation } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -41,6 +41,10 @@ export function GpsCapture({ value, onChange }: Props) {
   const [gpsError, setGpsError] = useState<string | null>(null);
   const [capturing, setCapturing] = useState(false);
   const [recenterToken, setRecenterToken] = useState(0);
+  // Fix GPS bisa butuh sampai 15 detik. Pakai nilai terbaru saat itu, supaya kabupaten/
+  // kecamatan yang diubah warga selama menunggu tidak tertimpa nilai lama.
+  const valueRef = useRef(value);
+  valueRef.current = value;
 
   function applyPoint(lat: number, lon: number, announceError: boolean) {
     const result = applyLokasiCoords(lat, lon);
@@ -51,7 +55,7 @@ export function GpsCapture({ value, onChange }: Props) {
       return false;
     }
     setGpsError(null);
-    onChange({ ...value, latitude: result.latitude, longitude: result.longitude });
+    onChange({ ...valueRef.current, latitude: result.latitude, longitude: result.longitude });
     return true;
   }
 

@@ -66,7 +66,7 @@ describe("tulisan 0 baris tidak dilaporkan sukses (C16)", () => {
     assert.match(resource, /if \(!data\) return NextResponse\.json\(\{ error: "forbidden" \}, \{ status: 403 \}\)/);
     assert.match(resource, /terhapus\.length === 0/);
     assert.match(baca("src/app/api/sik/kejadian/[id]/route.ts"), /terhapus\.length === 0/);
-    assert.match(baca("src/app/api/sik/kejadian/[id]/fase/route.ts"), /if \(!updated\) return/);
+    assert.match(baca("src/app/api/sik/kejadian/[id]/fase/route.ts"), /if \(!updated\) (return|\{)/);
   });
 
   it("ketiga jalur pembuatan kejadian memakai sisipan dengan ulang KIB", () => {

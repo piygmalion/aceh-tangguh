@@ -52,6 +52,8 @@ export function parseNasaDate(
   const [ys, ms, ds] = raw.split("-").map(Number);
   const candidate = Date.UTC(ys, ms - 1, ds);
   if (!Number.isFinite(candidate)) return fallback;
+  // Date.UTC menormalkan tanggal mustahil (2026-02-30 → 2 Mar); tolak bila tidak sama.
+  if (utcYmd(new Date(candidate)) !== raw) return fallback;
   const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
   if (candidate > todayUtc) return fallback;
   return raw;

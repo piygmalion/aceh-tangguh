@@ -324,11 +324,14 @@ export async function PATCH(req: NextRequest) {
         : null;
   if (template && pelaporId) {
     try {
-      const { data: pelapor } = await auth.supabase
+      // Baca lewat service role: peran yang diberi modul moderasi lewat matriks
+      // belum tentu lolos RLS laporan_pelapor, dan dulu notifikasinya hilang diam-diam.
+      const { data: pelapor, error: pelaporError } = await svc.client
         .from("laporan_pelapor")
         .select("telepon_enc")
         .eq("id", pelaporId)
         .maybeSingle();
+      if (pelaporError) throw new Error(`baca pelapor: ${pelaporError.message}`);
       if (pelapor?.telepon_enc) {
         const phone = decryptPii(pelapor.telepon_enc);
         await queueWaNotification(
@@ -339,8 +342,14 @@ export async function PATCH(req: NextRequest) {
           { nomor_laporan: nomor }
         );
       }
-    } catch {
+    } catch (err) {
       // WA is best-effort; moderation status already saved
+      console.error(
+        "[laporan] notifikasi WA moderasi gagal",
+        parsed.data.tipe,
+        parsed.data.id,
+        err instanceof Error ? err.message : String(err),
+      );
     }
   }
 
