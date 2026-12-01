@@ -186,7 +186,7 @@ export const permintaanPelatihanSchema = z.object({
   desa: z.string().trim().min(2).max(120),
   tanggal_rencana: z.string().min(8),
   kontak_nama: z.string().trim().min(2).max(120),
-  kontak_email: z.string().email().optional().or(z.literal("")),
+  kontak_email: z.string().trim().max(254).email().optional().or(z.literal("")),
   kontak_telepon: z.string().trim().max(40).optional().or(z.literal("")),
   alamat: z.string().trim().min(4).max(400),
 });

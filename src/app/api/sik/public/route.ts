@@ -1,10 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createServerClient } from "@/lib/supabase/server";
+import { createServerClient, createServiceClient } from "@/lib/supabase/server";
 import { loadPublishedFaqCms } from "@/lib/panduan/faq-cms";
 import { loadKejadianOperasiPublik } from "@/lib/sik/public";
 import { tarikhFromWaktu } from "@/lib/sik/juklak";
 import { permintaanPelatihanSchema } from "@/lib/sik/schemas";
 import { guardPublicPost } from "@/lib/security/public-post";
+import { rateLimitAsync } from "@/lib/security/rate-limit";
+
+/** Batas total permintaan pelatihan publik per hari (semua IP), penahan bila IP dirotasi. */
+const PELATIHAN_BATAS_HARIAN = 100;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 export const dynamic = "force-dynamic";
 
@@ -105,7 +110,12 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
-  const client = createServerClient();
+  const harian = await rateLimitAsync("sik-public-pelatihan:global", PELATIHAN_BATAS_HARIAN, DAY_MS);
+  if (!harian.allowed) {
+    return NextResponse.json({ error: "Too many requests" }, { status: 429 });
+  }
+  // Insert anon langsung ke tabel dicabut (20261201_permintaan_pelatihan_terbatas.sql); hanya rute ini.
+  const client = createServiceClient();
   if (!client) return NextResponse.json({ error: "unavailable" }, { status: 503 });
   const { data, error } = await client
     .from("permintaan_pelatihan")
@@ -120,6 +130,9 @@ export async function POST(req: NextRequest) {
     })
     .select("id")
     .single();
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) {
+    console.error("[sik-public] permintaan pelatihan insert failed:", error.message);
+    return NextResponse.json({ error: "gagal menyimpan" }, { status: 500 });
+  }
   return NextResponse.json({ id: data.id }, { status: 201 });
 }
