@@ -1,6 +1,6 @@
-# Preview Vercel — Aceh Tangguh
+# Vercel — SIK Aceh
 
-Preview online memakai **Next.js Node di Vercel**, bukan GitHub Pages / static export. API routes, admin, laporan, dan fallback fixture tetap hidup.
+Produksi dan pratinjau memakai **Next.js Node di Vercel**, bukan GitHub Pages / static export. API routes, admin, laporan, dan fallback fixture tetap hidup.
 
 ## 1. Import repo (sekali)
 
@@ -47,22 +47,38 @@ Set di Vercel → Project → Settings → Environment Variables (Production + P
 | `LAPORAN_PII_KEY_ID` | Submit laporan | Opsional; default `k1` |
 | `LAPORAN_PII_KEYS` | Baca PII lama | Opsional; `id=hex64,...` saat rotasi |
 | `LAPORAN_PII_SALT` | Submit laporan | Bukan default `aceh-tangguh-dev` |
-| `LAPORAN_CRON_SECRET` | `POST /api/cron/laporan-wa` | Bearer |
+| `LAPORAN_CRON_SECRET` | `POST /api/cron/laporan-media-gc` (dan `POST /api/cron/laporan-wa`, yang di luar lingkup) | Bearer. Nilainya sama dengan Vault `laporan_cron_secret` untuk job `pg_cron` GC media |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Rate limit terdistribusi | Diisi otomatis oleh integrasi Upstash di Vercel Marketplace. Lihat `docs/laporan-production.md` bagian 2 |
 | `WEATHER_CRON_SECRET` | `POST /api/weather/refresh` dan alias `POST /api/cron/weather` | Bearer. Path lama tetap; alias memanggil handler yang sama. |
 | `WEATHER_INOVASI_CRON_SECRET` | `POST /api/weather/inovasi/refresh` dan alias `POST /api/cron/weather-inovasi` | Bearer terpisah; opsional. Tanpa ini + tanpa allowlist EE, strip inovasi tetap `unconfigured` (bukan angka palsu). Jangan reuse `WEATHER_CRON_SECRET`. Path lama tetap. |
-| `OVERLAY_CRON_SECRET` | `POST /api/cron/overlay-live` | Bearer; jangan reuse secret lain |
-| `DAILY_BRIEF_CRON_SECRET` | `POST /api/cron/daily-brief` | Bearer; jangan reuse secret overlay/cuaca/laporan |
+| `OVERLAY_CRON_SECRET` | `POST /api/cron/overlay-live` | Bearer; jangan reuse secret lain. Nilainya sama dengan secret Vault job `overlay-live-refresh` |
+| `DAILY_BRIEF_CRON_SECRET` | `POST /api/cron/daily-brief` | Bearer; jangan reuse secret overlay/cuaca/laporan. Nilainya sama dengan Vault `daily_brief_cron_secret` |
 | `WHATSAPP_GATEWAY_URL` | Daily Brief + laporan WA | Fonnte: `https://api.fonnte.com/send`. Bukan secret. |
 | `WHATSAPP_GATEWAY_TOKEN` | Daily Brief + laporan WA | Token dashboard Fonnte/Wablas. Jangan commit. |
 
-Setelah URL Vercel hidup, isi GitHub variable:
+Setelah URL Vercel hidup, isi GitHub variable untuk workflow cadangan:
 
 - `WEATHER_REFRESH_URL` = `https://aceh-tangguh.vercel.app/api/weather/refresh` (atau alias `/api/cron/weather`; path lama jangan dihapus)
-- `LAPORAN_WA_URL` = `https://aceh-tangguh.vercel.app/api/cron/laporan-wa`
 - `OVERLAY_REFRESH_URL` = `https://aceh-tangguh.vercel.app/api/cron/overlay-live`
-- `DAILY_BRIEF_URL` = `https://aceh-tangguh.vercel.app/api/cron/daily-brief`
+- `DAILY_BRIEF_URL` = `https://aceh-tangguh.vercel.app/api/cron/daily-brief` (juga dipakai jadwal lanjutan antrean WhatsApp 07.20 dan 07.40 WIB)
+- `LAPORAN_MEDIA_GC_URL` = `https://aceh-tangguh.vercel.app/api/cron/laporan-media-gc`
+- `LAPORAN_WA_URL` sengaja tidak diisi. Notifikasi WhatsApp laporan di luar lingkup (SRS KF-LAP-8).
 
-## 4. Yang sengaja tidak diubah
+## 4. Penjadwalan
+
+Vercel tidak menjalankan cron. Penjadwal primer adalah `pg_cron` di Supabase, yang memanggil rute di atas dengan Bearer dari Vault. GitHub Actions memanggil rute yang sama sebagai cadangan.
+
+| Job `pg_cron` | Jadwal (UTC) | Rute | Cadangan Actions |
+| --- | --- | --- | --- |
+| `overlay-live-refresh` | `*/15 * * * *` | `/api/cron/overlay-live` | `overlay-live-refresh.yml` |
+| `weather-refresh-hourly` | `7 * * * *` | `/api/weather/refresh` | `weather-refresh.yml` (tiap 6 jam) |
+| `daily-brief-daily` | `0 0 * * *` (07.00 WIB) | `/api/cron/daily-brief` | `daily-brief.yml` |
+| `laporan-media-gc-daily` | `0 20 * * *` (03.00 WIB) | `/api/cron/laporan-media-gc` | `laporan-media-gc.yml` |
+
+DIBI, SiPongi, dan re-tiling peta dasar bulanan hanya berjalan di GitHub Actions. Saat mengganti secret cron, ganti nilainya di Vercel, Vault, dan GitHub Secrets sekaligus.
+
+## 5. Yang sengaja tidak diubah
 
 - GitHub Pages tetap mati. Pipeline `STATIC_EXPORT=1` tetap di repo untuk nanti.
-- Cron cuaca / overlay live / DIBI / Sipongi / WA tetap di GitHub Actions (mereka butuh Bearer sendiri; cron Vercel tidak dikonfigurasi di sini).
+- Cron Vercel (`vercel.json` `crons`) tidak dikonfigurasi.
+- Pratinjau Vercel memakai Supabase produksi. Jangan menjalankan uji yang menulis data terhadap URL pratinjau (lihat SRS §6).

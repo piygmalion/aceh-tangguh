@@ -24,14 +24,14 @@ Script ini juga mengecek RLS (anon INSERT diblokir) dan kolom GRANT (`jawaban_js
 
 ## 2. Rate limit terdistribusi (Upstash)
 
-Jika Supabase / laporan masyarakat diaktifkan, produksi **sebaiknya** memakai Upstash Redis agar rate limit berlaku di semua instance server:
+Jika Supabase / laporan masyarakat diaktifkan, produksi **sebaiknya** memakai Upstash Redis agar rate limit berlaku di semua instance server. Cara termudah adalah memasang Upstash dari Vercel Marketplace, yang mengisi variabel `KV_REST_API_*` sendiri. Pemasangan manual memakai nama `UPSTASH_REDIS_REST_*`. Kode menerima keduanya (`src/lib/security/rate-limit.ts`).
 
 | Variabel | Deskripsi |
 |----------|-----------|
-| `UPSTASH_REDIS_REST_URL` | REST URL dari database Upstash |
-| `UPSTASH_REDIS_REST_TOKEN` | Token REST |
+| `KV_REST_API_URL` atau `UPSTASH_REDIS_REST_URL` | REST URL dari database Upstash |
+| `KV_REST_API_TOKEN` atau `UPSTASH_REDIS_REST_TOKEN` | Token REST |
 
-Buat database gratis di [upstash.com](https://upstash.com). Tanpa env ini, POST publik `/api/laporan/*` memakai rate limit in-memory per instance (bukan 503). Set `RATE_LIMIT_REQUIRE_UPSTASH=1` jika ingin gagal tertutup. Deploy tanpa Supabase tidak memerlukan Upstash.
+Tanpa Upstash, POST publik memakai penghitung Postgres `public.rate_limit_hit` lewat service role, lalu memori per instance sebagai jalan terakhir. Set `RATE_LIMIT_REQUIRE_UPSTASH=1` jika ingin POST ditolak (503) saat penghitung terdistribusi tidak tersedia. Deploy tanpa Supabase tidak memerlukan Upstash.
 
 ## 3. Enkripsi PII
 
