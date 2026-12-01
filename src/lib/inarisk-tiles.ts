@@ -12,11 +12,12 @@ const INARISK_IMAGE: Partial<Record<OverlayLayerKey, string>> = {
 const ORIGIN = "https://gis.bnpb.go.id/server/rest/services/inarisk";
 
 export function isInariskRasterKey(key: string): key is OverlayLayerKey {
-  return key in INARISK_IMAGE;
+  // `in` juga cocok dengan "toString"/"constructor" dari prototipe (B-P5-03).
+  return Object.prototype.hasOwnProperty.call(INARISK_IMAGE, key);
 }
 
 export function inariskServiceName(key: OverlayLayerKey): string | null {
-  return INARISK_IMAGE[key] ?? null;
+  return Object.prototype.hasOwnProperty.call(INARISK_IMAGE, key) ? (INARISK_IMAGE[key] ?? null) : null;
 }
 
 /** Web Mercator tile → EPSG:3857 bbox (xmin,ymin,xmax,ymax). */

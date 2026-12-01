@@ -1,4 +1,5 @@
 import { isAcehRelevant } from "./aceh";
+import { parseWaktuUtc, parseWaktuWib } from "@/lib/waktu-wib";
 import {
   MAGMA_HOME,
   type MagmaCard,
@@ -99,18 +100,12 @@ export function formatCoordDepth(raw: MagmaRaw): string {
 }
 
 export function occurredIso(raw: MagmaRaw): string | null {
-  const wib = raw.datetime_wib || raw.datetime_wib_str;
-  if (wib) {
-    const iso = wib.trim().replace(" ", "T");
-    const withOffset = /[zZ]|[+-]\d{2}:?\d{2}$/.test(iso) ? iso : `${iso}+07:00`;
-    const ms = Date.parse(withOffset);
-    if (!Number.isNaN(ms)) return new Date(ms).toISOString();
-  }
-  if (raw.datetime_utc) {
-    const iso = raw.datetime_utc.trim().replace(" ", "T") + "Z";
-    const ms = Date.parse(iso);
-    if (!Number.isNaN(ms)) return new Date(ms).toISOString();
-  }
+  // Waktu WIB tanpa offset dibaca +07:00; waktu UTC tidak lagi diberi "Z"
+  // tambahan bila sudah punya offset (C8).
+  const wib = parseWaktuWib(raw.datetime_wib || raw.datetime_wib_str);
+  if (wib != null) return new Date(wib).toISOString();
+  const utc = parseWaktuUtc(raw.datetime_utc);
+  if (utc != null) return new Date(utc).toISOString();
   return null;
 }
 
