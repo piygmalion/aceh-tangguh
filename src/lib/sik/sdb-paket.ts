@@ -62,7 +62,11 @@ export function bangunSdbPaket(input: {
 }) {
   const { kejadian, dampak, kaji, tempat } = input;
   const rekap = dampakSource(kejadian, dampak);
-  const matrix: KorbanTerpilah = rekap?.korban_terpilah ?? emptyKorbanTerpilah();
+  // Tanpa laporan dampak, angka korban/rumah/pelayanan belum diketahui. Ditulis
+  // null dengan penanda "belum ada data", bukan 0 yang terbaca "nihil korban".
+  const ada = rekap != null;
+  const hitung = (nilai: number | null | undefined): number | null => (ada ? (nilai ?? 0) : null);
+  const matrix: KorbanTerpilah | null = ada ? (rekap.korban_terpilah ?? emptyKorbanTerpilah()) : null;
   const rinci: KerugianRinci = rekap?.kerugian_rinci ?? normalizeKerugianRinci(null);
   const tempatById = new Map(tempat.map((t) => [t.id, t]));
 
@@ -94,6 +98,8 @@ export function bangunSdbPaket(input: {
       desa_ringkas: kejadian.desa_ringkas,
     },
     lampiran_i: {
+      status_data: ada ? ("ada" as const) : ("belum_ada_data" as const),
+      ...(ada ? {} : { keterangan_data: "Belum ada data: belum ada laporan dampak untuk kejadian ini." }),
       kejadian: {
         penyebab: kejadian.penyebab,
         kronologi: kejadian.kronologi,
@@ -111,11 +117,11 @@ export function bangunSdbPaket(input: {
         peralatan: rekap?.kebutuhan_peralatan ?? null,
       },
       manusia: {
-        meninggal: rekap?.meninggal ?? 0,
-        hilang: rekap?.hilang ?? 0,
-        luka: rekap?.luka ?? 0,
-        menderita: rekap?.menderita ?? 0,
-        mengungsi: rekap?.mengungsi ?? 0,
+        meninggal: hitung(rekap?.meninggal),
+        hilang: hitung(rekap?.hilang),
+        luka: hitung(rekap?.luka),
+        menderita: hitung(rekap?.menderita),
+        mengungsi: hitung(rekap?.mengungsi),
         korban_terpilah: matrix,
       },
       ekonomi: {
@@ -128,7 +134,7 @@ export function bangunSdbPaket(input: {
         kerugian_rinci: Object.fromEntries(
           (Object.keys(KERUGIAN_RINCI_LABEL) as Array<keyof typeof KERUGIAN_RINCI_LABEL>).map((k) => [
             k,
-            { label: KERUGIAN_RINCI_LABEL[k], juta: rinci[k] },
+            { label: KERUGIAN_RINCI_LABEL[k], juta: ada ? rinci[k] : null },
           ])
         ),
         kerugian_ekonomi_rp: rekap?.kerugian_ekonomi_rp ?? null,
@@ -144,18 +150,18 @@ export function bangunSdbPaket(input: {
         kerugian_sapras_rp: rekap?.kerugian_sapras_rp ?? null,
       },
       rumah: {
-        rb: rekap?.rumah_rb ?? 0,
-        rs: rekap?.rumah_rs ?? 0,
-        rr: rekap?.rumah_rr ?? 0,
-        terendam: rekap?.rumah_terendam ?? 0,
+        rb: hitung(rekap?.rumah_rb),
+        rs: hitung(rekap?.rumah_rs),
+        rr: hitung(rekap?.rumah_rr),
+        terendam: hitung(rekap?.rumah_terendam),
         kerugian_rumah_rp: rekap?.kerugian_rumah_rp ?? null,
       },
       pelayanan: {
-        pendidikan: { rb: rekap?.pendidikan_rb ?? 0, rs: rekap?.pendidikan_rs ?? 0, rr: rekap?.pendidikan_rr ?? 0 },
-        ibadah: { rb: rekap?.ibadah_rb ?? 0, rs: rekap?.ibadah_rs ?? 0, rr: rekap?.ibadah_rr ?? 0 },
-        faskes: { rb: rekap?.faskes_rb ?? 0, rs: rekap?.faskes_rs ?? 0, rr: rekap?.faskes_rr ?? 0 },
-        kantor: { rb: rekap?.kantor_rb ?? 0, rs: rekap?.kantor_rs ?? 0, rr: rekap?.kantor_rr ?? 0 },
-        pasar: { rb: rekap?.pasar_rb ?? 0, rs: rekap?.pasar_rs ?? 0, rr: rekap?.pasar_rr ?? 0 },
+        pendidikan: { rb: hitung(rekap?.pendidikan_rb), rs: hitung(rekap?.pendidikan_rs), rr: hitung(rekap?.pendidikan_rr) },
+        ibadah: { rb: hitung(rekap?.ibadah_rb), rs: hitung(rekap?.ibadah_rs), rr: hitung(rekap?.ibadah_rr) },
+        faskes: { rb: hitung(rekap?.faskes_rb), rs: hitung(rekap?.faskes_rs), rr: hitung(rekap?.faskes_rr) },
+        kantor: { rb: hitung(rekap?.kantor_rb), rs: hitung(rekap?.kantor_rs), rr: hitung(rekap?.kantor_rr) },
+        pasar: { rb: hitung(rekap?.pasar_rb), rs: hitung(rekap?.pasar_rs), rr: hitung(rekap?.pasar_rr) },
         kerugian_pelayanan_rp: rekap?.kerugian_pelayanan_rp ?? null,
       },
       aset_kedaruratan: rekap?.aset_kedaruratan ?? null,

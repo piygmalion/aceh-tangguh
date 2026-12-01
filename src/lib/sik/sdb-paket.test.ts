@@ -86,6 +86,29 @@ describe("bangunSdbPaket", () => {
     assert.equal(p.lampiran_i.manusia.meninggal, 2);
   });
 
+  it("tanpa laporan dampak: angka korban, rumah, dan pelayanan 'belum ada data', bukan 0", () => {
+    const p = bangunSdbPaket({ kejadian: KEJADIAN, dampak: [], kaji: [], tempat: [] });
+    assert.equal(p.lampiran_i.status_data, "belum_ada_data");
+    assert.match(String(p.lampiran_i.keterangan_data), /Belum ada data/);
+    const { korban_terpilah, ...manusia } = p.lampiran_i.manusia;
+    assert.ok(Object.values(manusia).every((v) => v === null), JSON.stringify(manusia));
+    assert.equal(korban_terpilah, null);
+    assert.ok(Object.values(p.lampiran_i.rumah).every((v) => v === null));
+    assert.equal(p.lampiran_i.pelayanan.faskes.rb, null);
+    assert.ok(Object.values(p.lampiran_i.ekonomi.kerugian_rinci).every((v) => (v as { juta: unknown }).juta === null));
+    // Tidak ada 0 sama sekali di Lampiran I bila belum ada laporan.
+    assert.ok(!/:0[,}]/.test(JSON.stringify(p.lampiran_i)), "masih ada angka 0");
+  });
+
+  it("dengan laporan dampak: status 'ada', nilai nol yang dilaporkan tetap 0", () => {
+    const p = bangunSdbPaket({ kejadian: KEJADIAN, dampak: DAMPAK, kaji: [], tempat: [] });
+    assert.equal(p.lampiran_i.status_data, "ada");
+    assert.ok(!("keterangan_data" in p.lampiran_i));
+    assert.equal(p.lampiran_i.manusia.luka, 0);
+    assert.equal(p.lampiran_i.pelayanan.faskes.rb, 0);
+    assert.ok(p.lampiran_i.manusia.korban_terpilah);
+  });
+
   it("tanpa rekap: kondisi dan upaya diambil dari kejadian, angka ekonomi tetap null", () => {
     const p = bangunSdbPaket({ kejadian: KEJADIAN, dampak: [], kaji: [], tempat: [] });
     assert.equal(p.lampiran_i.kejadian.kondisi_mutakhir, "kondisi kejadian");
