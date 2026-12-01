@@ -10,6 +10,7 @@ import { mock } from "node:test";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { NextRequest } from "next/server";
+import kunciUtama from "./kunci-utama.json";
 import skemaKolom from "./skema-kolom.json";
 import { supabasePalsu, type Db, type OpsiPalsu, type PenggunaUji, type SupabasePalsu } from "./supabase-palsu";
 
@@ -55,7 +56,7 @@ type Keadaan = {
 };
 
 function klienBaru(k: Omit<Keadaan, "klien">): SupabasePalsu {
-  return supabasePalsu(k.db, { skema: skemaKolom as Record<string, string[]>, ...k.opsi }, () => k.pengguna);
+  return supabasePalsu(k.db, { skema: skemaKolom as Record<string, string[]>, kunciUtama: kunciUtama as Record<string, string[]>, ...k.opsi }, () => k.pengguna);
 }
 
 export const keadaan: Keadaan = (() => {

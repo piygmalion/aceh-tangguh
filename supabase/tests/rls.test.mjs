@@ -15,6 +15,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const SNAPSHOT = path.join(here, "snapshot-kebijakan.txt");
 // Daftar kolom per tabel/view; dipakai supabase-palsu di tes route untuk menolak kolom yang tidak ada.
 const SKEMA_KOLOM = path.resolve(here, "../../src/test/skema-kolom.json");
+// Kunci utama per tabel; supabase-palsu memakainya untuk upsert tanpa onConflict (seperti PostgREST).
+const KUNCI_UTAMA = path.resolve(here, "../../src/test/kunci-utama.json");
 
 /**
  * Kelas akses setiap tabel public. Tabel baru WAJIB ditambahkan di sini;
@@ -242,6 +244,24 @@ describe("RLS dan RPC Supabase", { skip: lewati }, () => {
       }
       const lama = fs.existsSync(SKEMA_KOLOM) ? fs.readFileSync(SKEMA_KOLOM, "utf8") : "";
       assert.equal(teks, lama, "Skema berubah. Jalankan PERBARUI_SNAPSHOT=1 npm run test:db dan commit src/test/skema-kolom.json.");
+    });
+    it("kunci utama sama dengan src/test/kunci-utama.json", async () => {
+      const r = await pool.query(
+        `select k.relname as tabel, json_agg(a.attname order by array_position(i.indkey::int2[], a.attnum)) as kolom
+           from pg_index i
+           join pg_class k on k.oid = i.indrelid
+           join pg_namespace n on n.oid = k.relnamespace and n.nspname = 'public'
+           join pg_attribute a on a.attrelid = k.oid and a.attnum = any(i.indkey)
+          where i.indisprimary
+          group by k.relname order by k.relname`,
+      );
+      const teks = `{\n${r.rows.map((x) => ` ${JSON.stringify(x.tabel)}: ${JSON.stringify(x.kolom)}`).join(",\n")}\n}\n`;
+      if (process.env.PERBARUI_SNAPSHOT === "1") {
+        fs.writeFileSync(KUNCI_UTAMA, teks);
+        return;
+      }
+      const lama = fs.existsSync(KUNCI_UTAMA) ? fs.readFileSync(KUNCI_UTAMA, "utf8") : "";
+      assert.equal(teks, lama, "Kunci utama berubah. Jalankan PERBARUI_SNAPSHOT=1 npm run test:db dan commit src/test/kunci-utama.json.");
     });
   });
 

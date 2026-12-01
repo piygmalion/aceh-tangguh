@@ -41,7 +41,8 @@ Entri katalog `id: "sik-aceh"` di `src/lib/data-sources.ts` ditampilkan "Data Ke
 
 - `src/app/[locale]/` halaman. `src/app/api/` rute API. Path terlokalisasi di `src/i18n/routing.ts`.
 - `src/components/`, `src/lib/`, `src/hooks/`, `messages/id.json`, `messages/en.json`.
-- Tes route API berada di samping `route.ts` (`route.test.ts`) dan memakai harness `src/test/route.ts`: klien Supabase palsu dari `src/test/supabase-palsu.ts`, logika auth asli, dan kolom dicek terhadap `src/test/skema-kolom.json` (dibuat ulang oleh `PERBARUI_SNAPSHOT=1 npm run test:db`).
+- Tes route API berada di samping `route.ts` (`route.test.ts`) dan memakai harness `src/test/route.ts`: klien Supabase palsu dari `src/test/supabase-palsu.ts`, logika auth asli, dan kolom dicek terhadap `src/test/skema-kolom.json` serta `src/test/kunci-utama.json` (keduanya dibuat ulang oleh `PERBARUI_SNAPSHOT=1 npm run test:db`).
+- Tes kontrak sumber eksternal (BMKG, SiPongi, MAGMA, FIRMS, Tatonas, PDGT) ada di `src/lib/sumber-eksternal.test.ts` dengan fixture `src/test/fixtures/sumber/` dan fetch palsu `src/test/fetch-palsu.ts`. Sumber gagal, tantangan Cloudflare, atau format berubah harus dilaporkan gagal, bukan kosong. `node scripts/rekam-fixture-sumber.mjs` merekam respons nyata (dari jaringan yang tidak diblokir) untuk dicek parser.
 - `public/fixtures/`, `public/tiles/`, `public/media/`.
 - `data/staff/` untuk fixture staf. `data/sik/sik_aceh.db` di-gitignore (`data/sik/README.md`). `data/drive-clean/` ada di pohon data.
 - `supabase/migrations/` — migrasi yang sudah ada tidak disunting. Berkas SQL baru hanya dengan persetujuan tertulis di PR. Nama berkas `<versi>_<nama>.sql` harus sama dengan versi di riwayat produksi; aturan dan cara mencatatnya ada di `supabase/README.md`.

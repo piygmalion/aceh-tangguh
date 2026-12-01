@@ -151,6 +151,11 @@ export async function refreshMaritimeWarnings(): Promise<MaritimeWarningRefresh>
       }
       parsed = parsePdgtBulletin(page.text);
       source = PDGT_NASIONAL_URL;
+      // Halaman tanpa perairan, masa berlaku, maupun nomor surat bukan buletin
+      // (misalnya tantangan Cloudflare dengan status 200). Jangan hapus peringatan lama.
+      if (parsed.waters.length === 0 && !parsed.valid_from && !parsed.no_surat) {
+        throw new Error("PDGT tidak terbaca: halaman bukan buletin");
+      }
     }
 
     const waters = filterAcehBulletinWaters(parsed);
@@ -158,10 +163,11 @@ export async function refreshMaritimeWarnings(): Promise<MaritimeWarningRefresh>
       return { ok: true, source, count: waters.length, error: "no-service-role" };
     }
 
-    await client.from("maritime_warning_cache").delete().neq("external_id", MARITIME_WARNING_STATUS_ID);
+    const hapus = await client.from("maritime_warning_cache").delete().neq("external_id", MARITIME_WARNING_STATUS_ID);
+    if (hapus.error) throw new Error(`hapus cache: ${hapus.error.message}`);
 
     if (waters.length > 0) {
-      await client.from("maritime_warning_cache").upsert(
+      const simpan = await client.from("maritime_warning_cache").upsert(
         waters.map((water) => ({
           external_id: waterExternalId(water, parsed),
           kode: water.kode,
@@ -180,6 +186,7 @@ export async function refreshMaritimeWarnings(): Promise<MaritimeWarningRefresh>
           expires_at: expiresAt,
         })),
       );
+      if (simpan.error) throw new Error(`simpan cache: ${simpan.error.message}`);
     }
 
     await writeStatus(true, source, waters.length);
