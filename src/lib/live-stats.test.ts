@@ -69,7 +69,7 @@ describe("live_stats.posko_count is absent, not the stale 656 seed", () => {
     assert.equal(INSERT_POSKO_656.test(clearerSql), false);
 
     const initSql = readFileSync(
-      path.join(ROOT, "supabase/migrations/20260823_init_aceh_tangguh_backend.sql"),
+      path.join(ROOT, "supabase/migrations/20260823051100_init_aceh_tangguh_backend.sql"),
       "utf8"
     );
     assert.match(initSql, /posko_count int,/);

@@ -17,11 +17,11 @@ describe("ECC-S4 kerapian", () => {
 
   it("DATA-16 adds a new seed migration and does not edit 20260911", () => {
     const neu = readFileSync(
-      path.join(root, "supabase/migrations/20260924_overlay_static_seed_from_json.sql"),
+      path.join(root, "supabase/migrations/20260906110800_overlay_static_seed_from_json.sql"),
       "utf8",
     );
     const old = readFileSync(
-      path.join(root, "supabase/migrations/20260911_overlay_static_seed.sql"),
+      path.join(root, "supabase/migrations/20260905022235_overlay_static_seed.sql"),
       "utf8",
     );
     assert.match(neu, /overlay-static-rows/);

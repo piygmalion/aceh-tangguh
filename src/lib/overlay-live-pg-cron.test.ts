@@ -9,7 +9,7 @@ function read(rel: string): string {
   return readFileSync(path.join(ROOT, rel), "utf8");
 }
 
-const MIGRATION = "supabase/migrations/20261027_overlay_live_pg_cron.sql";
+const MIGRATION = "supabase/migrations/20261029080656_overlay_live_pg_cron.sql";
 const VAULT_READ =
   "select decrypted_secret from vault.decrypted_secrets where name = 'overlay_cron_secret'";
 

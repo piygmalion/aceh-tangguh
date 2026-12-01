@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 const SQL = readFileSync(
-  join(process.cwd(), "supabase/migrations/20261201_laporan_media_gc_pg_cron.sql"),
+  join(process.cwd(), "supabase/migrations/20261201071700_laporan_media_gc_pg_cron.sql"),
   "utf8",
 );
 

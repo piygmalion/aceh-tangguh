@@ -114,7 +114,7 @@ export async function POST(req: NextRequest) {
   if (!harian.allowed) {
     return NextResponse.json({ error: "Too many requests" }, { status: 429 });
   }
-  // Insert anon langsung ke tabel dicabut (20261201_permintaan_pelatihan_terbatas.sql); hanya rute ini.
+  // Insert anon langsung ke tabel dicabut (20261201071600_permintaan_pelatihan_terbatas.sql); hanya rute ini.
   const client = createServiceClient();
   if (!client) return NextResponse.json({ error: "unavailable" }, { status: 503 });
   const { data, error } = await client

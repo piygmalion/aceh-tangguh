@@ -181,7 +181,7 @@ describe("AN-36 isolasi jalur A / calon / persist", () => {
   });
 
   it("migration is new, has warning cache + purge, and does not edit 20260910", () => {
-    const path = join(ROOT, "supabase/migrations/20260928_maritime_warning_cache.sql");
+    const path = join(ROOT, "supabase/migrations/20260907234453_maritime_warning_cache.sql");
     assert.equal(existsSync(path), true);
     const sql = readFileSync(path, "utf8");
     assert.match(sql, /maritime_warning_cache/);
@@ -191,7 +191,7 @@ describe("AN-36 isolasi jalur A / calon / persist", () => {
     assert.match(sql, /revoke all on function public\.purge_expired_overlay_rows\(\)/);
     assert.doesNotMatch(sql, /insert into public\.overlay_live_features/i);
     assert.doesNotMatch(sql, /20260910_overlay_layers/);
-    const old = readFileSync(join(ROOT, "supabase/migrations/20260910_overlay_layers.sql"), "utf8");
+    const old = readFileSync(join(ROOT, "supabase/migrations/20260905022211_overlay_layers.sql"), "utf8");
     assert.doesNotMatch(old, /maritime_warning_cache/);
   });
 });

@@ -6,7 +6,7 @@ import { ACEH_KABUPATEN } from "@/lib/sik/juklak";
 import { defaultModuleAllowed, SIK_MODULES } from "@/lib/sik/roles";
 import type { AdminRole } from "@/lib/supabase/types";
 
-const SQL = readFileSync(join(process.cwd(), "supabase/migrations/20261201_rls_modul_kab.sql"), "utf8");
+const SQL = readFileSync(join(process.cwd(), "supabase/migrations/20261201071500_rls_modul_kab.sql"), "utf8");
 
 function canBody(): string {
   const start = SQL.indexOf("create or replace function public.sik_can(");

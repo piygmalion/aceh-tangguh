@@ -43,7 +43,7 @@ Entri katalog `id: "sik-aceh"` di `src/lib/data-sources.ts` ditampilkan "Data Ke
 - `src/components/`, `src/lib/`, `src/hooks/`, `messages/id.json`, `messages/en.json`.
 - `public/fixtures/`, `public/tiles/`, `public/media/`.
 - `data/staff/` untuk fixture staf. `data/sik/sik_aceh.db` di-gitignore (`data/sik/README.md`). `data/drive-clean/` ada di pohon data.
-- `supabase/migrations/` — migrasi yang sudah ada tidak disunting. Berkas SQL baru hanya dengan persetujuan tertulis di PR.
+- `supabase/migrations/` — migrasi yang sudah ada tidak disunting. Berkas SQL baru hanya dengan persetujuan tertulis di PR. Nama berkas `<versi>_<nama>.sql` harus sama dengan versi di riwayat produksi; aturan dan cara mencatatnya ada di `supabase/README.md`.
 - `scripts/` untuk impor, ubin, cuaca, dan SIK. Tiket pengembangan: `docs/pengembangan/00-protokol.md` dan `docs/pengembangan/STATUS.md`. Skill wilayah: `.cursor/skills/aceh-*`. Skill `verify` dan `diagnosis-pr-ci-vercel` ada di `.cursor/skills/`.
 - Deploy dan nama env: `docs/vercel.md` dan `.env.example`. Nilai secret tidak masuk git.
 

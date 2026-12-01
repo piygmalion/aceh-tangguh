@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
 
-const MIGRATION = "supabase/migrations/20261028_weather_forecasts_revoke.sql";
+const MIGRATION = "supabase/migrations/20261028053740_weather_forecasts_revoke.sql";
 const REVOKE =
   "revoke truncate, references, trigger on table public.weather_forecasts from anon, authenticated;";
 const ROLLBACK =

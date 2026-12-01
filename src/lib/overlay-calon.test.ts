@@ -389,7 +389,7 @@ describe("insert kejadian saat terima", () => {
 
 describe("sumber BE-6", () => {
   it("migrasi baru persis kolom/check/indeks/RLS is_ops", (t) => {
-    const sqlPath = path.join(ROOT, "supabase/migrations/20260915_overlay_calon_kejadian.sql");
+    const sqlPath = path.join(ROOT, "supabase/migrations/20260905022300_overlay_calon_kejadian.sql");
     if (!existsSync(sqlPath)) {
       t.skip("20260915 belum di pohon git G14");
       return;
@@ -415,7 +415,7 @@ describe("sumber BE-6", () => {
 
   it("migrasi 20261028 hanya menukar empat pasangan lama di overlay_calon_kejadian", () => {
     const sql = readFileSync(
-      path.join(ROOT, "supabase/migrations/20261028_overlay_calon_kode_kemendagri.sql"),
+      path.join(ROOT, "supabase/migrations/20261028005611_overlay_calon_kode_kemendagri.sql"),
       "utf8",
     );
     const live = sql.replace(/--[^\n]*/g, "");

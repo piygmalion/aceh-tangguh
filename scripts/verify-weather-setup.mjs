@@ -59,7 +59,7 @@ async function main() {
         if (body?.code === "PGRST205") {
           fail(
             "weather_forecasts table",
-            "not found — run supabase/migrations/20260824_weather_forecasts.sql",
+            "not found — run supabase/arsip-migrasi/20260824_weather_forecasts.sql",
           );
         } else {
           fail("weather_forecasts table", `HTTP ${res.status}`);

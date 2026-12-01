@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 import { dailyBriefSudahDikirim } from "./service";
 
 const ROOT = process.cwd();
-const MIGRATION = "supabase/migrations/20261111_daily_brief_pg_cron.sql";
+const MIGRATION = "supabase/migrations/20261201045137_daily_brief_pg_cron.sql";
 
 function read(rel: string): string {
   return readFileSync(path.join(ROOT, rel), "utf8");
@@ -64,7 +64,7 @@ describe("migrasi pg_cron Daily Brief", () => {
 
   it("service mengunci satu baris per brief_date dan mengklaim stempel kosong", () => {
     const service = read("src/lib/daily-brief/service.ts");
-    const schema = read("supabase/migrations/20260926_daily_brief.sql");
+    const schema = read("supabase/migrations/20260907161417_daily_brief.sql");
     assert.match(service, /onConflict: "brief_date"/);
     assert.match(service, /\.is\("whatsapp_enqueued_at", null\)/);
     assert.match(schema, /daily_briefs_date_unique unique \(brief_date\)/);

@@ -16,7 +16,7 @@ const ROOT = process.cwd();
 describe("DATA-28 cms-media migration", () => {
   it("adds cms-media without dropping laporan-media policies", () => {
     const sql = readFileSync(
-      join(ROOT, "supabase/migrations/20260929_cms_media.sql"),
+      join(ROOT, "supabase/migrations/20260908182500_cms_media.sql"),
       "utf8"
     );
     assert.match(sql, /cms-media/);

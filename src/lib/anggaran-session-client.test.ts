@@ -160,7 +160,7 @@ describe("BE-38 staff loaders read with the session-bound client", () => {
   });
 
   it("ships the staff-only RLS migration without applying anything at runtime", () => {
-    const sql = read("supabase/migrations/20261001_staff_only_anggaran_rls.sql");
+    const sql = read("supabase/migrations/20261001043425_staff_only_anggaran_rls.sql");
     for (const t of ["anggaran_analisis", "anggaran_kegiatan", "r3p_summary"]) {
       assert.match(sql, new RegExp(`drop policy if exists ${t}_select on public\\.${t};`));
       assert.match(sql, new RegExp(`drop policy if exists ${t}_select_public on public\\.${t};`));

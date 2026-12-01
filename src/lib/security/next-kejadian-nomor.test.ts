@@ -4,13 +4,13 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 const ROOT = process.cwd();
-const MIGRATION = join(ROOT, "supabase/migrations/20260921_revoke_next_kejadian_nomor_anon.sql");
+const MIGRATION = join(ROOT, "supabase/migrations/20260905045135_revoke_next_kejadian_nomor_anon.sql");
 const REPORTS = join(ROOT, "src/app/api/admin/reports/route.ts");
 const RESOURCE = join(ROOT, "src/app/api/sik/resource/route.ts");
 
 describe("tindak lanjut review pasca-G13", () => {
   it("migrasi 20260921 mencabut next_kejadian_nomor dari anon, bukan authenticated", () => {
-    assert.equal(existsSync(MIGRATION), true, "20260921_revoke_next_kejadian_nomor_anon.sql harus ada");
+    assert.equal(existsSync(MIGRATION), true, "20260905045135_revoke_next_kejadian_nomor_anon.sql harus ada");
     const sql = readFileSync(MIGRATION, "utf8").toLowerCase();
     assert.equal(sql.includes("next_kejadian_nomor"), true);
     assert.equal(sql.includes("revoke all"), true);

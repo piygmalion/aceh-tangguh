@@ -4,12 +4,12 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 const ROOT = process.cwd();
-const MIGRATION = join(ROOT, "supabase/migrations/20260919_tmp_profil_sheet_rls.sql");
+const MIGRATION = join(ROOT, "supabase/migrations/20260905034349_tmp_profil_sheet_rls.sql");
 const TABLE = "_tmp_profil_sheet_apply";
 
 describe("kunci staging profil (AN-15)", () => {
   it("migrasi 20260919 mengunci _tmp_profil_sheet_apply tanpa kebijakan Data API", () => {
-    assert.equal(existsSync(MIGRATION), true, "20260919_tmp_profil_sheet_rls.sql harus ada");
+    assert.equal(existsSync(MIGRATION), true, "20260905034349_tmp_profil_sheet_rls.sql harus ada");
     const sql = readFileSync(MIGRATION, "utf8").toLowerCase();
     assert.equal(sql.includes(TABLE), true, "migrasi harus merujuk tabel staging");
     assert.equal(
