@@ -44,24 +44,28 @@ export function EmergencyStrip() {
     >
       <div
         className={cn(
-          "mx-auto flex h-full w-full max-w-6xl items-center gap-x-4 overflow-x-auto px-3 whitespace-nowrap sm:px-4",
+          "mx-auto flex h-full w-full max-w-6xl items-center gap-x-3 overflow-hidden px-3 whitespace-nowrap sm:gap-x-4 sm:px-4",
           TYPE_FLOOR_CLASS,
         )}
         aria-label={t("emergencyAria")}
       >
-        <a href="tel:112" className="inline-flex items-baseline gap-1.5 font-semibold">
+        {/* Below 640px the full strip is ~525px wide and was clipped. Phones get
+            short labels; Pusdalops (no number yet) joins from 430px. */}
+        <a href="tel:112" className="inline-flex shrink-0 items-baseline gap-1.5 font-semibold">
           <span>{t("emergency112")}</span>
-          <span className="font-medium text-[var(--topbar-dim)]">{t("emergency112Label")}</span>
+          <span className="font-medium text-[var(--topbar-dim)] sm:hidden">{t("emergency112Short")}</span>
+          <span className="hidden font-medium text-[var(--topbar-dim)] sm:inline">{t("emergency112Label")}</span>
         </a>
-        <a href="tel:117" className="inline-flex items-baseline gap-1.5 font-semibold">
+        <a href="tel:117" className="inline-flex shrink-0 items-baseline gap-1.5 font-semibold">
           <span>{t("emergency117")}</span>
-          <span className="font-medium text-[var(--topbar-dim)]">{t("emergency117Label")}</span>
+          <span className="font-medium text-[var(--topbar-dim)] sm:hidden">{t("emergency117Short")}</span>
+          <span className="hidden font-medium text-[var(--topbar-dim)] sm:inline">{t("emergency117Label")}</span>
         </a>
-        <span className="inline-flex items-baseline gap-1.5">
+        <span data-emergency-pusdalops className="hidden shrink-0 items-baseline gap-1.5 min-[430px]:inline-flex">
           <span className="font-semibold">{t("emergencyPusdalops")}</span>
           <span className="text-[var(--topbar-dim)]">{t("emergencyMissing")}</span>
         </span>
-        <span className="ml-auto">
+        <span className="ml-auto shrink-0">
           <Clock />
         </span>
       </div>

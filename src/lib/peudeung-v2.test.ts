@@ -66,4 +66,18 @@ describe("Peudeung v2 locks", () => {
     assert.match(idMap.map.statusNote, /PVMBG/);
     assert.match(idMap.map.statusNote, /bukan hex resmi/);
   });
+
+  it("keeps the emergency strip whole on phones (320–430px)", () => {
+    const strip = read("src/components/EmergencyStrip.tsx");
+    // Clipping, not scrolling: a scrollable 30px strip hid 112/117 labels on phones.
+    assert.equal(/overflow-x-auto/.test(strip), false);
+    assert.match(strip, /emergency112Short/);
+    assert.match(strip, /emergency117Short/);
+    assert.match(strip, /data-emergency-pusdalops[^>]*hidden[^>]*min-\[430px\]:inline-flex/);
+    for (const loc of ["id", "en"]) {
+      const nav = (JSON.parse(read(`messages/${loc}.json`)) as { nav: Record<string, string> }).nav;
+      assert.ok(nav.emergency112Short.length <= 9, `${loc} emergency112Short too long`);
+      assert.ok(nav.emergency117Short.length <= 9, `${loc} emergency117Short too long`);
+    }
+  });
 });
