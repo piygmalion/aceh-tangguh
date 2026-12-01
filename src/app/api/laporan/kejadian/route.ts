@@ -3,6 +3,8 @@ import { kejadianSubmitSchema } from "@/lib/laporan/schemas";
 import { pesanValidasi } from "@/lib/laporan/api-error";
 import { LaporanConfigError, submitKejadian } from "@/lib/laporan/service";
 import { guardPublicPost } from "@/lib/security/public-post";
+import { validasiJawaban } from "@/lib/laporan/validasi-jawaban";
+import { getKejadianFields, type JenisBencana } from "@/lib/laporan/definitions";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +23,12 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) {
     return NextResponse.json({ error: pesanValidasi(parsed.error) }, { status: 400 });
   }
+
+  const cekJawaban = validasiJawaban(getKejadianFields(parsed.data.jenis_bencana as JenisBencana), parsed.data.jawaban);
+  if (!cekJawaban.ok) {
+    return NextResponse.json({ error: cekJawaban.pesan }, { status: 400 });
+  }
+  parsed.data.jawaban = cekJawaban.jawaban;
 
   try {
     const result = await submitKejadian(parsed.data);

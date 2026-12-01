@@ -173,19 +173,23 @@ export function decryptPii(payload: string): string {
 }
 
 export function computeUrgency(jenis: JenisBencana, jawaban: Record<string, unknown>): number {
+  // Setiap field dihitung satu kali: select hanya menerima satu string, dan
+  // pilihan multiselect dihitung unik. Larik berulang dulu melipatgandakan
+  // bobot (B8).
   const fields = getKejadianFields(jenis);
   let score = 0;
   for (const field of fields) {
     if (!field.opsi) continue;
-    const bobotMap = Object.fromEntries(
+    const bobotMap = new Map(
       field.opsi.filter((o) => o.bobot != null).map((o) => [o.value, o.bobot as number])
     );
     const val = jawaban[field.field_key];
     if (val == null) continue;
-    if (Array.isArray(val)) {
-      for (const v of val) score += bobotMap[v] ?? 0;
-    } else {
-      score += bobotMap[String(val)] ?? 0;
+    if (field.tipe_input === "multiselect") {
+      if (!Array.isArray(val)) continue;
+      for (const v of Array.from(new Set(val.map(String)))) score += bobotMap.get(v) ?? 0;
+    } else if (typeof val === "string") {
+      score += bobotMap.get(val) ?? 0;
     }
   }
   const korban = jawaban.ada_korban;
