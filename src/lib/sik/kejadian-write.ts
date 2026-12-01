@@ -44,6 +44,44 @@ export async function allocateKib(
   return { kib: formatKib(prefix, index), kib_index: index };
 }
 
+const UNIQUE_VIOLATION = "23505";
+const MAKS_PERCOBAAN_KIB = 3;
+
+/**
+ * Sisipkan kejadian_operasi dengan KIB baru. Alokasi KIB membaca indeks
+ * tertinggi lalu menyisipkan, jadi dua pembuatan bersamaan bisa mendapat KIB
+ * yang sama dan ditolak indeks unik. Saat itu KIB dialokasikan ulang dan
+ * penyisipan dicoba lagi (P1-07).
+ */
+export async function insertKejadianDenganKib<T = KejadianOperasiRow>(
+  supabase: AuthSupabaseClient,
+  kibInput: { kodeKabupaten: string | null | undefined; kodeJenis: number | null | undefined; tarikh: string },
+  buatBaris: (kib: { kib: string | null; kib_index: number | null }) => Record<string, unknown>,
+  select = "*",
+): Promise<{ data: T | null; error: { message: string; code?: string } | null }> {
+  let hasil: { data: T | null; error: { message: string; code?: string } | null } = {
+    data: null,
+    error: { message: "insert failed" },
+  };
+  for (let percobaan = 0; percobaan < MAKS_PERCOBAAN_KIB; percobaan += 1) {
+    let allocated: { kib: string; kib_index: number } | null = null;
+    try {
+      allocated = await allocateKib(supabase, kibInput);
+    } catch {
+      allocated = null;
+    }
+    const { data, error } = await supabase
+      .from("kejadian_operasi")
+      .insert(buatBaris({ kib: allocated?.kib ?? null, kib_index: allocated?.kib_index ?? null }) as never)
+      .select(select)
+      .single();
+    hasil = { data: (data as T | null) ?? null, error };
+    const bentrokKib = error?.code === UNIQUE_VIOLATION && /kib/i.test(error.message ?? "") && allocated;
+    if (!bentrokKib) return hasil;
+  }
+  return hasil;
+}
+
 export function resolveTarikh(waktu: string, tarikh?: string | null): string {
   if (tarikh && /^\d{4}-\d{2}-\d{2}$/.test(tarikh)) return tarikh;
   return tarikhFromWaktu(waktu);

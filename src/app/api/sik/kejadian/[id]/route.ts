@@ -181,8 +181,15 @@ export async function DELETE(
     return NextResponse.json({ error: decision.error }, { status: decision.status });
   }
 
-  const { error } = await auth.supabase.from("kejadian_operasi").delete().eq("id", params.id);
+  const { data: terhapus, error } = await auth.supabase
+    .from("kejadian_operasi")
+    .delete()
+    .eq("id", params.id)
+    .select("id");
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (!terhapus || terhapus.length === 0) {
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  }
   return NextResponse.json({ ok: true });
 }
 

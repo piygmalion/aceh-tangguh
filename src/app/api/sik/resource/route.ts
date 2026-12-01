@@ -250,6 +250,8 @@ export async function PATCH(req: NextRequest) {
     .select("*")
     .maybeSingle();
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  // RLS bisa menyaring UPDATE menjadi 0 baris tanpa error; jangan laporkan sukses.
+  if (!data) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   return NextResponse.json({ item: data });
 }
 
@@ -275,7 +277,14 @@ export async function DELETE(req: NextRequest) {
   });
   if (!gated.ok) return NextResponse.json({ error: gated.error }, { status: gated.status });
 
-  const { error } = await auth.supabase.from(spec.table as TableName).delete().eq("id", id);
+  const { data: terhapus, error } = await auth.supabase
+    .from(spec.table as TableName)
+    .delete()
+    .eq("id", id)
+    .select("id");
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (!terhapus || terhapus.length === 0) {
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  }
   return NextResponse.json({ ok: true });
 }

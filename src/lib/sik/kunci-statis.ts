@@ -51,10 +51,21 @@ export function countStoredDecimalDigits(value: number | string): number | null 
   return match ? match[1].length : 0;
 }
 
-function coordHasSixDecimals(value: number | string | null | undefined): boolean {
+/**
+ * Juklak meminta 6 digit desimal. Kolom latitude/longitude bertipe double
+ * precision, jadi nol di belakang hilang saat dibaca (5.548290 menjadi
+ * 5.54829) dan tidak bisa dibedakan dari input yang memang kurang presisi.
+ * Untuk nilai angka, minimal 4 digit (sekitar 11 m) dianggap cukup; teks yang
+ * masih menyimpan nol di belakang tetap wajib 6 digit (B3/P5-01).
+ */
+export const MIN_DESIMAL_ANGKA = 4;
+export const MIN_DESIMAL_TEKS = 6;
+
+function coordCukupPresisi(value: number | string | null | undefined): boolean {
   if (value == null || value === "") return false;
   const digits = countStoredDecimalDigits(value);
-  return digits != null && digits >= 6;
+  if (digits == null) return false;
+  return digits >= (typeof value === "number" ? MIN_DESIMAL_ANGKA : MIN_DESIMAL_TEKS);
 }
 
 export function evaluateKunciStatis(
@@ -94,8 +105,8 @@ export function evaluateKunciStatis(
     errors.push("kib_catatan wajib jika kib_sumber episentrum atau laut");
   }
 
-  if (!coordHasSixDecimals(kejadian.latitude) || !coordHasSixDecimals(kejadian.longitude)) {
-    errors.push("latitude/longitude harus ada dan ≥6 digit desimal");
+  if (!coordCukupPresisi(kejadian.latitude) || !coordCukupPresisi(kejadian.longitude)) {
+    errors.push("latitude/longitude harus ada dan cukup presisi (≥4 digit desimal; teks ≥6)");
   }
 
   if (!KIB_16.test((kejadian.kib ?? "").trim())) {
@@ -119,4 +130,15 @@ export function lacksDampakPadaTanggal(
   tanggal: string
 ): boolean {
   return !dampakTanggal.some((t) => (t ?? "").slice(0, 10) === tanggal);
+}
+
+/**
+ * Batas satu tahun kalender WIB untuk kolom timestamptz: [1 Jan 00.00 WIB,
+ * 1 Jan tahun berikutnya 00.00 WIB). `lte('YYYY-12-31')` berarti tengah malam
+ * UTC dan memotong 31 Desember setelah 07.00 WIB (B16).
+ */
+export function rentangTahunWib(tahun: string | number | null | undefined): { dari: string; sampai: string } | null {
+  const t = Number(String(tahun ?? "").trim());
+  if (!Number.isInteger(t) || t < 1900 || t > 2999) return null;
+  return { dari: `${t}-01-01T00:00:00+07:00`, sampai: `${t + 1}-01-01T00:00:00+07:00` };
 }

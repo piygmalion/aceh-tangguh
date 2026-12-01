@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireOpsApi } from "@/lib/auth/admin";
 import { rejectCrossOrigin } from "@/lib/security/origin";
-import { allocateKib, resolveTarikh } from "@/lib/sik/kejadian-write";
+import { insertKejadianDenganKib, resolveTarikh } from "@/lib/sik/kejadian-write";
 import {
   asProperties,
   authorizeCalonTerima,
@@ -104,43 +104,25 @@ export async function POST(
       return !claimError && Boolean(claimed);
     },
     tulis: async () => {
-      let kib: string | null = null;
-      let kibIndex: number | null = null;
-      try {
-        const allocated = await allocateKib(auth.supabase, {
-          kodeKabupaten: kab.kode_kabupaten,
-          kodeJenis: jenis.kode,
-          tarikh,
-        });
-        if (allocated) {
-          kib = allocated.kib;
-          kibIndex = allocated.kib_index;
-        }
-      } catch {
-        kib = null;
-        kibIndex = null;
-      }
-
-      const insert = buildKejadianInsertFromCalon({
-        calon,
-        jenis_bencana: jenis.jenis,
-        kode_jenis: jenis.kode,
-        nama_kejadian: nama.nama,
-        slug_nama: nama.slug_nama,
-        waktu_kejadian: waktu,
-        tarikh,
-        kabupaten: kab.kabupaten ?? null,
-        kode_kabupaten: kab.kode_kabupaten ?? null,
-        created_by: userId,
-        kib,
-        kib_index: kibIndex,
-      });
-
-      const { data: created, error: insertError } = await auth.supabase
-        .from("kejadian_operasi")
-        .insert(insert)
-        .select("*")
-        .single();
+      const { data: created, error: insertError } = await insertKejadianDenganKib(
+        auth.supabase,
+        { kodeKabupaten: kab.kode_kabupaten, kodeJenis: jenis.kode, tarikh },
+        (alokasi) =>
+          buildKejadianInsertFromCalon({
+            calon,
+            jenis_bencana: jenis.jenis,
+            kode_jenis: jenis.kode,
+            nama_kejadian: nama.nama,
+            slug_nama: nama.slug_nama,
+            waktu_kejadian: waktu,
+            tarikh,
+            kabupaten: kab.kabupaten ?? null,
+            kode_kabupaten: kab.kode_kabupaten ?? null,
+            created_by: userId,
+            kib: alokasi.kib,
+            kib_index: alokasi.kib_index,
+          }),
+      );
       if (insertError || !created) return null;
       return created as KejadianOperasiRow;
     },
