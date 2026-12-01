@@ -1,4 +1,5 @@
 import { getPeringatanDini } from "@/lib/peringatan-dini/service";
+import { barisCsv } from "@/lib/csv";
 import { encryptPii, decryptPii } from "@/lib/laporan/crypto";
 import {
   normalizeWhatsAppPhone,
@@ -25,10 +26,26 @@ import {
 
 export type { SubscriberPublic } from "./compose";
 
+const WA_BATCH = 50;
+/** Sisakan waktu sebelum batas fungsi Vercel 300 detik. */
+const WA_ANGGARAN_MS = 240_000;
+
 export function jakartaDayUtcBounds(briefDate: string): { from: string; to: string } {
   const from = new Date(`${briefDate}T00:00:00+07:00`);
   const to = new Date(from.getTime() + 24 * 60 * 60 * 1000);
   return { from: from.toISOString(), to: to.toISOString() };
+}
+
+/**
+ * Jendela gempa untuk teks "24 jam terakhir" (A2): 24 jam bergulir yang berakhir
+ * saat brief disusun. Dulu jendela adalah hari kalender WIB, jadi brief pukul
+ * 07.00 WIB hanya menghitung 7 jam dan melewatkan gempa semalam. Brief yang
+ * disusun ulang untuk tanggal lampau dipotong di akhir tanggal itu.
+ */
+export function briefGempaWindowUtc(briefDate: string, composedAt: Date): { from: string; to: string } {
+  const akhirHari = Date.parse(jakartaDayUtcBounds(briefDate).to);
+  const to = Math.min(composedAt.getTime(), akhirHari);
+  return { from: new Date(to - 24 * 60 * 60 * 1000).toISOString(), to: new Date(to).toISOString() };
 }
 
 export function previousJakartaYmd(briefDate: string): string {
@@ -91,10 +108,10 @@ function mapHotspotCoord(row: {
   };
 }
 
-export async function countBmkgQuakesForDate(briefDate: string): Promise<OverlayQuakeInput> {
+export async function countBmkgQuakesForDate(briefDate: string, composedAt: Date = new Date()): Promise<OverlayQuakeInput> {
   const client = createServiceClient() ?? createServerClient();
   if (!client) return { queryOk: false, count: null };
-  const { from, to } = jakartaDayUtcBounds(briefDate);
+  const { from, to } = briefGempaWindowUtc(briefDate, composedAt);
   const { count, error } = await client
     .from("overlay_live_features")
     .select("id", { count: "exact", head: true })
@@ -105,10 +122,10 @@ export async function countBmkgQuakesForDate(briefDate: string): Promise<Overlay
   return { queryOk: true, count };
 }
 
-export async function listBmkgQuakesForDate(briefDate: string): Promise<OverlayQuakeRow[]> {
+export async function listBmkgQuakesForDate(briefDate: string, composedAt: Date = new Date()): Promise<OverlayQuakeRow[]> {
   const client = createServiceClient() ?? createServerClient();
   if (!client) return [];
-  const { from, to } = jakartaDayUtcBounds(briefDate);
+  const { from, to } = briefGempaWindowUtc(briefDate, composedAt);
   const { data, error } = await client
     .from("overlay_live_features")
     .select("latitude, longitude, occurred_at, properties")
@@ -208,17 +225,18 @@ export async function loadYesterdayCounts(briefDate: string): Promise<{
 }
 
 export async function buildTodaySummary(briefDate: string): Promise<DailyBriefSummary> {
+  const composedAt = new Date();
   const [peringatan, gempa, overlayQuakes, hotspotCoords, kejadianLoad, yesterday] = await Promise.all([
     getPeringatanDini(),
-    countBmkgQuakesForDate(briefDate),
-    listBmkgQuakesForDate(briefDate),
+    countBmkgQuakesForDate(briefDate, composedAt),
+    listBmkgQuakesForDate(briefDate, composedAt),
     loadSipongiHotspotCoords(),
     loadActiveKejadian(),
     loadYesterdayCounts(briefDate),
   ]);
   return composeDailyBrief({
     briefDate,
-    composedAt: new Date().toISOString(),
+    composedAt: composedAt.toISOString(),
     peringatan,
     gempa,
     overlayQuakes: gempa.queryOk ? overlayQuakes : [],
@@ -324,11 +342,9 @@ export async function exportSubscriberCsv(): Promise<string> {
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
   const header = "id,name,status,phone,subscribed_at";
-  const lines = (data ?? []).map((row) => {
-    const phone = phoneFromEnc(row.phone_enc) ?? "";
-    const name = (row.name ?? "").replaceAll(",", " ");
-    return `${row.id},${name},${row.status},${phone},${row.subscribed_at}`;
-  });
+  const lines = (data ?? []).map((row) =>
+    barisCsv([row.id, row.name ?? "", row.status, phoneFromEnc(row.phone_enc) ?? "", row.subscribed_at]),
+  );
   return [header, ...lines].join("\n");
 }
 
@@ -427,35 +443,46 @@ export async function enqueueAndSend(briefDate: string): Promise<{
     .update({ whatsapp_enqueued_at: new Date().toISOString(), updated_at: new Date().toISOString() })
     .eq("id", brief.id);
 
-  const { data: pending, error: pendError } = await client
-    .from("daily_brief_message_logs")
-    .select("id, subscriber_id")
-    .eq("brief_id", brief.id)
-    .eq("status", "pending")
-    .limit(50);
-  if (pendError) throw new Error(pendError.message);
-
+  // Lanjutkan antrean sampai habis (C15). Dulu hanya 50 pesan pertama yang
+  // dikirim, sisanya tertahan "pending" selamanya karena brief sudah diklaim.
   const phoneById = new Map((subscribers ?? []).map((s) => [s.id, s.phone_enc]));
+  const sudahDiproses = new Set<string>();
+  const batasWaktu = Date.now() + WA_ANGGARAN_MS;
   let sent = 0;
   let failed = 0;
-  for (const row of pending ?? []) {
-    const enc = phoneById.get(row.subscriber_id);
-    try {
-      if (!enc) throw new Error("Nomor tidak ada");
-      const phone = decryptPii(enc);
-      await sendWhatsAppGateway(phone, message);
-      await client
-        .from("daily_brief_message_logs")
-        .update({ status: "sent", sent_at: new Date().toISOString(), error_message: null })
-        .eq("id", row.id);
-      sent += 1;
-    } catch (err) {
-      failed += 1;
-      const msg = err instanceof Error ? err.message : String(err);
-      await client
-        .from("daily_brief_message_logs")
-        .update({ status: "failed", error_message: msg.slice(0, 300) })
-        .eq("id", row.id);
+  while (Date.now() < batasWaktu) {
+    const { data: pending, error: pendError } = await client
+      .from("daily_brief_message_logs")
+      .select("id, subscriber_id")
+      .eq("brief_id", brief.id)
+      .eq("status", "pending")
+      .order("id", { ascending: true })
+      .limit(WA_BATCH);
+    if (pendError) throw new Error(pendError.message);
+    const baru = (pending ?? []).filter((row) => !sudahDiproses.has(row.id));
+    // Baris yang statusnya gagal diperbarui akan muncul lagi; berhenti agar tidak berputar.
+    if (baru.length === 0) break;
+    for (const row of baru) {
+      if (Date.now() >= batasWaktu) break;
+      sudahDiproses.add(row.id);
+      const enc = phoneById.get(row.subscriber_id);
+      try {
+        if (!enc) throw new Error("Nomor tidak ada");
+        const phone = decryptPii(enc);
+        await sendWhatsAppGateway(phone, message);
+        await client
+          .from("daily_brief_message_logs")
+          .update({ status: "sent", sent_at: new Date().toISOString(), error_message: null })
+          .eq("id", row.id);
+        sent += 1;
+      } catch (err) {
+        failed += 1;
+        const msg = err instanceof Error ? err.message : String(err);
+        await client
+          .from("daily_brief_message_logs")
+          .update({ status: "failed", error_message: msg.slice(0, 300) })
+          .eq("id", row.id);
+      }
     }
   }
 
