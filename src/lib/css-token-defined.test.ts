@@ -23,14 +23,14 @@ describe("CSS custom properties", () => {
     const files = walk(ROOT);
     const defined = new Set<string>();
     for (const f of files.filter((f) => f.endsWith(".css"))) {
-      for (const m of readFileSync(f, "utf8").matchAll(/(--[a-zA-Z0-9-]+)\s*:/g)) defined.add(m[1]);
+      for (const m of Array.from(readFileSync(f, "utf8").matchAll(/(--[a-zA-Z0-9-]+)\s*:/g))) defined.add(m[1]);
     }
     const missing = new Set<string>();
     for (const f of files.filter((f) => /\.tsx?$/.test(f) && !f.endsWith(".test.ts"))) {
-      for (const m of readFileSync(f, "utf8").matchAll(/var\((--[a-zA-Z0-9-]+)/g)) {
+      for (const m of Array.from(readFileSync(f, "utf8").matchAll(/var\((--[a-zA-Z0-9-]+)/g))) {
         if (!defined.has(m[1]) && !DIATUR_RUNTIME.has(m[1])) missing.add(`${m[1]} (${path.relative(ROOT, f)})`);
       }
     }
-    assert.deepEqual([...missing], []);
+    assert.deepEqual(Array.from(missing), []);
   });
 });
