@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: pesanValidasi(parsed.error) }, { status: 400 });
   }
 
-  const cekJawaban = validasiJawaban(getPenangananFields(), parsed.data.jawaban);
+  const cekJawaban = validasiJawaban(getPenangananFields(), parsed.data.jawaban, "penanganan");
   if (!cekJawaban.ok) {
     return NextResponse.json({ error: cekJawaban.pesan }, { status: 400 });
   }

@@ -25,7 +25,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: pesanValidasi(parsed.error) }, { status: 400 });
   }
 
-  const cekJawaban = validasiJawaban(getKejadianFields(parsed.data.jenis_bencana as JenisBencana), parsed.data.jawaban);
+  const cekJawaban = validasiJawaban(
+    getKejadianFields(parsed.data.jenis_bencana as JenisBencana),
+    parsed.data.jawaban,
+    "kejadian",
+  );
   if (!cekJawaban.ok) {
     return NextResponse.json({ error: cekJawaban.pesan }, { status: 400 });
   }

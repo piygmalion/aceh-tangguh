@@ -77,4 +77,18 @@ describe("Daily Brief tanpa alarm palsu (A2)", () => {
     assert.match(src, /while \(Date\.now\(\) < batasWaktu\)/);
     assert.match(src, /sudahDiproses/);
   });
+
+  it("anggaran kirim WA muat di maxDuration rute cron dan admin", () => {
+    const anggaran = /export const WA_ANGGARAN_MS = ([\d_]+);/.exec(
+      readFileSync(join(process.cwd(), "src/lib/daily-brief/service.ts"), "utf8"),
+    );
+    assert.ok(anggaran, "WA_ANGGARAN_MS tidak ditemukan");
+    const anggaranMs = Number(anggaran[1].replaceAll("_", ""));
+    for (const rute of ["src/app/api/cron/daily-brief/route.ts", "src/app/api/admin/daily-brief/briefs/route.ts"]) {
+      const m = /export const maxDuration = (\d+);/.exec(readFileSync(join(process.cwd(), rute), "utf8"));
+      assert.ok(m, `${rute} tanpa maxDuration`);
+      // Sisakan minimal 10 detik untuk menyusun brief dan menutup respons.
+      assert.ok(anggaranMs + 10_000 <= Number(m[1]) * 1000, `${rute}: anggaran ${anggaranMs} ms melebihi maxDuration`);
+    }
+  });
 });

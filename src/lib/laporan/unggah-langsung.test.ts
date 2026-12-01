@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { pathVideoLangsungValid, periksaPermintaanUnggahLangsung } from "./unggah-langsung";
+import {
+  pathKarantinaVideo,
+  pathVideoLangsungValid,
+  pathVideoTerverifikasi,
+  periksaPermintaanUnggahLangsung,
+} from "./unggah-langsung";
 
 test("permintaan unggah langsung hanya untuk video laporan sampai 10 MB", () => {
   const ok = periksaPermintaanUnggahLangsung({
@@ -22,11 +27,21 @@ test("permintaan unggah langsung hanya untuk video laporan sampai 10 MB", () => 
   assert.equal(periksaPermintaanUnggahLangsung(null).ok, false);
 });
 
-test("path periksa harus path video yang dibuat server", () => {
-  assert.equal(pathVideoLangsungValid("kejadian/video/0f8fad5b-d9cb-469f-a165-70867728950e.mp4"), true);
-  assert.equal(pathVideoLangsungValid("penanganan/video/0f8fad5b-d9cb-469f-a165-70867728950e.mov"), true);
-  assert.equal(pathVideoLangsungValid("kejadian/foto/0f8fad5b-d9cb-469f-a165-70867728950e.mp4"), false);
-  assert.equal(pathVideoLangsungValid("kejadian/video/../foto/x.mp4"), false);
-  assert.equal(pathVideoLangsungValid("kejadian/video/abc.mp4"), false);
+test("path periksa harus path karantina yang dibuat server", () => {
+  const nama = "0f8fad5b-d9cb-469f-a165-70867728950e";
+  assert.equal(pathKarantinaVideo("kejadian", `${nama}.mp4`), `kejadian/video-masuk/${nama}.mp4`);
+  assert.equal(pathVideoLangsungValid(`kejadian/video-masuk/${nama}.mp4`), true);
+  assert.equal(pathVideoLangsungValid(`penanganan/video-masuk/${nama}.mov`), true);
+  // Path akhir tidak bisa "diperiksa ulang" untuk dipindah atau dihapus.
+  assert.equal(pathVideoLangsungValid(`kejadian/video/${nama}.mp4`), false);
+  assert.equal(pathVideoLangsungValid(`kejadian/foto/${nama}.mp4`), false);
+  assert.equal(pathVideoLangsungValid("kejadian/video-masuk/../foto/x.mp4"), false);
+  assert.equal(pathVideoLangsungValid("kejadian/video-masuk/abc.mp4"), false);
   assert.equal(pathVideoLangsungValid(42), false);
+});
+
+test("video lolos periksa dipindah dari karantina ke folder video", () => {
+  const nama = "0f8fad5b-d9cb-469f-a165-70867728950e.mov";
+  assert.equal(pathVideoTerverifikasi(`penanganan/video-masuk/${nama}`), `penanganan/video/${nama}`);
+  assert.throws(() => pathVideoTerverifikasi(`penanganan/video/${nama}`));
 });

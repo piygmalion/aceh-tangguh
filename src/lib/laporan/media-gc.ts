@@ -103,6 +103,9 @@ export const MEDIA_GC_PREFIXES = [
   "kejadian/video",
   "penanganan/foto",
   "penanganan/video",
+  // Karantina unggah langsung: tidak pernah dirujuk laporan, jadi selalu dihapus setelah 48 jam.
+  "kejadian/video-masuk",
+  "penanganan/video-masuk",
 ] as const;
 
 /** Default: keep unreferenced uploads for 48h (form abandon window). */

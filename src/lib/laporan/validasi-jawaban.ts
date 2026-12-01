@@ -22,7 +22,22 @@ const DIISI_TERPISAH = new Set([
 
 const MAKS_TEKS = 5000;
 const MAKS_PATH = 300;
-const POLA_PATH_UNGGAH = /^[A-Za-z0-9/_.-]+$/;
+const POLA_NAMA_BERKAS = /^[A-Za-z0-9_-][A-Za-z0-9._-]*$/;
+
+/**
+ * Path unggahan harus `<tipe>/<field>/<nama>` persis seperti yang dibuat rute unggah
+ * (temuan review #189). Folder lain, termasuk karantina video yang belum diperiksa,
+ * ditolak.
+ */
+function pathUnggahValid(path: string, tipe: TipeLaporan, fieldKey: string): boolean {
+  if (path.length > MAKS_PATH) return false;
+  const awalan = `${tipe}/${fieldKey}/`;
+  if (!path.startsWith(awalan)) return false;
+  const nama = path.slice(awalan.length);
+  return POLA_NAMA_BERKAS.test(nama) && !nama.includes("..");
+}
+
+export type TipeLaporan = "kejadian" | "penanganan";
 
 export type HasilValidasiJawaban =
   | { ok: true; jawaban: Record<string, unknown> }
@@ -39,6 +54,7 @@ function angka(v: unknown): number | null {
 export function validasiJawaban(
   fields: readonly FormFieldDef[],
   jawaban: Record<string, unknown>,
+  tipe: TipeLaporan,
 ): HasilValidasiJawaban {
   const bersih: Record<string, unknown> = {};
   for (const field of fields) {
@@ -100,7 +116,7 @@ export function validasiJawaban(
         const paths = Array.from(new Set(val as string[]));
         const maks = angka(validasi.max_files) ?? 1;
         if (paths.length > maks) return gagal(field, `paling banyak ${maks} berkas.`);
-        if (paths.some((p) => p.length > MAKS_PATH || !POLA_PATH_UNGGAH.test(p) || p.includes(".."))) {
+        if (paths.some((p) => !pathUnggahValid(p, tipe, key))) {
           return gagal(field, "berkas tidak valid.");
         }
         bersih[key] = paths;

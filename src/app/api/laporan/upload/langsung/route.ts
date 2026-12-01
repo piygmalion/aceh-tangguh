@@ -2,7 +2,7 @@ import { randomUUID } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
 import { guardPublicPost } from "@/lib/security/public-post";
-import { periksaPermintaanUnggahLangsung } from "@/lib/laporan/unggah-langsung";
+import { pathKarantinaVideo, periksaPermintaanUnggahLangsung } from "@/lib/laporan/unggah-langsung";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +24,8 @@ export async function POST(req: NextRequest) {
   const cek = periksaPermintaanUnggahLangsung(body);
   if (!cek.ok) return NextResponse.json({ error: cek.pesan }, { status: 400 });
 
-  const path = `${cek.laporanTipe}/video/${randomUUID()}.${cek.ext}`;
+  // Masuk karantina; baru bisa dilampirkan setelah /upload/periksa memindahkannya.
+  const path = pathKarantinaVideo(cek.laporanTipe, `${randomUUID()}.${cek.ext}`);
   const { data, error } = await supabase.storage.from("laporan-media").createSignedUploadUrl(path);
   if (error || !data) {
     console.error("[laporan/upload/langsung] gagal membuat URL", error?.message);

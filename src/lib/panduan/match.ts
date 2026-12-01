@@ -31,11 +31,34 @@ const OUT_OF_ACEH = [
  * sehingga "perlu ambulans" atau "I need an ambulance" tidak dikenali.
  * Kata yang umum dipakai di luar keadaan darurat ("tolong", "help") hanya
  * dihitung dalam frasa permintaan pertolongan.
+ *
+ * Permintaan pertolongan selalu dianggap darurat.
  */
-const EMERGENCY = [
+const DARURAT_PERMINTAAN = [
   "ambulans",
   "ambulan",
   "ambulance",
+  "evakuasi sekarang",
+  "tolong evakuasi",
+  "minta tolong",
+  "tolong kami",
+  "tolong saya",
+  "tolong bantu",
+  "sos",
+  "evacuate now",
+  "help us",
+  "need rescue",
+  "rescue us",
+  "i'm injured",
+  "im injured",
+];
+
+/**
+ * Keadaan korban. Kata yang sama juga muncul di pertanyaan data ("berapa korban
+ * terluka banjir 2025", "rumah hanyut di aceh tamiang"), jadi hanya dianggap darurat
+ * bila kalimatnya bukan pertanyaan data (temuan review #191).
+ */
+const DARURAT_KEADAAN = [
   "terluka",
   "luka parah",
   "berdarah",
@@ -48,26 +71,32 @@ const EMERGENCY = [
   "tertimbun",
   "tertimpa",
   "terkubur",
-  "evakuasi sekarang",
-  "tolong evakuasi",
-  "minta tolong",
-  "tolong kami",
-  "tolong saya",
-  "tolong bantu",
-  "sos",
   "injured",
   "bleeding",
   "unconscious",
   "drowning",
   "trapped",
   "buried",
-  "evacuate now",
-  "help us",
-  "need rescue",
-  "rescue us",
-  "i'm injured",
-  "im injured",
 ];
+
+/** Penanda pertanyaan data/statistik, bukan permintaan pertolongan. */
+const PENANDA_DATA = [
+  "berapa",
+  "jumlah",
+  "data",
+  "statistik",
+  "rekap",
+  "rekapitulasi",
+  "total",
+  "angka",
+  "grafik",
+  "tren",
+  "tahun",
+  "how many",
+  "number of",
+  "statistics",
+];
+const POLA_TAHUN = /(?:^|\s)(?:19|20)\d{2}(?=$|\s)/;
 
 const FOLLOW_UP = [
   "yang di",
@@ -168,8 +197,14 @@ function isOutOfAceh(text: string): boolean {
   return OUT_OF_ACEH.some((place) => includesPattern(text, place));
 }
 
+function isPertanyaanData(text: string): boolean {
+  return POLA_TAHUN.test(text) || PENANDA_DATA.some((penanda) => includesPattern(text, penanda));
+}
+
 function isEmergency(text: string): boolean {
-  return EMERGENCY.some((phrase) => includesPattern(text, phrase));
+  if (DARURAT_PERMINTAAN.some((phrase) => includesPattern(text, phrase))) return true;
+  if (!DARURAT_KEADAAN.some((phrase) => includesPattern(text, phrase))) return false;
+  return !isPertanyaanData(text);
 }
 
 function scoreIntent(text: string, locale: GuideLocale, patterns: { id: string[]; en: string[] }): number {
