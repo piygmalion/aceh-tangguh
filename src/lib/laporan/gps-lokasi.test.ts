@@ -100,6 +100,7 @@ describe("periksaLokasi — tidak ada lokasi bawaan Banda Aceh", () => {
       assert.match(src, /onClick=\{\(\) => keLangkah\(2\)\}/, `${berkas}: Lanjut ke langkah 3 harus diperiksa`);
       assert.match(src, /if \(!keLangkah\(2\)\) return;/, `${berkas}: Kirim harus memeriksa lokasi`);
       assert.match(src, /periksaLokasi/);
+      assert.match(src, /<RingkasanLokasi lokasi=\{lokasi\} onUbah=\{\(\) => keLangkah\(0\)\} \/>/, `${berkas}: lokasi harus ditampilkan lagi sebelum kirim`);
     }
   });
 
@@ -108,6 +109,8 @@ describe("periksaLokasi — tidak ada lokasi bawaan Banda Aceh", () => {
       const msg = JSON.parse(read(`messages/${lang}.json`)) as { laporForm: Record<string, string> };
       assert.ok(msg.laporForm.lokasiBelumDipilih);
       assert.ok(msg.laporForm.kabupatenBelumDipilih);
+      assert.ok(msg.laporForm.ringkasanJudul);
+      assert.ok(msg.laporForm.ringkasanUbah);
     }
   });
 });

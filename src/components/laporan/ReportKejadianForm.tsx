@@ -8,6 +8,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field
 import { Spinner } from "@/components/ui/spinner";
 import { FormFieldRenderer } from "@/components/laporan/FormFieldRenderer";
 import { GpsCapture, type LokasiValue } from "@/components/laporan/GpsCapture";
+import { RingkasanLokasi } from "@/components/laporan/RingkasanLokasi";
 import { ReporterFields, type ReporterValue } from "@/components/laporan/ReporterFields";
 import { Link } from "@/i18n/routing";
 import {
@@ -238,6 +239,7 @@ export function ReportKejadianForm() {
             }}
           >
           <FieldGroup className="gap-4">
+            <RingkasanLokasi lokasi={lokasi} onUbah={() => keLangkah(0)} />
             <ReporterFields value={pelapor} onChange={setPelapor} />
             <Field
               orientation="horizontal"

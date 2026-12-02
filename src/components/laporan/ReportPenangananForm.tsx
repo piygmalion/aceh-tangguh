@@ -7,6 +7,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field
 import { Spinner } from "@/components/ui/spinner";
 import { FormFieldRenderer } from "@/components/laporan/FormFieldRenderer";
 import { GpsCapture, type LokasiValue } from "@/components/laporan/GpsCapture";
+import { RingkasanLokasi } from "@/components/laporan/RingkasanLokasi";
 import { ReporterFields, type ReporterValue } from "@/components/laporan/ReporterFields";
 import { getPenangananFields } from "@/lib/laporan/definitions";
 import { pesanGalatApi } from "@/lib/laporan/api-error";
@@ -154,6 +155,7 @@ export function ReportPenangananForm() {
 
       {step === 2 && (
         <FieldGroup className="gap-4">
+          <RingkasanLokasi lokasi={lokasi} onUbah={() => keLangkah(0)} />
           <FormFieldRenderer
             fields={fields.filter((f) => ["foto", "video", "addendum"].includes(f.field_key))}
             values={jawaban}
