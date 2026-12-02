@@ -16,15 +16,18 @@ import {
   type JenisBencana,
 } from "@/lib/laporan/definitions";
 import { pesanGalatApi } from "@/lib/laporan/api-error";
+import { periksaLokasi, type MasalahLokasi } from "@/lib/laporan/gps-lokasi";
 import { fetchPublicApi } from "@/lib/preview/public-api";
 import { cn } from "@/lib/utils";
 
 const STEPS = ["lokasi", "jenis", "pelapor"] as const;
 
+// Tanpa titik atau kabupaten bawaan: dulu formulir mulai di Banda Aceh, sehingga
+// laporan bisa terkirim dengan lokasi yang tidak pernah dipilih pelapor.
 const LOKASI_AWAL: LokasiValue = {
-  latitude: 5.5483,
-  longitude: 95.3238,
-  kabupaten_kota: "Banda Aceh",
+  latitude: null,
+  longitude: null,
+  kabupaten_kota: "",
   kecamatan: "",
   desa: "",
 };
@@ -39,6 +42,7 @@ const PELAPOR_KOSONG: ReporterValue = {
 
 export function ReportKejadianForm() {
   const t = useTranslations("laporKejadian");
+  const tForm = useTranslations("laporForm");
   const jenisList = getKejadianJenisList();
   const [jenis, setJenis] = useState<JenisBencana>("banjir");
   const [step, setStep] = useState(0);
@@ -51,6 +55,27 @@ export function ReportKejadianForm() {
   // pernah dirender, jadi warga tidak tahu laporannya gagal atau berhasil (B-P6-01).
   const [galat, setGalat] = useState<string | null>(null);
   const [nomorLaporan, setNomorLaporan] = useState<string | null>(null);
+  const [galatLokasi, setGalatLokasi] = useState<MasalahLokasi | null>(null);
+  const masalahLokasi = periksaLokasi(lokasi);
+
+  // Semua jalan keluar dari langkah Lokasi (tombol Lanjut, penanda langkah,
+  // tombol Kirim) lewat sini, jadi lokasi bawaan tidak bisa terlewati.
+  function keLangkah(tujuan: number) {
+    if (tujuan > 0 && masalahLokasi) {
+      setGalatLokasi(masalahLokasi);
+      setStep(0);
+      return false;
+    }
+    setGalatLokasi(null);
+    setStep(tujuan);
+    return true;
+  }
+
+  function teksGalatLokasi(masalah: MasalahLokasi): string {
+    if (masalah === "luar_aceh") return tForm("gpsOutsideAceh");
+    if (masalah === "kabupaten_kosong") return tForm("kabupatenBelumDipilih");
+    return tForm("lokasiBelumDipilih");
+  }
 
   const fields = getKejadianFields(jenis);
   const jenisMeta = jenisList.find((j) => j.kode === jenis);
@@ -59,6 +84,7 @@ export function ReportKejadianForm() {
     setNomorLaporan(null);
     setGalat(null);
     setLokasi(LOKASI_AWAL);
+    setGalatLokasi(null);
     setPelapor(PELAPOR_KOSONG);
     setJawaban({});
     setConsent(false);
@@ -75,10 +101,7 @@ export function ReportKejadianForm() {
       setGalat(t("needContact"));
       return;
     }
-    if (!lokasi.kabupaten_kota.trim()) {
-      setGalat(t("needKabupaten"));
-      return;
-    }
+    if (!keLangkah(2)) return;
     setBusy(true);
     try {
       const res = await fetchPublicApi("/api/laporan/kejadian", {
@@ -141,7 +164,7 @@ export function ReportKejadianForm() {
               role="listitem"
               aria-current={step === i ? "step" : undefined}
               className={cn("step-pill", step === i && "is-active")}
-              onClick={() => setStep(i)}
+              onClick={() => keLangkah(i)}
             >
               <span className="step-num">{i + 1}</span>
               {t(`step.${key}`)}
@@ -153,8 +176,15 @@ export function ReportKejadianForm() {
       <div className="glass flex flex-col gap-6 rounded-2xl border border-input p-5 sm:p-8">
         {step === 0 && (
           <FieldGroup className="gap-4">
-            <GpsCapture value={lokasi} onChange={setLokasi} />
-            <Button type="button" onClick={() => setStep(1)} className="w-full">
+            <GpsCapture
+              value={lokasi}
+              onChange={(next) => {
+                setLokasi(next);
+                setGalatLokasi(null);
+              }}
+            />
+            {galatLokasi ? <FieldError>{teksGalatLokasi(galatLokasi)}</FieldError> : null}
+            <Button type="button" onClick={() => keLangkah(1)} className="w-full">
               {t("next")}
             </Button>
           </FieldGroup>
@@ -192,7 +222,7 @@ export function ReportKejadianForm() {
               <Button type="button" variant="outline" onClick={() => setStep(0)}>
                 {t("back")}
               </Button>
-              <Button type="button" onClick={() => setStep(2)} className="flex-1">
+              <Button type="button" onClick={() => keLangkah(2)} className="flex-1">
                 {t("next")}
               </Button>
             </div>
