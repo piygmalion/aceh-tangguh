@@ -60,7 +60,7 @@ Untuk `eve dev`, isi `.env.local` dengan `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLI
    - Event webhook: `issue_comment`, `pull_request`, `pull_request_review_comment`.
    - Pasang App hanya pada repo `piygmalion/aceh-tangguh`.
 3. **Env proyek penjaga:** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Opsional: `PENJAGA_REPO`, `PENJAGA_SITE_ORIGIN`, `PENJAGA_BOT_NAME` (bila slug App bukan `penjaga-sik`). Model lewat AI Gateway memakai OIDC Vercel, tanpa kunci API.
-4. **Opsional, agar review benar-benar wajib sebelum merge:** di Settings → Branches → aturan `main`, centang *Require status checks* dan tambahkan `penjaga-sik/review`.
+4. **Jangan dulu jadikan `penjaga-sik/review` status wajib** di branch protection `main`. Sebelum itu aman, review harus dikunci ke SHA saat mulai, setiap push harus memicu review ulang, dan jaringan sandbox harus dibatasi (Tahap 1 di dokumen desain Penjaga). Sampai saat itu status ini hanya informasi.
 
 Jadwal berjalan lewat Vercel Schedules dengan nama `eve.pantau-kesegaran` (`vercel schedules executions list eve.pantau-kesegaran` untuk riwayat).
 
