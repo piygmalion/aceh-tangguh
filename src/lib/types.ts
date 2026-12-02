@@ -85,10 +85,11 @@ export interface MapViewState {
 }
 
 export interface LiveStats {
-  activeIncidents: number;
+  /** Null saat sumber tidak terbaca. Jangan mengarang angka pengganti (P7-04). */
+  activeIncidents: number | null;
   /** Absent until a real inventory exists. Never seed or invent a count. */
   poskoCount?: number | null;
-  reportsLast24h: number;
+  reportsLast24h: number | null;
   updatedAt: string;
 }
 

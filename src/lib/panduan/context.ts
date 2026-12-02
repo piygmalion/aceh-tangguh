@@ -151,7 +151,12 @@ export async function loadGuideContext(
   if (need.has("liveStats")) {
     tasks.push(
       getJson<LiveStats & { source?: string }>("/api/stats/live").then((data) => {
-        if (!data || typeof data.activeIncidents !== "number") {
+        if (
+          !data ||
+          data.source === "fallback" ||
+          typeof data.activeIncidents !== "number" ||
+          typeof data.reportsLast24h !== "number"
+        ) {
           mark("liveStats", false);
           ctx.liveStats = null;
           return;

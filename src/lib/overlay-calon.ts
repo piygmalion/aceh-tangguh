@@ -48,6 +48,8 @@ export type ExistingCalonRef = {
   status: OverlayCalonStatus;
   decided_at: string | null;
   kejadian_id: string | null;
+  /** Ringkasan sinyal saat calon terakhir ditulis (level, magnitudo, dst.). */
+  penyebab_ringkas: string | null;
 };
 
 export type DedupDecision =
@@ -302,15 +304,20 @@ export function buildCalonSnapshot(signal: OverlayLiveSignal): {
   };
 }
 
-function isNewer(overlayUpdatedAt: string, decidedAt: string | null): boolean {
-  if (!decidedAt) return true;
-  const overlayMs = Date.parse(overlayUpdatedAt);
-  const decidedMs = Date.parse(decidedAt);
-  if (!Number.isFinite(overlayMs) || !Number.isFinite(decidedMs)) return false;
-  return overlayMs > decidedMs;
+function normalisasiRingkas(value: string | null | undefined): string {
+  return (value ?? "").replace(/\s+/g, " ").trim().toLowerCase();
 }
 
-export function decideDedup(existing: ExistingCalonRef[], overlayUpdatedAt: string): DedupDecision {
+/**
+ * Calon yang ditolak hanya muncul lagi bila isi sinyalnya berubah: level
+ * Tatonas naik, magnitudo BMKG direvisi, dan sebagainya. Dulu pembandingnya
+ * `updated_at` baris overlay, yang ditulis ulang setiap siklus cron walau data
+ * sama, sehingga calon yang ditolak selalu kembali sebagai draf (P5-03).
+ */
+export function decideDedup(
+  existing: ExistingCalonRef[],
+  penyebabSekarang: string | null,
+): DedupDecision {
   const draf = existing.find((row) => row.status === "draf");
   if (draf) return { action: "update_draf", id: draf.id };
 
@@ -324,7 +331,7 @@ export function decideDedup(existing: ExistingCalonRef[], overlayUpdatedAt: stri
     .slice()
     .sort((a, b) => Date.parse(b.decided_at ?? "") - Date.parse(a.decided_at ?? ""))[0];
   if (ditolak) {
-    return isNewer(overlayUpdatedAt, ditolak.decided_at)
+    return normalisasiRingkas(penyebabSekarang) !== normalisasiRingkas(ditolak.penyebab_ringkas)
       ? { action: "insert_after_tolak" }
       : { action: "diam" };
   }
@@ -595,7 +602,7 @@ export async function syncCalonDariOverlay(layerKey: string): Promise<OverlayCal
 
   const existing = await client
     .from("overlay_calon_kejadian")
-    .select("id, source, external_id, status, decided_at, kejadian_id, tautan_status")
+    .select("id, source, external_id, status, decided_at, kejadian_id, tautan_status, penyebab_ringkas")
     .eq("layer_key", layerKey);
   if (existing.error) {
     console.error("[overlay-calon/sync-calon]", layerKey, existing.error.message);
@@ -613,6 +620,7 @@ export async function syncCalonDariOverlay(layerKey: string): Promise<OverlayCal
       status: row.status,
       decided_at: row.decided_at,
       kejadian_id: row.kejadian_id,
+      penyebab_ringkas: row.penyebab_ringkas,
     });
     byPair.set(key, list);
   }
@@ -624,8 +632,11 @@ export async function syncCalonDariOverlay(layerKey: string): Promise<OverlayCal
   for (const row of rows) {
     const signal = signalFromOverlayRow(row);
     if (!nilaiKelayakan(signal).ok) continue;
-    const decision = decideDedup(byPair.get(pairKey(signal.source, signal.external_id)) ?? [], signal.updated_at);
     const snapshot = buildCalonSnapshot(signal);
+    const decision = decideDedup(
+      byPair.get(pairKey(signal.source, signal.external_id)) ?? [],
+      snapshot.penyebab_ringkas,
+    );
     if (decision.action === "update_draf") {
       const { error } = await client
         .from("overlay_calon_kejadian")

@@ -104,7 +104,7 @@ export async function POST(req: NextRequest) {
 
   const { data: existing, error: existingError } = await auth.supabase
     .from("overlay_calon_kejadian")
-    .select("id, status, decided_at, kejadian_id")
+    .select("id, status, decided_at, kejadian_id, penyebab_ringkas")
     .eq("source", signal.source as OverlayCalonSource)
     .eq("external_id", signal.external_id);
   if (existingError) return NextResponse.json({ error: existingError.message }, { status: 500 });
@@ -115,8 +115,9 @@ export async function POST(req: NextRequest) {
       status: row.status,
       decided_at: row.decided_at,
       kejadian_id: row.kejadian_id,
+      penyebab_ringkas: row.penyebab_ringkas,
     })),
-    signal.updated_at,
+    buildCalonSnapshot(signal).penyebab_ringkas,
   );
   if (decision.action === "diam_diterima") {
     return NextResponse.json(

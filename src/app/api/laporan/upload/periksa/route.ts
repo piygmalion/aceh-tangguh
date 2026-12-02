@@ -3,6 +3,7 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { detectMimeFromMagic } from "@/lib/security/magic-bytes";
 import { guardPublicPost } from "@/lib/security/public-post";
 import { MAKS_BYTE_VIDEO, pathVideoLangsungValid, pathVideoTerverifikasi } from "@/lib/laporan/unggah-langsung";
+import { bersihkanMetadataVideo } from "@/lib/laporan/strip-video-meta";
 
 export const dynamic = "force-dynamic";
 
@@ -41,11 +42,32 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Video harus berupa berkas MP4 atau MOV." }, { status: 400 });
   }
 
+  const bersih = bersihkanMetadataVideo(bytes);
+  if (!bersih.ok) {
+    const { error: hapusGalat } = await bucket.remove([path]);
+    if (hapusGalat) console.error("[laporan/upload/periksa] gagal menghapus", hapusGalat.message);
+    return NextResponse.json({ error: "Video tidak bisa diproses. Coba video lain." }, { status: 400 });
+  }
+
   const tujuan = pathVideoTerverifikasi(path);
-  const { error: pindahGalat } = await bucket.move(path, tujuan);
-  if (pindahGalat) {
-    console.error("[laporan/upload/periksa] gagal memindah", pindahGalat.message);
-    return NextResponse.json({ error: "Berkas gagal disimpan. Coba lagi." }, { status: 502 });
+  if (bersih.dikosongkan === 0) {
+    const { error: pindahGalat } = await bucket.move(path, tujuan);
+    if (pindahGalat) {
+      console.error("[laporan/upload/periksa] gagal memindah", pindahGalat.message);
+      return NextResponse.json({ error: "Berkas gagal disimpan. Coba lagi." }, { status: 502 });
+    }
+  } else {
+    // Metadata (GPS, perangkat) dibuang: simpan salinan bersih, lalu hapus asli di karantina (P4-06).
+    const { error: unggahGalat } = await bucket.upload(tujuan, Buffer.from(bersih.buffer), {
+      contentType: sniffed,
+      upsert: false,
+    });
+    if (unggahGalat) {
+      console.error("[laporan/upload/periksa] gagal menyimpan", unggahGalat.message);
+      return NextResponse.json({ error: "Berkas gagal disimpan. Coba lagi." }, { status: 502 });
+    }
+    const { error: hapusGalat } = await bucket.remove([path]);
+    if (hapusGalat) console.error("[laporan/upload/periksa] gagal menghapus karantina", hapusGalat.message);
   }
 
   return NextResponse.json({ path: tujuan, bucket: "laporan-media", size: bytes.length, mime: sniffed });

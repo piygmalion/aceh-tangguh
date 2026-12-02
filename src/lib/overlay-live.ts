@@ -1,7 +1,7 @@
 import { readFile } from "fs/promises";
 import path from "path";
 import type { Feature, FeatureCollection, Point } from "geojson";
-import { isAcehRelevant, isInsideAcehBbox } from "@/lib/peringatan-dini/aceh";
+import { isAcehRelevant, isInsideAcehWilayah } from "@/lib/peringatan-dini/aceh";
 import { fetchMagmaQuakeRaws, fetchMagmaVolcanoRows } from "@/lib/peringatan-dini/magma-live";
 import {
   acehMagmaVolcanoes,
@@ -461,7 +461,7 @@ async function fetchSipongiPoints(): Promise<Feature<Point>[]> {
     if (level !== "medium" && level !== "high") continue;
     const prov = String(props.nama_provinsi ?? "").toLowerCase();
     if (prov && prov !== "aceh") continue;
-    if (!isInsideAcehBbox(lon, lat) && prov !== "aceh") continue;
+    if (!isInsideAcehWilayah(lon, lat) && prov !== "aceh") continue;
     out.push(
       pointFeature({
         id: `sipongi-${lon},${lat}-${String(props.date_hotspot_ori ?? props.date_hotspot ?? "")}`,
@@ -882,17 +882,92 @@ async function purgeExpiredOverlayRows(): Promise<number | null> {
   return data;
 }
 
+/**
+ * Batas waktu per lapisan dalam satu siklus cron. Route cron punya
+ * `maxDuration` 60 detik; sisa waktu dipakai purge dan revalidasi.
+ */
+export const OVERLAY_LAYER_DEADLINE_MS = 40_000;
+
+/** Hasil gagal untuk lapisan yang melewati batas waktu siklus. */
+export function overlayLayerTimeoutResult(
+  key: OverlayLiveRefreshKey,
+  deadlineMs: number,
+): OverlayLiveRefreshResult {
+  return {
+    key,
+    ok: false,
+    count: 0,
+    expires_at: null,
+    error: `timeout ${Math.round(deadlineMs / 1000)}s`,
+  };
+}
+
+/**
+ * Jalankan `task` dengan batas waktu. Lewat batas, kembalikan `onTimeout()`;
+ * task yang masih berjalan dibiarkan selesai sendiri (hasilnya tidak ditunggu).
+ */
+export async function withDeadline<T>(
+  task: Promise<T>,
+  deadlineMs: number,
+  onTimeout: () => T,
+): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<T>((resolve) => {
+    timer = setTimeout(() => resolve(onTimeout()), deadlineMs);
+  });
+  try {
+    return await Promise.race([task, timeout]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+/**
+ * Semua lapisan diperbarui serentak, masing-masing dengan batas waktu. Dulu
+ * berurutan tanpa batas total, sehingga satu hulu lambat bisa menghabiskan
+ * `maxDuration` dan lapisan terakhir, purge, serta revalidasi tidak berjalan (P5-06).
+ */
 export async function refreshAllOverlayLive(
   nowMs: number = Date.now(),
+  opts: {
+    deadlineMs?: number;
+    refresh?: (key: OverlayLiveRefreshKey, nowMs: number) => Promise<OverlayLiveRefreshResult>;
+    purge?: () => Promise<number | null>;
+  } = {},
 ): Promise<{
   layers: OverlayLiveRefreshResult[];
   purged: number | null;
 }> {
-  const layers: OverlayLiveRefreshResult[] = [];
-  for (const key of OVERLAY_LIVE_REFRESH_KEYS) {
-    layers.push(await refreshOverlayLive(key, nowMs));
+  const deadlineMs = opts.deadlineMs ?? OVERLAY_LAYER_DEADLINE_MS;
+  const refresh = opts.refresh ?? refreshOverlayLive;
+  const purge = opts.purge ?? purgeExpiredOverlayRows;
+  const layers = await Promise.all(
+    OVERLAY_LIVE_REFRESH_KEYS.map((key) =>
+      withDeadline(
+        refresh(key, nowMs).catch(
+          (err): OverlayLiveRefreshResult => ({
+            key,
+            ok: false,
+            count: 0,
+            expires_at: null,
+            error: err instanceof Error ? err.message : String(err),
+          }),
+        ),
+        deadlineMs,
+        () => {
+          console.error("[overlay-live/refresh]", key, "timeout");
+          return overlayLayerTimeoutResult(key, deadlineMs);
+        },
+      ),
+    ),
+  );
+  let purged: number | null = null;
+  try {
+    purged = await purge();
+  } catch (err) {
+    console.error("[overlay-live/purge]", err);
   }
-  return { layers, purged: await purgeExpiredOverlayRows() };
+  return { layers, purged };
 }
 
 export type OverlayLivePdSelect =

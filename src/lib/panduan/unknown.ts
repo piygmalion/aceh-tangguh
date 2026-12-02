@@ -10,9 +10,22 @@ const POLA_TELEPON = /(?:\+\s?62|\b62|\b0)[\s.\-]?\d(?:[\s.\-]?\d){7,13}\b/g;
 /** Deret angka panjang lain (NIK, rekening), juga bila dipisah spasi/titik/strip. */
 const POLA_ANGKA_PANJANG = /\b\d(?:[\s.\-]?\d){9,}\b/g;
 
+/**
+ * Batas teks mentah yang diproses regex. Body publik bisa berukuran megabita;
+ * dulu regex berjalan atas seluruh body lalu baru dipotong 160 karakter (P8-01).
+ * 1000 karakter memberi ruang bagi redaksi yang memendekkan teks, sehingga
+ * 160 karakter hasil tetap berasal dari teks yang sudah diredaksi utuh.
+ */
+const BATAS_PROSES_QUERY = 1000;
+
 /** Redaksi kontak pribadi dari teks pengguna sebelum dicatat atau dipulihkan. */
 export function sanitizeUnknownQuery(raw: string): string {
-  return raw
+  let bounded = raw;
+  if (raw.length > BATAS_PROSES_QUERY) {
+    // Buang token terakhir yang terpotong, agar separuh nomor/email tidak lolos redaksi.
+    bounded = raw.slice(0, BATAS_PROSES_QUERY).replace(/\S*$/, "");
+  }
+  return bounded
     .replace(/\S+@\S+/g, "[email]")
     .replace(POLA_TELEPON, "[tel]")
     .replace(POLA_ANGKA_PANJANG, "[angka]")
