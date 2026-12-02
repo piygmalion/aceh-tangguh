@@ -8,7 +8,7 @@ import { bearerMatches } from "@/lib/security/bearer";
 import { createServiceClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
-/** Hobby cap is 60s. Live fetches run sequentially per layer. */
+/** Hobby cap is 60s. Layers refresh in parallel, each capped by OVERLAY_LAYER_DEADLINE_MS (P5-06). */
 export const maxDuration = 60;
 
 /**

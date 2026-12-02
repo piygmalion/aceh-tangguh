@@ -133,42 +133,58 @@ describe("kelayakan calon overlay", () => {
 });
 
 describe("dedup calon", () => {
+  const ref = (
+    id: string,
+    status: "draf" | "diterima" | "ditolak",
+    decided_at: string | null,
+    kejadian_id: string | null,
+    penyebab_ringkas: string | null,
+  ) => ({ id, status, decided_at, kejadian_id, penyebab_ringkas });
   const cases = [
     {
       name: "draf ada → perbarui, bukan baris kedua",
-      existing: [{ id: "c1", status: "draf" as const, decided_at: null, kejadian_id: null }],
-      updatedAt: "2026-09-04T03:00:00.000Z",
+      existing: [ref("c1", "draf", null, null, "Level WASPADA Pos A")],
+      penyebab: "Level WASPADA Pos A",
       action: "update_draf",
     },
     {
       name: "diterima → otomatis diam",
-      existing: [{ id: "c2", status: "diterima" as const, decided_at: "2026-09-01T00:00:00.000Z", kejadian_id: "k1" }],
-      updatedAt: "2026-09-04T03:00:00.000Z",
+      existing: [ref("c2", "diterima", "2026-09-01T00:00:00.000Z", "k1", "M 5.1")],
+      penyebab: "M 5.1",
       action: "diam_diterima",
     },
     {
-      name: "ditolak + updated_at lebih baru → draf baru",
-      existing: [{ id: "c3", status: "ditolak" as const, decided_at: "2026-09-01T00:00:00.000Z", kejadian_id: null }],
-      updatedAt: "2026-09-04T03:00:00.000Z",
+      name: "ditolak + level naik → draf baru",
+      existing: [ref("c3", "ditolak", "2026-09-01T00:00:00.000Z", null, "Level WASPADA Pos A")],
+      penyebab: "Level AWAS Pos A",
       action: "insert_after_tolak",
     },
     {
-      name: "ditolak + updated_at tidak lebih baru → diam",
-      existing: [{ id: "c4", status: "ditolak" as const, decided_at: "2026-09-04T04:00:00.000Z", kejadian_id: null }],
-      updatedAt: "2026-09-04T03:00:00.000Z",
+      name: "ditolak + sinyal sama → diam walau overlay di-refresh (P5-03)",
+      existing: [ref("c4", "ditolak", "2026-09-04T04:00:00.000Z", null, "Level WASPADA Pos A")],
+      penyebab: "Level  WASPADA Pos A ",
+      action: "diam",
+    },
+    {
+      name: "ditolak dua kali → bandingkan dengan keputusan terakhir",
+      existing: [
+        ref("c5", "ditolak", "2026-09-01T00:00:00.000Z", null, "Level WASPADA Pos A"),
+        ref("c6", "ditolak", "2026-09-03T00:00:00.000Z", null, "Level AWAS Pos A"),
+      ],
+      penyebab: "Level AWAS Pos A",
       action: "diam",
     },
     {
       name: "belum ada → insert",
       existing: [],
-      updatedAt: "2026-09-04T03:00:00.000Z",
+      penyebab: "M 4.2",
       action: "insert",
     },
   ];
 
   for (const row of cases) {
     it(row.name, () => {
-      assert.equal(decideDedup(row.existing, row.updatedAt).action, row.action);
+      assert.equal(decideDedup(row.existing, row.penyebab).action, row.action);
     });
   }
 });

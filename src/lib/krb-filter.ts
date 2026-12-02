@@ -36,6 +36,20 @@ export type KrbQuery = {
   kelas?: string;
 };
 
+/**
+ * "Kabupaten Pidie", "Kab. Pidie", "PIDIE" → "pidie"; "Kota Banda Aceh" → "banda aceh".
+ * Nama dibandingkan utuh: `includes` dulu membuat filter Pidie ikut
+ * menghitung Pidie Jaya (P9-01).
+ */
+function normalizeKabupatenName(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^(?:kabupaten|kab\.?|kota)\s+/, "")
+    .trim();
+}
+
 function matchesKabupaten(
   kode: string | null | undefined,
   nama: string | null | undefined,
@@ -43,9 +57,8 @@ function matchesKabupaten(
 ): boolean {
   const q = query.trim().toLowerCase();
   if (!q) return true;
-  if (kode && kode.toLowerCase() === q) return true;
-  if (nama && nama.toLowerCase() === q) return true;
-  if (nama && nama.toLowerCase().includes(q)) return true;
+  if (kode && kode.trim().toLowerCase() === q) return true;
+  if (nama && normalizeKabupatenName(nama) === normalizeKabupatenName(q)) return true;
   return false;
 }
 

@@ -4,7 +4,7 @@ Sistem Informasi Kebencanaan Aceh
 
 | Butir | Isi |
 | --- | --- |
-| Versi | 0.4 (draf untuk tinjauan pemilik) |
+| Versi | 0.5 (draf untuk tinjauan pemilik) |
 | Tanggal | 2 Desember 2026 |
 | Pemilik | Pygmalion Indonesia |
 | Struktur | Mengikuti ISO/IEC/IEEE 29148:2018, bagian SRS |
@@ -133,7 +133,7 @@ Browser: MapLibre + PMTiles, TanStack Query (L3)
 | BTS-1 | Bahasa tampilan `id` (bawaan) dan `en`, prefiks locale selalu ada. Path terlokalisasi di `src/i18n/routing.ts`. |
 | BTS-2 | Merek tampilan adalah **SIK Aceh**. Nama repo, paket, domain `aceh-tangguh.vercel.app`, nama env, skema, dan rute tidak diganti. |
 | BTS-3 | Migrasi yang sudah ada tidak disunting. SQL baru hanya dengan persetujuan tertulis pemilik di PR. Nama berkas migrasi sama dengan versi yang tercatat di `supabase_migrations.schema_migrations` produksi (`supabase/README.md`). Penerapan ke produksi dijalankan pemilik lewat SQL Editor. |
-| BTS-4 | Geometri tidak memakai PostGIS. Batas Aceh memakai batas administratif, bukan bbox (pelanggaran yang masih ada: §5, P5-04). |
+| BTS-4 | Geometri tidak memakai PostGIS. Batas Aceh memakai batas administratif, bukan bbox: pemilahan titik memakai `isInsideAcehWilayah` (bbox dikurangi sudut Sumatera Utara yang diturunkan dari `boundaries-aceh-kab.geojson`). |
 | BTS-5 | Visual Peudeung v2 terkunci: Plus Jakarta Sans, `--merah-peudeung #c8102e`, lantai huruf 13 px, warna status peta (aman `#10b981`, waspada `#fbbf24`, siaga `#f97316`, awas `#c8102e`). |
 | BTS-6 | Tidak ada deploy GitHub Pages. `STATIC_EXPORT`, `GITHUB_PAGES`, dan `NEXT_PUBLIC_BASE_PATH` tidak disetel di Vercel. |
 | BTS-7 | Secret hanya di server (Vercel env, Supabase Vault). Nilai secret tidak pernah masuk git atau dokumen. |
@@ -250,7 +250,7 @@ Daftar lengkap halaman dan API publik dijaga di `security/attack-surface.md`.
 | KF-LAP-1 | Publik dapat mengirim laporan kejadian berisi identitas (nama 2–120 karakter, NIK 16 digit, telepon/email opsional), lokasi (lat 1,5–6,5; lon 95–98,5; kab wajib; kec/desa opsional), jenis bencana, jawaban kuesioner, addendum ≤500 karakter, dan persetujuan wajib. Pelapor dan laporan disimpan dalam satu transaksi (`simpan_laporan`, hanya `service_role`). | W | Ada | `src/lib/laporan/schemas.ts`, #189 |
 | KF-LAP-2 | Publik dapat mengirim laporan penanganan berisi tipe, tanggal (tanggal sungguhan, tidak jauh di masa depan), fase (`tanggap_darurat`, `penanganan`, `rehabilitasi`), status kebutuhan sisa, deskripsi 50–5000 karakter, pelaku, jenis bantuan, estimasi penerima, rating 1–5, dan persetujuan wajib. | W | Ada | idem, #189 |
 | KF-LAP-3 | Formulir menyediakan cascade kab → kec → desa dan pengambilan lokasi GPS. | W | Ada | FE-56, `wilayah-cascade.ts`, `gps-lokasi.ts` |
-| KF-LAP-4 | Publik dapat mengunggah foto atau video ≤10 MB. Jenis berkas divalidasi lewat magic bytes, dan brand `ftyp` video dibatasi ke MP4/MOV. Metadata (EXIF/GPS) dibuang dari JPEG, PNG, dan WebP; AVIF dan GIF dienkode ulang ke JPEG; HEIC ditolak dengan pesan khusus. Video >4 MB diunggah langsung ke folder karantina `<tipe>/video-masuk/` dan baru dipindah ke `<tipe>/video/` setelah lolos pemeriksaan. Metadata video belum dibuang (§5). | W | Ada | BE-2, `magic-bytes.ts`, `strip-image-meta.ts`, #189, #200 |
+| KF-LAP-4 | Publik dapat mengunggah foto atau video ≤10 MB. Jenis berkas divalidasi lewat magic bytes, dan brand `ftyp` video dibatasi ke MP4/MOV. Metadata (EXIF/GPS) dibuang dari JPEG, PNG, dan WebP; AVIF dan GIF dienkode ulang ke JPEG; HEIC ditolak dengan pesan khusus. Video >4 MB diunggah langsung ke folder karantina `<tipe>/video-masuk/` dan baru dipindah ke `<tipe>/video/` setelah lolos pemeriksaan. Metadata video MP4/MOV (kotak `udta`, `meta`, XMP `uuid`: GPS, merek, model) dibuang tanpa encode ulang pada kedua jalur; video yang struktur kotaknya tak terbaca ditolak. | W | Ada | BE-2, `magic-bytes.ts`, `strip-image-meta.ts`, `strip-video-meta.ts`, #189, #200, #206 |
 | KF-LAP-5 | Setiap laporan memperoleh nomor laporan dan status: `draft`, `submitted`, `in_review`, `approved`, `rejected`, `needs_info`, `archived`. Formulir menampilkan nomor itu di layar sukses, serta galat validasi dan galat server dalam satu kalimat. | W | Ada | `status.ts`, #189 |
 | KF-LAP-6 | Laporan yang disetujui tampil di peta tanpa PII. Anon hanya membaca kolom publik. | W | Ada | `KEJADIAN_PUBLIC_COLUMNS` |
 | KF-LAP-7 | Media laporan yatim dan isi folder karantina dibersihkan GC harian setelah 48 jam. Rujukan dibaca dengan keyset, tanpa batas 1000 baris. | S | Ada | `pg_cron` `laporan-media-gc-daily`, #175, #192, #200 |
@@ -275,7 +275,7 @@ Daftar lengkap halaman dan API publik dijaga di `security/attack-surface.md`.
 | KF-KEJ-4 | Sistem menghasilkan peringatan dinamis bila ambang Juklak terlewati. Status `is_bencana` dihitung ulang dari dampak terbaru. | W | Ada | BE-10, #187 |
 | KF-KEJ-5 | Daftar kejadian mendukung pencarian dan filter di URL (tahun memakai batas WIB), serta pager jendela. | S | Ada | FE-52, FE-54, #188 |
 | KF-KEJ-6 | Detail kejadian dapat dicetak. | S | Ada | `[id]/cetak` |
-| KF-KEJ-7 | Sinyal overlay menjadi calon kejadian. Staf menerima atau menolak lewat klaim atomik, dan calon tanpa wilayah disembunyikan dari kab. | W | Ada | BE-6, FE-8, G16, #166 |
+| KF-KEJ-7 | Sinyal overlay menjadi calon kejadian. Staf menerima atau menolak lewat klaim atomik, dan calon tanpa wilayah disembunyikan dari kab. Calon yang ditolak hanya muncul lagi bila ringkasan sinyalnya (`penyebab_ringkas`: level, magnitudo) berubah. | W | Ada | BE-6, FE-8, G16, #166, #206 |
 | KF-KEJ-8 | Operasi DELETE kejadian dan GET dampak dibatasi otorisasi (`authorizeKejadianDelete`, `authorizeDampakRead`). Tulisan yang ditolak RLS (0 baris) dibalas 403. | W | Ada | G1, AN-1, #188 |
 | KF-KEJ-9 | Tanggal dan jam kejadian operasional ditampilkan dalam WIB. | W | Ada | #166, #190 |
 
@@ -309,7 +309,7 @@ Daftar lengkap halaman dan API publik dijaga di `security/attack-surface.md`.
 | ID | Kebutuhan | Prio | Status | Jejak |
 | --- | --- | --- | --- | --- |
 | KF-DAT-1 | Halaman Data bencana menampilkan rekap DIBI Aceh dan kejadian SIK tanpa menjumlahkan sumber yang berbeda. | W | Ada | G20 |
-| KF-DAT-2 | Halaman Analisis menampilkan IRBI 2025 dan KRB per kab tanpa menjumlahkan skor ke KPI dan tanpa mengarang zona KRB. | W | Ada | G23 |
+| KF-DAT-2 | Halaman Analisis menampilkan IRBI 2025 dan KRB per kab tanpa menjumlahkan skor ke KPI dan tanpa mengarang zona KRB. Filter `/api/krb?kabupaten=` mencocokkan kode atau nama utuh (awalan Kabupaten/Kab./Kota diabaikan). | W | Ada | G23, #206 |
 | KF-DAT-3 | Proyeksi dampak bersifat empiris dari histori kejadian, tanpa model PAGER/OpenQuake. | W | Ada | G24, `proyeksi-dampak.ts` |
 | KF-DAT-4 | Katalog sumber data menampilkan setiap sumber dengan label tampilan sesuai aturan merek. | W | Ada | `data-sources.ts`, `sumber-label.ts` |
 | KF-DAT-5 | Panel Ancaman × riwayat menampilkan paparan model InaRISK (jiwa terpapar, luas berisiko, potensi kerugian) per kab dan ancaman, dengan catatan bahwa itu potensi model, bukan korban. Data yang tidak ada ditulis "tidak memuat", bukan nol. Satuan kerugian juta rupiah (dikonfirmasi pemilik 1 Desember 2026). | S | Ada | DATA-30, `/api/paparan`, #194 |
@@ -351,7 +351,7 @@ Matriks modul bawaan (`defaultModuleAllowed`; `super_admin` mendapat semua modul
 | ID | Kebutuhan | Prio | Status | Jejak |
 | --- | --- | --- | --- | --- |
 | KF-PAN-1 | Publik dapat bertanya. Sistem mencocokkan FAQ/knowledge per kata utuh terlebih dahulu, lalu memakai LLM bila gerbang mengizinkan. | S | Ada | `src/lib/panduan/*`, #191 |
-| KF-PAN-2 | Pertanyaan yang tak terjawab dicatat untuk kurasi FAQ, setelah email, nomor telepon (juga yang berpemisah), dan deret angka panjang diredaksi. Insert hanya lewat rute server. | S | Ada | `/api/panduan/unknown`, #186, #191 |
+| KF-PAN-2 | Pertanyaan yang tak terjawab dicatat untuk kurasi FAQ, setelah email, nomor telepon (juga yang berpemisah), dan deret angka panjang diredaksi. Regex hanya berjalan atas 1000 karakter pertama. Insert hanya lewat rute server. | S | Ada | `/api/panduan/unknown`, #186, #191, #206 |
 | KF-PAN-3 | Tanggapi menyediakan tur halaman dan pintasan ke formulir laporan. | O | Ada | `tour-steps.ts`, `open-tanggapi.ts` |
 | KF-PAN-4 | Permintaan pertolongan (ambulans, SOS, "tolong kami", dan padanan Inggris) selalu dijawab sebagai darurat dengan nomor resmi. Kata keadaan korban (terluka, hanyut, tertimbun) dianggap darurat hanya bila kalimatnya bukan pertanyaan data. | W | Ada | #191, #200, `regresi-intent.test.ts` |
 
@@ -359,7 +359,7 @@ Matriks modul bawaan (`defaultModuleAllowed`; `super_admin` mendapat semua modul
 
 | ID | Kebutuhan | Prio | Status | Jejak |
 | --- | --- | --- | --- | --- |
-| KF-ING-1 | Overlay hidup disegarkan cron ke L1 dengan `expires_at` dan ledger `overlay_live_refresh`. GET publik hanya SELECT. `POST /api/cron/overlay-live` membalas 503 bila ada lapisan, maritim, atau peringatan yang gagal. | W | Ada | BE-4, BE-14, BE-16, #170 |
+| KF-ING-1 | Overlay hidup disegarkan cron ke L1 dengan `expires_at` dan ledger `overlay_live_refresh`. GET publik hanya SELECT. `POST /api/cron/overlay-live` membalas 503 bila ada lapisan, maritim, atau peringatan yang gagal. Lapisan disegarkan serentak, masing-masing dibatasi 40 detik, agar purge dan revalidasi tetap berjalan dalam `maxDuration` 60 detik. | W | Ada | BE-4, BE-14, BE-16, #170, #206 |
 | KF-ING-2 | `pg_cron` job `overlay-live-refresh` (`*/15 * * * *`) menjadi penjadwal primer overlay, dengan GitHub Actions sebagai cadangan. Job tidak memanggil rute bila secret Vault kosong. | W | Ada (diterapkan 29 Oktober 2026) | BE-78 |
 | KF-ING-3 | Cache cuaca BMKG disegarkan dengan TTL 4 jam. `pg_cron` job `weather-refresh-hourly` (`7 * * * *`) menjadi penjadwal primer, dengan GitHub Actions tiap 6 jam sebagai cadangan. | W | Ada (diterapkan 29 Oktober 2026) | BE-81, BE-83 |
 | KF-ING-4 | Fixture DIBI dan SiPongi disegarkan otomatis lewat commit bot. | W | Ada | `dibi-refresh.yml`, `sipongi-refresh.yml` |
@@ -407,7 +407,7 @@ Matriks modul bawaan (`defaultModuleAllowed`; `super_admin` mendapat semua modul
 
 | ID | Kebutuhan | Status |
 | --- | --- | --- |
-| KNF-AND-1 | Kegagalan hulu tidak pernah dilaporkan sebagai keberhasilan. FeatureCollection kosong akibat sumber gagal adalah kesalahan. | Ada (pelanggaran yang masih ada: §5) |
+| KNF-AND-1 | Kegagalan hulu tidak pernah dilaporkan sebagai keberhasilan. FeatureCollection kosong akibat sumber gagal adalah kesalahan. Angka pengganti tidak dikarang: `/api/stats/live` membalas `null` saat sumber gagal. | Ada |
 | KNF-AND-2 | Data basi diberi tanda `stale`, dan UI membedakan segar, basi, gagal, dan kosong sah. | Ada |
 | KNF-AND-3 | Fixture L0 dipakai bila L1 kosong atau hulu belum pernah sukses. | Ada |
 | KNF-AND-4 | Pemantauan keterlambatan cron dan kesegaran data, termasuk Tatonas, tanpa mencetak secret dan tanpa menulis baris. | Sebagian: ambang di `src/lib/pantau/kesegaran.ts` dan kontrak jadwal dicek CI (`check-freshness-contract.mjs`); pemantau yang berjalan terjadwal belum ada (KF-AKS-12) |
@@ -540,19 +540,11 @@ Matriks ketertelusuran: kolom **Jejak** di §3.2 menautkan setiap KF ke tiket, P
 
 ## 5. Cacat terbuka terhadap kebutuhan berstatus "Ada"
 
-Sumber awal: bug hunt seluruh codebase 30 November 2026 (temuan yang direproduksi dengan tes gagal **dan** lolos uji silang). Dua bug hunt 1 Desember 2026 dan perbaikannya (PR #186–#200) menutup sebagian besar daftar v0.3. Status di bawah dicek ulang terhadap kode `main` per 2 Desember 2026. Laporan lengkap ada di folder kerja proyek (tidak masuk git).
+Sumber awal: bug hunt seluruh codebase 30 November 2026 (temuan yang direproduksi dengan tes gagal **dan** lolos uji silang). Dua bug hunt 1 Desember 2026 dan perbaikannya (PR #186–#200) menutup sebagian besar daftar v0.3. Status di bawah dicek ulang terhadap kode `main` per 2 Desember 2026, lalu diperbarui setelah #206. Laporan lengkap ada di folder kerja proyek (tidak masuk git).
 
 ### 5.1 Masih terbuka
 
-| Kebutuhan | Cacat | Severity | Bukti di kode |
-| --- | --- | --- | --- |
-| KF-ING-1, KNF-AND-1 | Cron overlay menjalankan lapisan hulu berurutan tanpa batas waktu total; bila hulu lambat, total waktu dapat melewati `maxDuration` 60 detik, sehingga lapisan terakhir, purge, dan revalidasi tidak berjalan (P5-06) | High | `refreshAllOverlayLive` di `src/lib/overlay-live.ts` masih `for … await` |
-| §3.6 integritas data | `/api/stats/live` menyajikan fallback "3 kejadian aktif" saat Supabase gagal (P7-04) | High | `LIVE_STATS_FALLBACK.activeIncidents: 3` di `src/lib/preview/fallbacks.ts` |
-| KF-PAN-1, KF-PAN-2 | Regex penyaring berjalan pada seluruh body sebelum dipotong 160 karakter, sehingga body sangat panjang memakan CPU lama per permintaan publik (P8-01) | High | `sanitizeUnknownQuery` di `src/lib/panduan/unknown.ts` memotong di akhir |
-| BTS-4 | Pemilahan "Aceh" untuk Tatonas dan gempa BMKG memakai bbox, sehingga titik di Langkat, Sumatera Utara ikut masuk (P5-04) | Medium | `isInsideAcehBbox` di `src/lib/peringatan-dini/aceh.ts` |
-| KF-DAT-2 | Filter `/api/krb?kabupaten=Pidie` ikut menghitung Pidie Jaya karena nama dicocokkan dengan `includes`; dipakai Tanggapi (P9-01) | Medium | `matchesKabupaten` di `src/lib/krb-filter.ts` |
-| KF-ING-1, KF-KEJ-7 | Calon yang sudah ditolak muncul lagi sebagai draf pada siklus cron berikutnya: setiap refresh menulis ulang `updated_at` baris overlay walau datanya sama, sehingga selalu "lebih baru" dari keputusan tolak (P5-03) | Medium | `persistLive` di `src/lib/overlay-live.ts` mengisi `updated_at` = waktu refresh; `decideDedup` di `src/lib/overlay-calon.ts` memakai nilai itu untuk `insert_after_tolak` |
-| KF-LAP-4 | Metadata video MP4/MOV belum dibuang (P4-06) | Low | Hanya gambar yang dibersihkan |
+Tidak ada. Tujuh cacat yang terbuka di v0.4 ditutup oleh #206 (lihat §5.3).
 
 ### 5.2 Belum dicek ulang
 
@@ -560,8 +552,15 @@ Cacat berikut tidak lagi terlihat jelas di kode, tetapi belum dibuktikan tertutu
 
 ### 5.3 Tertutup sejak v0.3
 
-| Cacat v0.3 | Ditutup oleh |
+| Cacat | Ditutup oleh |
 | --- | --- |
+| Cron overlay berurutan tanpa batas waktu total, lapisan terakhir/purge/revalidasi bisa tidak berjalan (P5-06, High) | #206: `refreshAllOverlayLive` serentak + batas 40 detik per lapisan |
+| `/api/stats/live` menyajikan fallback karangan "3 kejadian aktif" (P7-04, High) | #206: fallback `null`, Tanggapi menganggapnya tidak tersedia |
+| Regex penyaring berjalan atas seluruh body sebelum dipotong 160 karakter (P8-01, High) | #206: proses dibatasi 1000 karakter, token terpotong dibuang |
+| Pemilahan "Aceh" memakai bbox sehingga Langkat ikut masuk (P5-04, Medium) | #206: `isInsideAcehWilayah` untuk BMKG, MAGMA, Sipongi, Tatonas |
+| Filter KRB Pidie ikut menghitung Pidie Jaya (P9-01, Medium) | #206: nama dicocokkan utuh |
+| Calon yang ditolak muncul lagi tiap siklus cron (P5-03, Medium) | #206: dedup membandingkan `penyebab_ringkas`, bukan `updated_at` overlay |
+| Metadata video MP4/MOV tidak dibuang (P4-06, Low) | #206: `strip-video-meta.ts` |
 | Upsert peringatan maritim gagal tetapi status `ok` (P6-02); galat tulis cache maritim senyap (P5-05) | #170, #190 |
 | Slot cuaca "terkini" tergeser hingga 7 jam di server UTC (P6-01) | #190 |
 | GC media hanya membaca 1000 laporan (P4-05) | #175, keyset #192 |
@@ -587,7 +586,6 @@ Temuan bug hunt 1 Desember 2026 yang lain (kode A/B/C dan P1–P7 baru) dilacak 
 6. DATA-4 menunggu jawaban tertulis penyedia Tatonas.
 7. Kebutuhan G32 (AI Daily Brief): perlu naskah sebelum dikode.
 8. Akses resmi data maritim BMKG (`kontak.maritim@bmkg.go.id`), agar tidak bergantung pada halaman publik `www.bmkg.go.id` (§2.5).
-9. Prioritas perbaikan cacat §5.1, terutama tiga yang berseverity High.
 
 Keputusan yang sudah diambil dan tidak perlu diangkat lagi: perlindungan kata sandi bocor (leaked-password protection) Supabase tidak diaktifkan (1 Desember 2026); satuan kerugian paparan InaRISK adalah juta rupiah (1 Desember 2026); rencana akselerasi #155, #157, #159–#162 sudah di-merge.
 
@@ -599,3 +597,4 @@ Keputusan yang sudah diambil dan tidak perlu diangkat lagi: perlindungan kata sa
 | 0.2 | 30 November 2026 | Menetapkan target kinerja, ketersediaan (uptime, RTO, RPO), dan WCAG 2.1 AA; menambah §3.7 dari rencana akselerasi; `pg_cron` BE-78/BE-83 ditandai aktif; cron WhatsApp laporan dikeluarkan dari lingkup |
 | 0.3 | 30 November 2026 | Menambah §5 cacat terbuka dari bug hunt yang lolos uji silang; koreksi KF-LAP-4 (video belum dibersihkan metadatanya) |
 | 0.4 | 2 Desember 2026 | Menyelaraskan dengan PR #165–#203: penjadwalan `pg_cron` untuk Daily Brief dan GC media, RLS per modul dan kab, laporan transaksional dan karantina video, sumber BMKG maritim dan MAGMA baru, lapisan InaRISK dan wilayah sungai, uji RLS/E2E/cakupan di CI. Status §3.7 diperbarui. §5 dicek ulang ke kode: 7 cacat masih terbuka, 3 belum dicek ulang, sisanya tertutup. Rujukan berkas yang pindah ke `docs/riwayat/` dan `docs/agents/` diperbaiki |
+| 0.5 | 2 Desember 2026 | Tujuh cacat §5.1 ditutup oleh #206 (P5-06, P7-04, P8-01, P5-04, P9-01, P5-03, P4-06); KF-ING-1, KF-KEJ-7, KF-LAP-4, KF-DAT-2, KF-PAN-2, KNF-AND-1, dan BTS-4 diperbarui. Isu §6 butir 9 dihapus |

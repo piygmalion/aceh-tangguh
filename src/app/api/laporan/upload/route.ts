@@ -11,6 +11,7 @@ import {
   isReencodableImageMime,
   reencodeImageWithoutMeta,
 } from "@/lib/laporan/strip-image-meta";
+import { bersihkanMetadataVideo } from "@/lib/laporan/strip-video-meta";
 
 export const dynamic = "force-dynamic";
 
@@ -70,6 +71,12 @@ export async function POST(req: NextRequest) {
     }
     uploadBuffer = Buffer.from(stripped.buffer);
     uploadMime = stripped.mime;
+  } else if (sniffed.startsWith("video/")) {
+    const bersih = bersihkanMetadataVideo(original);
+    if (!bersih.ok) {
+      return NextResponse.json({ error: "Video tidak bisa diproses. Coba video lain." }, { status: 400 });
+    }
+    uploadBuffer = Buffer.from(bersih.buffer);
   }
 
   const ext = extensionForMime(uploadMime);
