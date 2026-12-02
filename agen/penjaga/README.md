@@ -4,7 +4,7 @@ Agen operasional untuk SIK Aceh, dibangun dengan [eve](https://eve.dev) (framewo
 
 | Tugas | Cara kerja |
 | --- | --- |
-| **Menjaga kesegaran data**, terutama dari API luar | Jadwal `pantau-kesegaran` tiap 15 menit membaca ledger overlay hidup (BMKG, MAGMA, SiPongi, Tatonas), cache cuaca BMKG, cache maritim, Daily Brief, fixture DIBI dan SiPongi, serta endpoint publik. Penilaian memakai ambang SRS KNF-KIN-8 yang diimpor langsung dari `src/lib/pantau/kesegaran.ts`. Putaran sehat tidak memanggil model. |
+| **Menjaga kesegaran data**, terutama dari API luar | Jadwal `pantau-kesegaran` tiap 30 menit membaca ledger overlay hidup (BMKG, MAGMA, SiPongi, Tatonas), cache cuaca BMKG, cache maritim, Daily Brief, fixture DIBI dan SiPongi, serta endpoint publik. Penilaian memakai ambang SRS KNF-KIN-8 yang diimpor langsung dari `src/lib/pantau/kesegaran.ts`. Putaran sehat tidak memanggil model. |
 | **Melaporkan insiden** secepatnya | Temuan basi atau gagal membuka issue GitHub berlabel `insiden`, `penjaga`, `tingkat:kritis/peringatan`. Agen lalu menyelidiki (riwayat workflow, uji hulu dari `sin1`, commit terkait) dan menulis laporan investigasi di issue itu. Badan issue diperbarui otomatis, naik ke kritis dengan satu komentar eskalasi, dan ditutup otomatis setelah semua data pulih. |
 | **Review kode setiap PR sebelum merge** | Saat PR dibuka (bukan draf), dibuka ulang, atau ditandai siap ditinjau, agen membaca diff, CI, dan aturan repo, lalu mengirim review GitHub dengan komentar per baris dan status commit `penjaga-sik/review`. Temuan blokir = `REQUEST_CHANGES` + status `failure` + label `penjaga:perlu-perubahan`; commit baru pada PR berlabel itu memicu review ulang. Agen tidak pernah APPROVE dan tidak pernah merge. |
 
@@ -26,7 +26,7 @@ agent/
   instructions.md           identitas dan aturan keras
   channels/github.ts        pemicu review PR dan panggilan @penjaga-sik
   channels/eve.ts           rute HTTP (tertutup)
-  schedules/pantau-kesegaran.ts   pemeriksaan tiap 15 menit
+  schedules/pantau-kesegaran.ts   pemeriksaan tiap 30 menit
   lib/evaluasi.ts           penilaian kesegaran (murni, diuji)
   lib/insiden.ts            siklus hidup issue insiden (rencana murni, diuji)
   lib/ambil-snapshot.ts     bacaan Supabase anon, fixture, endpoint

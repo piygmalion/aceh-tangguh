@@ -7,13 +7,13 @@ import { sinkronkanInsiden } from "../lib/insiden";
 import { repoTarget } from "../lib/konfigurasi";
 
 /**
- * Pemeriksaan kesegaran tiap 15 menit. Penilaian dan pengelolaan issue
+ * Pemeriksaan kesegaran tiap 30 menit. Penilaian dan pengelolaan issue
  * berjalan di kode, tanpa model, jadi putaran yang sehat tidak memakan token.
  * Model baru dipanggil saat insiden baru dibuka: agen menyelidiki dan menulis
  * laporan investigasi sebagai komentar di issue itu.
  */
 export default defineSchedule({
-  cron: "*/15 * * * *",
+  cron: "*/30 * * * *",
   async run({ to, waitUntil, appAuth }) {
     waitUntil(
       (async () => {

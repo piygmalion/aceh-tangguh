@@ -39,7 +39,7 @@ Rute cron membalas **503** bila ada lapisan yang gagal. `cron.job_run_details.st
 
 1. Panggil `periksa_kesegaran`. Jangan menyimpulkan dari ingatan.
 2. Untuk setiap temuan, sebut kunci, tingkat, umur data, dan ambangnya.
-3. Panggil `insiden_terbuka` untuk melihat apakah temuan sudah dipegang issue. Jangan membuka issue sendiri; jadwal 15 menitan yang membukanya, supaya tidak ganda.
+3. Panggil `insiden_terbuka` untuk melihat apakah temuan sudah dipegang issue. Jangan membuka issue sendiri; jadwal 30 menitan yang membukanya, supaya tidak ganda.
 4. Bila pengguna minta penjelasan penyebab, lanjut ke skill `laporan-insiden` dan `sumber-eksternal`.
 5. Kunci `baca:*` berarti penjaga sendiri tidak bisa membaca sumbernya (env kosong, Supabase/GitHub menolak). Itu masalah penjaga, bukan bukti data basi. Laporkan apa adanya.
 

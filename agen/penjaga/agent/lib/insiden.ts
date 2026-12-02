@@ -5,7 +5,7 @@
  * Satu issue bisa memegang beberapa kunci (misalnya lima lapisan overlay yang
  * basi bersamaan karena satu cron mati). Issue ditutup otomatis bila semua
  * kuncinya sudah pulih. Komentar hanya ditulis saat buka, eskalasi, dan tutup,
- * jadi pemeriksaan 15 menitan tidak membanjiri notifikasi.
+ * jadi pemeriksaan 30 menitan tidak membanjiri notifikasi.
  */
 import type { Temuan, Tingkat } from "./evaluasi";
 import { GitHubApiError, githubRequest, jalurRepo } from "./github-api";
@@ -81,7 +81,7 @@ export function renderBadan(kunci: string[], aktif: Map<string, Temuan>, judulLa
     "| --- | --- | --- | --- | --- |",
     ...baris,
     "",
-    "Tabel ini diperbarui otomatis setiap pemeriksaan (tiap 15 menit). Issue ditutup otomatis setelah semua kunci pulih.",
+    "Tabel ini diperbarui otomatis setiap pemeriksaan (tiap 30 menit). Issue ditutup otomatis setelah semua kunci pulih.",
     "Laporan investigasi penjaga ada di komentar di bawah. Penjaga tidak menjalankan ulang workflow, tidak menulis basis data, dan tidak mengubah kode.",
     "",
     ...penanda,
