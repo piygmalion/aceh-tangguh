@@ -5,7 +5,7 @@ Terima kasih sudah mau membantu. Aplikasi ini dipakai untuk informasi bencana, j
 ## Alur kerja
 
 1. Buat cabang dari `main` terbaru.
-2. Kerjakan perubahan Anda, lalu jalankan `npm run lint`, `npm run typecheck`, dan `npm test`. CI menjalankan hal yang sama, jadi lebih cepat kalau gagalnya ketahuan di laptop.
+2. Kerjakan perubahan Anda, lalu jalankan `npm run lint`, `npm run typecheck`, dan `npm test`. CI menjalankan hal yang sama ditambah gerbang cakupan 85% (`npm run test:cakupan`), build, uji RLS, dan uji E2E, jadi lebih cepat kalau gagalnya ketahuan di laptop. Kalau Anda menyentuh logika di `src/lib/`, tambahkan tesnya agar cakupan tidak turun.
 3. Kalau Anda mengubah tampilan, buka halaman yang terdampak dalam kedua bahasa (`/id/...` dan `/en/...`). Periksa juga keadaan kosong dan keadaan gagal, bukan hanya keadaan normal.
 4. Buka pull request. Judul dan deskripsi ditulis dalam Bahasa Indonesia.
 5. Pemilik repo yang melakukan merge. Jangan merge PR sendiri dan jangan menyalakan auto-merge.
@@ -18,7 +18,7 @@ Semua teks yang dibaca pengguna ada di `messages/id.json` dan `messages/en.json`
 
 ## Database
 
-Skema ada di `supabase/migrations/`. Migrasi yang sudah ada tidak pernah disunting. Perubahan skema selalu berupa berkas baru, dan nama berkasnya harus sama dengan versi yang tercatat di produksi. Cara menamai dan mencatatnya dijelaskan di [`supabase/README.md`](supabase/README.md). Migrasi baru perlu persetujuan pemilik di PR sebelum diterapkan.
+Skema ada di `supabase/migrations/`. Migrasi yang sudah ada tidak pernah disunting. Perubahan skema selalu berupa berkas baru, dan nama berkasnya harus sama dengan versi yang tercatat di produksi. Cara menamai dan mencatatnya dijelaskan di [`supabase/README.md`](supabase/README.md). Migrasi baru perlu persetujuan pemilik di PR sebelum diterapkan. Kalau migrasi mengubah kebijakan RLS, perbarui juga snapshot kebijakan dengan `PERBARUI_SNAPSHOT=1 npm run test:db`, atau job "RLS dan RPC" di CI akan gagal.
 
 ## Data bencana
 

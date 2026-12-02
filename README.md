@@ -22,13 +22,16 @@ Aplikasi bisa jalan tanpa berkas env. Kalau Supabase belum dipasang, data dibaca
 Perintah lain yang sering dipakai:
 
 ```bash
-npm run lint        # ESLint
-npm run typecheck   # tsc --noEmit
-npm test            # uji node:test di src/lib dan scripts
-npm run build       # build produksi
+npm run lint          # ESLint
+npm run typecheck     # tsc --noEmit
+npm test              # uji node:test di src/lib, src/app/api, dan scripts
+npm run test:cakupan  # uji yang sama plus gerbang cakupan 85% untuk src/lib
+npm run build         # build produksi
+npm run test:db       # uji RLS dan RPC, butuh Postgres lokal (lihat supabase/README.md)
+npm run test:e2e      # uji Playwright + axe di e2e/, butuh build
 ```
 
-Ketiga pemeriksaan pertama juga dijalankan CI di setiap pull request.
+CI menjalankan lint, typecheck, `test:cakupan`, build, uji RLS, dan uji E2E di setiap pull request. Uji E2E belum memblokir merge.
 
 ## Cara kerjanya
 
@@ -36,7 +39,7 @@ Aplikasinya Next.js 14 (App Router) yang di-deploy ke Vercel, region Singapura. 
 
 Data kejadian, laporan warga, dan publikasi disimpan di Supabase. Geometri tidak disimpan di database: batas wilayah dan titik ada sebagai GeoJSON di `public/fixtures`, sedangkan peta dasar dan lapisan besar berupa berkas PMTiles di `public/tiles`. Peta digambar dengan MapLibre.
 
-Data dari luar diperbarui secara berkala. Lapisan peringatan langsung dan cache cuaca dijadwalkan `pg_cron` di Supabase, dengan GitHub Actions sebagai cadangan. Tugas berkala lain (DIBI, SiPongi, Daily Brief, ubin peta) berjalan di GitHub Actions, lihat `.github/workflows/`. Vercel sendiri tidak menjalankan cron.
+Data dari luar diperbarui secara berkala. Lapisan peringatan langsung, cache cuaca, Daily Brief, dan pembersihan media laporan dijadwalkan `pg_cron` di Supabase, dengan GitHub Actions sebagai cadangan. DIBI, SiPongi, dan ubin peta diperbarui GitHub Actions, lihat `.github/workflows/`. Vercel sendiri tidak menjalankan cron. Jadwal lengkapnya ada di [`docs/vercel.md`](docs/vercel.md) bagian 4.
 
 ## Isi repositori
 
@@ -51,6 +54,8 @@ Data dari luar diperbarui secara berkala. Lapisan peringatan langsung dan cache 
 | `data/` | Data kerja yang bukan untuk publik, misalnya fixture staf |
 | `scripts/` | Skrip impor data, pembuatan ubin peta, dan penyegaran cuaca |
 | `supabase/migrations/` | Skema database. Lihat `supabase/README.md` sebelum menambah migrasi |
+| `supabase/tests/` | Uji RLS dan RPC di Postgres lokal |
+| `e2e/` | Uji end-to-end Playwright dan aksesibilitas (axe) |
 | `docs/` | Dokumentasi. Mulai dari [`docs/README.md`](docs/README.md) |
 | `security/` | Daftar rute publik dan aturan uji keamanan. Sebagian dibaca oleh uji otomatis |
 

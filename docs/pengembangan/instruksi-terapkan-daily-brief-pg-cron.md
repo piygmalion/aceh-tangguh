@@ -1,6 +1,8 @@
 # Instruksi penerapan job `daily-brief-daily`
 
-Status: **belum diterapkan**. Berkas ini bukan izin. Jangan menjalankan SQL ini, jangan menulis basis hidup, dan jangan membuka Vault produksi dari PR draf #163.
+Status per 2 Desember 2026: **sudah diterapkan**. Migrasi tercatat di produksi sebagai versi `20261201045137` (berkas `supabase/migrations/20261201045137_daily_brief_pg_cron.sql`), dan #163 digantikan #170 yang sudah di-merge. Langkah di bawah disimpan sebagai catatan dan sebagai panduan bila job perlu dipasang ulang, misalnya di proyek baru. Jangan menjalankannya lagi di produksi.
+
+Isi asli (sebelum penerapan): berkas ini bukan izin. Jangan menjalankan SQL ini, jangan menulis basis hidup, dan jangan membuka Vault produksi dari PR draf #163.
 
 Merge PR hanya setelah tiga hal ini ada sekaligus:
 

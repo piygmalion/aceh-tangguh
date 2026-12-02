@@ -10,7 +10,7 @@ Halaman ini membantu Anda menemukan dokumen yang tepat. Kalau baru bergabung, ba
 | [admin-setup.md](admin-setup.md) | Menyiapkan konsol staf `/id/admin` dan akun admin |
 | [laporan-production.md](laporan-production.md) | Menyalakan formulir laporan warga di produksi |
 | [basemap.md](basemap.md) | Memahami peta dasar PMTiles, citra Sentinel, dan lapisan overlay |
-| [../supabase/README.md](../supabase/README.md) | Menambah migrasi database |
+| [../supabase/README.md](../supabase/README.md) | Menambah migrasi database dan menjalankan uji RLS lokal |
 
 ## Keamanan
 
@@ -39,6 +39,8 @@ Ada dua folder keamanan. `security/` di root berisi daftar yang dibaca uji otoma
 | [pengembangan/SRS.md](pengembangan/SRS.md) | Kebutuhan sistem, yang sudah dibangun maupun yang direncanakan |
 | [pengembangan/visual/SPEK-TERKUNCI.md](pengembangan/visual/SPEK-TERKUNCI.md) | Aturan visual yang sudah disepakati (warna, huruf, ukuran) |
 | [pengembangan/07-konsep-caching.md](pengembangan/07-konsep-caching.md) | Cara aplikasi menyimpan cache data luar |
+| [pengembangan/rekomendasi-bmkg-maritim.md](pengembangan/rekomendasi-bmkg-maritim.md) | Sumber data maritim BMKG dan alasan memilih jalurnya |
+| [pengembangan/instruksi-terapkan-daily-brief-pg-cron.md](pengembangan/instruksi-terapkan-daily-brief-pg-cron.md) | Cara memasang job `pg_cron` Daily Brief (sudah diterapkan di produksi) |
 
 ## Riwayat pengembangan
 

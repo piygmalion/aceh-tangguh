@@ -12,7 +12,7 @@ Kirim email ke pemilik repositori. Jangan membuka issue publik di GitHub untuk r
 2. `SUPABASE_SERVICE_ROLE_KEY` hanya dipasang di server Node. Jangan pernah memasukkannya ke variabel `NEXT_PUBLIC_*` atau ke build statis.
 3. Isi `LAPORAN_PII_KEY` (64 karakter heksadesimal) dan `LAPORAN_PII_SALT` dengan nilai yang bukan bawaan.
 4. Isi `LAPORAN_CRON_SECRET` dan `WEATHER_CRON_SECRET` dengan token Bearer acak. `WEATHER_INOVASI_CRON_SECRET` adalah token terpisah (opsional) untuk `POST /api/weather/inovasi/refresh`. Jangan memakai ulang token cuaca resmi untuk itu.
-5. Bila Supabase dan laporan aktif, isi `UPSTASH_REDIS_REST_URL` dan `UPSTASH_REDIS_REST_TOKEN` agar pembatasan laju untuk POST publik berlaku di semua instance. Tanpa keduanya, POST memakai pembatas di memori sehingga laporan tetap bisa dikirim. Setel `RATE_LIMIT_REQUIRE_UPSTASH=1` kalau Anda lebih suka POST ditolak dengan 503 saat Upstash tidak ada.
+5. Bila Supabase dan laporan aktif, pasang Upstash (lewat Vercel Marketplace, yang mengisi `KV_REST_API_URL` dan `KV_REST_API_TOKEN`, atau manual dengan `UPSTASH_REDIS_REST_URL` dan `UPSTASH_REDIS_REST_TOKEN`) agar pembatasan laju untuk POST publik berlaku di semua instance. Tanpa Upstash, POST memakai penghitung Postgres `rate_limit_hit`, lalu pembatas di memori, sehingga laporan tetap bisa dikirim. Setel `RATE_LIMIT_REQUIRE_UPSTASH=1` kalau Anda lebih suka POST ditolak dengan 503 saat penghitung terdistribusi tidak ada.
 6. Jangan meng-commit `.env.local` atau folder `.data/`.
 
 Untuk memeriksa laporan, RLS, dan env sekaligus:
