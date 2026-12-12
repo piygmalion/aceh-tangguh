@@ -87,11 +87,9 @@ jobs:
         run: npm run test:db
 
   e2e:
-    name: E2E Playwright + axe (belum memblokir)
+    name: E2E Playwright + axe
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    # Belum wajib: jadi wajib setelah hijau tiga kali berturut-turut di main.
-    continue-on-error: true
     env:
       # Build menunjuk Supabase yang tidak terjangkau: halaman jatuh ke fixture
       # dan tidak ada permintaan ke proyek produksi.
