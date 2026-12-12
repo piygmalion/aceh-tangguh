@@ -1,4 +1,5 @@
 import createNextIntlPlugin from "next-intl/plugin";
+import { CSP_HEADER_VALUE } from "./security/csp.mjs";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
@@ -45,6 +46,7 @@ const nextConfig = {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=(self)",
           },
+          { key: "Content-Security-Policy-Report-Only", value: CSP_HEADER_VALUE },
         ],
       },
       {
