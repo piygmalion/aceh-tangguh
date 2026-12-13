@@ -57,7 +57,7 @@ npm ci
 npm run dev          # http://localhost:3000/id
 npm run build        # scripts/run-next-build.mjs → next build
 npm run start
-npm run lint         # eslint src (flat config di eslint.config.mjs)
+npm run lint         # eslint src --max-warnings 53 (flat config di eslint.config.mjs; jumlah peringatan tidak boleh naik)
 npm run typecheck    # tsc --noEmit
 npm test             # node:test + tsx; src/lib/**/*.test.ts, src/app/api/**/*.test.ts, scripts/**/*.test.mjs
 npm run test:cakupan # npm test + cakupan baris src/lib; gagal di bawah 85% atau bila berkas lib baru tanpa tes (dipakai CI)
