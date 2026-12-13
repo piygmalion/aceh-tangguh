@@ -548,12 +548,15 @@ Tidak ada. Tujuh cacat yang terbuka di v0.4 ditutup oleh #206 (lihat §5.3).
 
 ### 5.2 Belum dicek ulang
 
-Cacat berikut tidak lagi terlihat jelas di kode, tetapi belum dibuktikan tertutup dengan repro: BMKG sebagian gagal tercatat sebagai sepi sah (P5-01), validator LLM meloloskan angka korban di luar jendela 3 kata atau ditulis terbilang (P8-02), dan konteks live Tanggapi di server selalu "tertunda" karena URL relatif (P8-04).
+Tidak ada. Tiga cacat yang belum dicek ulang di v0.5 dibuktikan masih ada dengan tes yang gagal, lalu ditutup pada Desember 2026 (lihat §5.3).
 
 ### 5.3 Tertutup sejak v0.3
 
 | Cacat | Ditutup oleh |
 | --- | --- |
+| BMKG TEWS: satu feed gagal dan feed lain tanpa gempa Aceh tercatat sebagai sepi sah (P5-01) | Desember 2026: hasil kosong dari sebagian feed dianggap gagal, cache lama tetap (`fetchBmkgTews`, tes di `sumber-eksternal.test.ts`) |
+| Validator LLM Tanggapi meloloskan angka korban di luar jendela 3 kata atau ditulis terbilang (P8-02) | Desember 2026: angka digit atau terbilang satu kalimat dengan kata korban ditolak bila tidak ada di sumber (`validate.ts`) |
+| Konteks live Tanggapi di server selalu "tertunda" karena `fetch` relatif (P8-04) | Desember 2026: `/api/panduan/ask` meneruskan origin permintaan ke `loadGuideContext` |
 | Cron overlay berurutan tanpa batas waktu total, lapisan terakhir/purge/revalidasi bisa tidak berjalan (P5-06, High) | #206: `refreshAllOverlayLive` serentak + batas 40 detik per lapisan |
 | `/api/stats/live` menyajikan fallback karangan "3 kejadian aktif" (P7-04, High) | #206: fallback `null`, Tanggapi menganggapnya tidak tersedia |
 | Regex penyaring berjalan atas seluruh body sebelum dipotong 160 karakter (P8-01, High) | #206: proses dibatasi 1000 karakter, token terpotong dibuang |
