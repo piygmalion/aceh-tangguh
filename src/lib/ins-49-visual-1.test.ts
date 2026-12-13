@@ -34,22 +34,22 @@ describe("INS-49 visual-1 Kontur Pesisir", () => {
     assert.equal(/Archivo|@font-face|fonts\.googleapis/.test(css + layout), false);
   });
 
-  it("publishes surface tokens from the existing Peudeung hex, including chart-surface", () => {
+  it("publishes surface tokens from the moss-and-burnt-orange hex, including chart-surface", () => {
     const css = read("src/app/globals.css");
     const darkAt = css.indexOf('html[data-theme="dark"]');
     const light = css.slice(0, darkAt);
     const dark = css.slice(darkAt);
-    assert.match(light, /--surface-paper:\s*#f7f7f7/);
+    assert.match(light, /--surface-paper:\s*#f4f5f0/);
     assert.match(light, /--surface-raised:\s*#ffffff/);
-    assert.match(light, /--surface-ink:\s*#111111/);
-    assert.match(light, /--surface-brand:\s*#c8102e/);
+    assert.match(light, /--surface-ink:\s*#1a1a17/);
+    assert.match(light, /--surface-brand:\s*#2b2e1d/);
     assert.match(light, /--chart-surface:\s*#ffffff/);
     assert.match(light, /--motif-opacity:\s*0\.07/);
-    assert.match(dark, /--surface-paper:\s*#0a0a0a/);
-    assert.match(dark, /--surface-raised:\s*#1a1a1a/);
-    assert.match(dark, /--surface-ink:\s*#111111/);
-    assert.match(dark, /--surface-brand:\s*#c8102e/);
-    assert.match(dark, /--chart-surface:\s*#0a0a0a/);
+    assert.match(dark, /--surface-paper:\s*#13140d/);
+    assert.match(dark, /--surface-raised:\s*#1d1f15/);
+    assert.match(dark, /--surface-ink:\s*#1a1a17/);
+    assert.match(dark, /--surface-brand:\s*#2b2e1d/);
+    assert.match(dark, /--chart-surface:\s*#13140d/);
     assert.match(css, /--section-y-compact:\s*2\.5rem/);
     assert.match(css, /--section-y:\s*5rem/);
     assert.match(css, /--section-y-spacious:\s*7rem/);
@@ -61,7 +61,7 @@ describe("INS-49 visual-1 Kontur Pesisir", () => {
     assert.match(narrow, /html\[data-theme="dark"\]/);
   });
 
-  it("gives SectionShell tone and density, and keeps Lapor on the brand surface", () => {
+  it("gives SectionShell tone and density, and puts Lapor on the orange action surface", () => {
     const shell = read("src/components/beranda/SectionShell.tsx");
     assert.match(shell, /export type SectionTone = "paper" \| "raised" \| "ink" \| "brand"/);
     assert.match(shell, /data-section-tone/);
@@ -72,7 +72,8 @@ describe("INS-49 visual-1 Kontur Pesisir", () => {
     assert.match(shell, /section-y-compact/);
     assert.match(shell, /section-y-spacious/);
     const lapor = read("src/components/beranda/LaporCta.tsx");
-    assert.match(lapor, /--surface-brand/);
+    // Lapor is the one orange band: action, with white text (7,2:1).
+    assert.match(lapor, /bg-\[var\(--aksi\)\] text-\[var\(--aksi-fg\)\]/);
     assert.doesNotMatch(lapor, /sticky|fixed/);
   });
 

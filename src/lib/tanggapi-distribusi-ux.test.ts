@@ -138,8 +138,10 @@ describe("FE-37 Tanggapi × Distribusi SoT", () => {
     assert.match(card, /from ["']@\/components\/ui\/button["']/);
     assert.match(panel, /variant="accent"/);
     assert.match(card, /variant="accent"/);
-    assert.match(panel, /text-\[var\(--accent-fg\)\]/);
-    assert.match(card, /text-\[var\(--accent-fg\)\]/);
+    // The accent variant brings --aksi-fg on burnt orange. A text-[var(--accent-fg)]
+    // override would win in twMerge, and in dark --accent-fg is near-black (2.3:1).
+    assert.doesNotMatch(panel, /text-\[var\(--accent-fg\)\]/);
+    assert.doesNotMatch(card, /text-\[var\(--accent-fg\)\]/);
     assert.match(panel, /TYPE_FLOOR_CLASS/);
     assert.match(card, /TYPE_FLOOR_CLASS/);
 

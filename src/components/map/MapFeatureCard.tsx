@@ -618,7 +618,7 @@ export function MapFeatureCard({
           type="button"
           variant="accent"
           className={cn(
-            "h-8 self-start px-3 text-[var(--accent-fg)]",
+            "h-8 self-start px-3",
             TYPE_FLOOR_CLASS,
           )}
           onClick={() => {

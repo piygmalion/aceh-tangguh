@@ -46,7 +46,8 @@ describe("shadcn Fase 3 homepage chrome + CTA contrast", () => {
 
     const shimmer = read("src/components/ui/shimmer-button.tsx");
     assert.match(shimmer, /text-accent-foreground/);
-    assert.match(shimmer, /accentBg/);
+    // Orange fill always takes --aksi-fg, not a theme-flipping foreground.
+    assert.match(shimmer, /var\(--orange\)"[^?]*\?\s*"text-\[var\(--aksi-fg\)\]"/);
   });
 
   it("highlights the hero brand with orange background + ink text", () => {
