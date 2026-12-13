@@ -13,9 +13,9 @@ const BOX: Record<TanggapiAvatarSize, string> = {
  * A character keeps its skin tone and clothes in both themes.
  */
 const C = {
-  field: "#c8102e", // --merah-peudeung, brand red backdrop
-  rim: "#8e1224", // --merah-tautan
-  shade: "#5c0c18", // --merah-dalam
+  field: "#993808", // --oranye-bakar, action orange backdrop
+  rim: "#7a2d06", // --oranye-bakar-tua
+  shade: "#4d1c03",
   skin: "#e0a272",
   skinShade: "#c7865a",
   ink: "#24150f", // hair, brows, eyes, outlines
@@ -29,7 +29,7 @@ const C = {
 
 /**
  * Tanggapi: Acehnese bust in kupiah meukeutop and black baju with a gold
- * medallion, on the brand red. Drawn for 36–56px: the head fills most of the
+ * medallion, on action orange. Drawn for 36–56px: the head fills most of the
  * circle, the face uses few, large shapes, and every edge has contrast.
  */
 export function TanggapiAvatar({

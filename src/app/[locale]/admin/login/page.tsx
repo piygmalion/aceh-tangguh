@@ -3,11 +3,12 @@ import { redirect } from "@/i18n/routing";
 import { LoginForm } from "@/components/admin/LoginForm";
 import { getAuthContext } from "@/lib/auth/admin";
 
-export default async function AdminLoginPage({
-  searchParams,
-}: {
-  searchParams: { error?: string };
-}) {
+export default async function AdminLoginPage(
+  props: {
+    searchParams: Promise<{ error?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const locale = await getLocale();
   const t = await getTranslations("admin");
   const ctx = await getAuthContext();

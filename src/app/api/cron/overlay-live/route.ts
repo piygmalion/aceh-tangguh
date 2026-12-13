@@ -2,7 +2,7 @@ import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { refreshMaritimeForecasts } from "@/lib/maritime";
 import { refreshMaritimeWarnings } from "@/lib/peringatan-dini/maritim";
-import { overlayCronResponseStatus } from "@/lib/overlay-cron-status";
+import { overlayCronDegraded, overlayCronResponseStatus } from "@/lib/overlay-cron-status";
 import { refreshAllOverlayLive } from "@/lib/overlay-live";
 import { bearerMatches } from "@/lib/security/bearer";
 import { createServiceClient } from "@/lib/supabase/server";
@@ -34,19 +34,23 @@ export async function POST(request: Request) {
     refreshMaritimeForecasts(),
     refreshMaritimeWarnings(),
   ]);
-  revalidateTag("maritime-perairan");
-  revalidateTag("peringatan-magma");
-  revalidateTag("peringatan-sipongi");
-  revalidateTag("peringatan-tatonas");
+  revalidateTag("maritime-perairan", { expire: 0 });
+  revalidateTag("peringatan-magma", { expire: 0 });
+  revalidateTag("peringatan-sipongi", { expire: 0 });
+  revalidateTag("peringatan-tatonas", { expire: 0 });
   const failed = result.layers.filter((layer) => !layer.ok);
   const httpStatus = overlayCronResponseStatus({
     layers: result.layers,
-    maritimeOk: maritime.failed === 0,
-    warningsOk: warnings.ok,
+    maritime: { ok: maritime.ok, failed: maritime.failed },
   });
   return NextResponse.json(
     {
       ok: httpStatus === 200,
+      degraded: overlayCronDegraded({
+        status: httpStatus,
+        warningsOk: warnings.ok,
+        maritimeFailed: maritime.failed,
+      }),
       refreshed: result.layers.filter((layer) => layer.ok).length,
       failed: failed.length,
       purged: result.purged,

@@ -24,12 +24,19 @@ const LokasiMapPicker = dynamic(
 );
 
 export type LokasiValue = {
-  latitude: number;
-  longitude: number;
+  /** null sampai pelapor menandai titik sendiri; tidak ada titik bawaan. */
+  latitude: number | null;
+  longitude: number | null;
   kabupaten_kota: string;
   kecamatan: string;
   desa: string;
 };
+
+function keKoordinat(teks: string): number | null {
+  if (teks.trim() === "") return null;
+  const n = Number(teks);
+  return Number.isFinite(n) ? n : null;
+}
 
 type Props = {
   value: LokasiValue;
@@ -55,7 +62,10 @@ export function GpsCapture({ value, onChange }: Props) {
       return false;
     }
     setGpsError(null);
+    const titikPertama = valueRef.current.latitude == null || valueRef.current.longitude == null;
     onChange({ ...valueRef.current, latitude: result.latitude, longitude: result.longitude });
+    // Peta dibuka pada tampilan seluruh Aceh; perbesar ke titik yang baru dipilih.
+    if (titikPertama) setRecenterToken((n) => n + 1);
     return true;
   }
 
@@ -68,8 +78,9 @@ export function GpsCapture({ value, onChange }: Props) {
     setCapturing(true);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
+        const pertama = valueRef.current.latitude == null;
         const ok = applyPoint(pos.coords.latitude, pos.coords.longitude, true);
-        if (ok) setRecenterToken((n) => n + 1);
+        if (ok && !pertama) setRecenterToken((n) => n + 1);
         setCapturing(false);
       },
       () => {
@@ -123,8 +134,8 @@ export function GpsCapture({ value, onChange }: Props) {
             type="number"
             step="any"
             required
-            value={value.latitude}
-            onChange={(e) => onChange({ ...value, latitude: Number(e.target.value) })}
+            value={value.latitude ?? ""}
+            onChange={(e) => onChange({ ...value, latitude: keKoordinat(e.target.value) })}
           />
         </Field>
         <Field>
@@ -134,8 +145,8 @@ export function GpsCapture({ value, onChange }: Props) {
             type="number"
             step="any"
             required
-            value={value.longitude}
-            onChange={(e) => onChange({ ...value, longitude: Number(e.target.value) })}
+            value={value.longitude ?? ""}
+            onChange={(e) => onChange({ ...value, longitude: keKoordinat(e.target.value) })}
           />
         </Field>
         <WilayahCascadeFields

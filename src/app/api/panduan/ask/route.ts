@@ -85,7 +85,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false }, { status: 422 });
   }
 
-  const chunks = await retrieveGuideChunks(match, locale);
+  const chunks = await retrieveGuideChunks(match, locale, new URL(req.url).origin);
   if (!hasRetrievableChunk(chunks)) {
     return NextResponse.json({ ok: false }, { status: 422 });
   }

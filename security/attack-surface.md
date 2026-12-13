@@ -51,6 +51,8 @@ Roles: `super_admin`, `admin` → `admin_provinsi`, `admin_kabkota` (scoped), `a
 
 `GET /api/nasa-nrt/firms` is unofficial NRT (AN-57): no `FIRMS_MAP_KEY` or upstream failure → **503** empty; zero points in `ACEH_BBOX` → **200** empty. Does not write `overlay_live_features`. GIBS tiles are not proxied.
 
+`POST /api/csp-report` (public): receives Content-Security-Policy Report-Only violations, logs one line (directive, blocked URL and page without query string) to Vercel runtime logs, stores nothing, ignores bodies over 8 KB, always 204.
+
 `GET|POST /api/reports` is **410 Gone**.
 
 `GET /api/laporan/peta` must not include pelapor fields or `jawaban_json`.

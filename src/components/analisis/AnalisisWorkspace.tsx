@@ -240,7 +240,7 @@ export function AnalisisWorkspace() {
 
   return (
     <div className="space-y-4">
-      <GlassPanel className="sticky top-20 z-30 p-4 md:p-5">
+      <GlassPanel className="p-4 md:p-5">
         <details className="lg:hidden" open>
           <summary className={cn("cursor-pointer text-[var(--text-dim)]", TYPE_KICKER_CLASS)}>
             {t("filters")}

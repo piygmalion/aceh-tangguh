@@ -5,9 +5,9 @@ export const dynamic = "force-dynamic";
 
 export async function GET(
   _req: NextRequest,
-  context: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
-  const id = decodeURIComponent(context.params.id ?? "").trim();
+  const id = decodeURIComponent((await context.params).id ?? "").trim();
   if (!id) {
     return NextResponse.json({ error: "Missing id" }, { status: 400 });
   }

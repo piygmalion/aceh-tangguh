@@ -111,21 +111,21 @@ describe("FE-67 visual-2", () => {
     assert.match(workspace, /settingsOpen && "hidden"/);
   });
 
-  it("paints kabupaten bars red and IRBI bars neutral ink", () => {
+  it("paints kabupaten bars burnt orange and IRBI bars neutral ink", () => {
     const css = read("src/app/globals.css");
     const darkAt = css.indexOf('html[data-theme="dark"]');
     const light = css.slice(0, darkAt);
     const dark = css.slice(darkAt);
-    assert.match(light, /--chart-bar:\s*#c8102e/);
-    assert.match(dark, /--chart-bar:\s*#f25563/);
+    assert.match(light, /--chart-bar:\s*#993808/);
+    assert.match(dark, /--chart-bar:\s*#e8925c/);
     assert.match(light, /--chart-bar-neutral:\s*#111111/);
     assert.match(dark, /--chart-bar-neutral:\s*#d4d4d4/);
-    assert.ok(contrastRatio("#c8102e", "#ffffff") >= 3);
-    assert.ok(contrastRatio("#c8102e", "#1a1a1a") < 3);
-    assert.ok(contrastRatio("#f25563", "#1a1a1a") >= 3);
-    assert.ok(contrastRatio("#f25563", "#0a0a0a") >= 3);
+    assert.ok(contrastRatio("#993808", "#ffffff") >= 3);
+    assert.ok(contrastRatio("#993808", "#1d1f15") < 3);
+    assert.ok(contrastRatio("#e8925c", "#1d1f15") >= 3);
+    assert.ok(contrastRatio("#e8925c", "#13140d") >= 3);
     assert.ok(contrastRatio("#111111", "#ffffff") >= 3);
-    assert.ok(contrastRatio("#d4d4d4", "#1a1a1a") >= 3);
+    assert.ok(contrastRatio("#d4d4d4", "#1d1f15") >= 3);
     const hero = read("src/components/beranda/DataHero.tsx");
     assert.match(hero, /className="bg-\[var\(--chart-bar\)\]"/);
     assert.doesNotMatch(hero, /bg-\[var\(--chart-1\)\]|bg-\[var\(--chart-2\)\]|chart-bar-neutral/);
@@ -174,18 +174,18 @@ describe("FE-67 visual-2", () => {
     assert.doesNotMatch(between, /flex/);
   });
 
-  it("lays the red number band on one shared baseline", () => {
+  it("lays the moss green number band on one shared baseline", () => {
     const css = read("src/app/globals.css");
     const darkAt = css.indexOf('html[data-theme="dark"]');
     const light = css.slice(0, darkAt);
     const dark = css.slice(darkAt);
-    assert.match(light, /--band-bg:\s*#c8102e/);
-    assert.match(dark, /--band-bg:\s*#c8102e/);
+    assert.match(light, /--band-bg:\s*#2b2e1d/);
+    assert.match(dark, /--band-bg:\s*#2b2e1d/);
     assert.match(light, /--band-fg:\s*#ffffff/);
     assert.match(light, /--band-dim:\s*rgba\(255,\s*255,\s*255,\s*0\.85\)/);
-    assert.match(light, /--band-rule:\s*#8e1224/);
-    assert.ok(contrastRatio("#ffffff", "#c8102e") >= 4.5);
-    assert.ok(contrastRatio(compositeWhite("#c8102e", 0.85), "#c8102e") >= 4.5);
+    assert.match(light, /--band-rule:\s*#1e2014/);
+    assert.ok(contrastRatio("#ffffff", "#2b2e1d") >= 4.5);
+    assert.ok(contrastRatio(compositeWhite("#2b2e1d", 0.85), "#2b2e1d") >= 4.5);
     const hero = read("src/components/beranda/DataHero.tsx");
     assert.match(css, /\.band-label[\s\S]*min-height:\s*calc\(2 \* 1\.25 \* var\(--type-floor\)\)/);
     assert.match(css, /\.band-note[\s\S]*min-height:\s*calc\(3 \* 1\.25 \* var\(--type-floor\)\)/);
