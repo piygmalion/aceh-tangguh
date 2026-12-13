@@ -1,4 +1,4 @@
-#!/usr/bin/env bun
+#!/usr/bin/env node
 /**
  * Seed area_feature_meta from local fixtures (irbi2025 + r3pDistribution only).
  * villageDistribution is a separate intersection seed:
@@ -10,7 +10,7 @@ import { createClient } from "@supabase/supabase-js";
 import { readFileSync, existsSync } from "fs";
 import { resolve } from "path";
 
-const root = resolve(import.meta.dir, "..");
+const root = resolve(import.meta.dirname, "..");
 
 function loadEnvLocal() {
   const envPath = resolve(root, ".env.local");
