@@ -107,4 +107,11 @@ describe("analisis data acceptance (AN-30)", () => {
     assert.match(panel, /<GlassPanel/);
     assert.match(panel, /data-analisis-ancaman="analog-disclaimer"/);
   });
+
+  it("panel filter tidak menempel di atas peta kabupaten dan grafik", () => {
+    const workspace = read("src/components/analisis/AnalisisWorkspace.tsx");
+    const panel = workspace.match(/<GlassPanel className="([^"]*)">\s*<details/);
+    assert.ok(panel, "panel filter tidak ditemukan");
+    assert.equal(/\bsticky\b/.test(panel[1]), false, "panel filter masih sticky dan menutupi peta");
+  });
 });

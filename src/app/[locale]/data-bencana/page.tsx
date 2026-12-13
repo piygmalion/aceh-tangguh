@@ -5,11 +5,12 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { KejadianTable } from "@/components/kejadian/KejadianTable";
 import { Link } from "@/i18n/routing";
 
-export default async function DataBencanaPage({
-  params,
-}: {
-  params: { locale: string };
-}) {
+export default async function DataBencanaPage(
+  props: {
+    params: Promise<{ locale: string }>;
+  }
+) {
+  const params = await props.params;
   setRequestLocale(params.locale);
   const t = await getTranslations("dataBencana");
   const tn = await getTranslations("nav");

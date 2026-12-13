@@ -173,6 +173,22 @@ describe("BMKG TEWS gempa (data.bmkg.go.id)", () => {
     assert.equal(r.ok, true, r.error);
     assert.equal(r.count, 0);
   });
+
+  it("P5-01: satu feed gagal dan sisanya tanpa gempa Aceh: gagal, bukan sepi sah", async () => {
+    const { refreshOverlayLive } = await overlayLive();
+    siapkan({ db: { overlay_live_features: [barisLama("bmkgQuakes", "bmkg")] } });
+    const luarAceh = json("bmkg-tews-gempaterkini.json") as { Infogempa: { gempa: { Wilayah: string }[] } };
+    luarAceh.Infogempa.gempa = luarAceh.Infogempa.gempa.filter((g) => g.Wilayah.includes("JATIM"));
+    // gempaterkini tidak terjangkau; dua feed lain sah tapi tanpa gempa Aceh.
+    fetchPalsu([
+      { cocok: "TEWS/autogempa.json", body: luarAceh },
+      { cocok: "TEWS/gempadirasakan.json", body: luarAceh },
+    ]);
+    const r = await refreshOverlayLive("bmkgQuakes");
+    assert.equal(r.ok, false);
+    assert.equal(keadaan.db.overlay_live_features.length, 1, "cache lama terhapus");
+    assert.equal(ledger("bmkgQuakes")?.ok, false);
+  });
 });
 
 // ---------------------------------------------------------------------------

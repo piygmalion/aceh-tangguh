@@ -275,3 +275,26 @@ describe("panduan grounded LLM gate", () => {
     assert.doesNotMatch(answer.body, /\b\d{2,}\b/);
   });
 });
+
+describe("P8-02: angka korban di luar jendela 3 kata atau terbilang", () => {
+  const chunks = [{ text: "Banjir melanda Aceh Utara pada pekan ini. Hubungi 112." }];
+  it("menolak angka korban yang tidak ada di sumber", () => {
+    for (const body of [
+      "Sebanyak 3 orang warga desa itu dilaporkan meninggal dunia.",
+      "Banjir ini menyebabkan lima orang warga meninggal dunia.",
+      "Tercatat dua puluh korban di Aceh Utara.",
+      "Ratusan warga mengungsi dan puluhan jiwa terdampak banjir.",
+    ]) {
+      assert.equal(validateGroundedBody(body, chunks), false, body);
+    }
+  });
+  it("tetap menerima 'salah satu' dan nomor 112 di kalimat korban", () => {
+    assert.equal(
+      validateGroundedBody(
+        "Salah satu cara aman saat banjir adalah menjauhi sungai dan hubungi 112 bila ada korban.",
+        chunks
+      ),
+      true
+    );
+  });
+});

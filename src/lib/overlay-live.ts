@@ -325,6 +325,11 @@ async function fetchBmkgTews(): Promise<Feature<Point>[]> {
       }),
     );
   }
+  // P5-01: feed yang gagal bisa saja memuat gempa Aceh. Hasil kosong dari
+  // sebagian feed bukan "sepi sah"; biarkan cache lama dan tandai gagal.
+  if (out.length === 0 && texts.some((entry) => !entry.ok)) {
+    throw new Error("BMKG TEWS sebagian gagal dan feed lain tanpa gempa Aceh");
+  }
   return out;
 }
 

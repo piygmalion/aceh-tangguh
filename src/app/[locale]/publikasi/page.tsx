@@ -5,11 +5,12 @@ import { KegiatanSlideshow } from "@/components/publikasi/KegiatanSlideshow";
 import { PublikasiCatalog } from "@/components/publikasi/PublikasiCatalog";
 import { Link } from "@/i18n/routing";
 
-export default async function PublikasiPage({
-  params,
-}: {
-  params: { locale: string };
-}) {
+export default async function PublikasiPage(
+  props: {
+    params: Promise<{ locale: string }>;
+  }
+) {
+  const params = await props.params;
   setRequestLocale(params.locale);
   const t = await getTranslations("publikasi");
 

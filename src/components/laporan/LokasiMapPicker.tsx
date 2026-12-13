@@ -55,7 +55,7 @@ export function LokasiMapPicker({
         latitude != null && longitude != null ? { latitude, longitude, zoom: 12 } : TAMPILAN_ACEH
       }
       mapStyle={mapStyle as never}
-      attributionControl
+      attributionControl={{}}
       cooperativeGestures
       style={{ width: "100%", height: "100%" }}
       aria-label={ariaLabel}

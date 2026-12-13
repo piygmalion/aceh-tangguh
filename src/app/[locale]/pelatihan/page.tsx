@@ -4,7 +4,8 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { PelatihanPublic } from "@/components/sik/PelatihanPublic";
 import { Link } from "@/i18n/routing";
 
-export default async function PelatihanPage({ params }: { params: { locale: string } }) {
+export default async function PelatihanPage(props: { params: Promise<{ locale: string }> }) {
+  const params = await props.params;
   setRequestLocale(params.locale);
   const t = await getTranslations("pelatihanPublic");
   return (
