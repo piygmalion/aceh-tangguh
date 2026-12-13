@@ -5,9 +5,9 @@ export const dynamic = "force-dynamic";
 
 export async function GET(
   _req: NextRequest,
-  context: { params: { layerKey: string } }
+  context: { params: Promise<{ layerKey: string }> }
 ) {
-  const layerKey = context.params.layerKey?.trim();
+  const layerKey = (await context.params).layerKey?.trim();
   if (!layerKey) {
     return NextResponse.json({ error: "Missing layerKey" }, { status: 400 });
   }

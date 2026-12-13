@@ -2,16 +2,21 @@ import type { ReactNode } from "react";
 import { setRequestLocale } from "next-intl/server";
 import { SiteNav } from "@/components/SiteNav";
 
-export const dynamic =
-  process.env.NEXT_PUBLIC_STATIC_EXPORT === "1" ? "force-static" : "force-dynamic";
+// Ekspor statis memarkir folder admin ini (scripts/run-next-build.mjs).
+export const dynamic = "force-dynamic";
 
-export default function AdminRootLayout({
-  children,
-  params,
-}: {
-  children: ReactNode;
-  params: { locale: string };
-}) {
+export default async function AdminRootLayout(
+  props: {
+    children: ReactNode;
+    params: Promise<{ locale: string }>;
+  }
+) {
+  const params = await props.params;
+
+  const {
+    children
+  } = props;
+
   setRequestLocale(params.locale);
   return (
     <>

@@ -30,7 +30,7 @@ Entri katalog `id: "sik-aceh"` di `src/lib/data-sources.ts` ditampilkan "Data Ke
 
 ## Stack yang ada di repo
 
-- Next.js 14.2.35, React 18, TypeScript, Tailwind CSS 3, `next-intl` (locale `id` bawaan dan `en`, prefiks locale selalu ada).
+- Next.js 16.5 (build Turbopack), React 19, TypeScript, Tailwind CSS 3, `next-intl` 4 (locale `id` bawaan dan `en`, prefiks locale selalu ada).
 - Peta: MapLibre, react-map-gl, PMTiles. Klien data: TanStack Query dan Zod. Grafik: Recharts.
 - Supabase proyek `whojoxrbcdyotrpolgav`. Geometri ada di `public/fixtures` dan `public/tiles`, bukan PostGIS.
 - Node 22 (`.nvmrc`, `engines` di `package.json`, CI). `vercel.json`: `npm ci`, `npm run build`, region `sin1`.
@@ -57,7 +57,7 @@ npm ci
 npm run dev          # http://localhost:3000/id
 npm run build        # scripts/run-next-build.mjs → next build
 npm run start
-npm run lint         # next lint
+npm run lint         # eslint src (flat config di eslint.config.mjs)
 npm run typecheck    # tsc --noEmit
 npm test             # node:test + tsx; src/lib/**/*.test.ts, src/app/api/**/*.test.ts, scripts/**/*.test.mjs
 npm run test:cakupan # npm test + cakupan baris src/lib; gagal di bawah 85% atau bila berkas lib baru tanpa tes (dipakai CI)

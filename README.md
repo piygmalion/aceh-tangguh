@@ -35,7 +35,7 @@ CI menjalankan lint, typecheck, `test:cakupan`, build, uji RLS, dan uji E2E di s
 
 ## Cara kerjanya
 
-Aplikasinya Next.js 14 (App Router) yang di-deploy ke Vercel, region Singapura. Setiap halaman berada di bawah prefiks bahasa, `/id/...` atau `/en/...`. Teks antarmuka ada di `messages/id.json` dan `messages/en.json`, dan nama path per bahasa diatur di `src/i18n/routing.ts`.
+Aplikasinya Next.js 16 (App Router) yang di-deploy ke Vercel, region Singapura. Setiap halaman berada di bawah prefiks bahasa, `/id/...` atau `/en/...`. Teks antarmuka ada di `messages/id.json` dan `messages/en.json`, dan nama path per bahasa diatur di `src/i18n/routing.ts`.
 
 Data kejadian, laporan warga, dan publikasi disimpan di Supabase. Geometri tidak disimpan di database: batas wilayah dan titik ada sebagai GeoJSON di `public/fixtures`, sedangkan peta dasar dan lapisan besar berupa berkas PMTiles di `public/tiles`. Peta digambar dengan MapLibre.
 

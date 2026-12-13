@@ -7,10 +7,8 @@ import type { SdbKatalogRow } from "@/lib/sik/db-tables";
 
 export const dynamic = "force-dynamic";
 
-export async function PATCH(
-  req: NextRequest,
-  { params }: { params: { kunci: string } }
-) {
+export async function PATCH(req: NextRequest, props: { params: Promise<{ kunci: string }> }) {
+  const params = await props.params;
   const originErr = rejectCrossOrigin(req);
   if (originErr) return originErr;
   const auth = await requireStaffApi();
