@@ -2,7 +2,7 @@ import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { refreshMaritimeForecasts } from "@/lib/maritime";
 import { refreshMaritimeWarnings } from "@/lib/peringatan-dini/maritim";
-import { overlayCronResponseStatus } from "@/lib/overlay-cron-status";
+import { overlayCronDegraded, overlayCronResponseStatus } from "@/lib/overlay-cron-status";
 import { refreshAllOverlayLive } from "@/lib/overlay-live";
 import { bearerMatches } from "@/lib/security/bearer";
 import { createServiceClient } from "@/lib/supabase/server";
@@ -41,12 +41,16 @@ export async function POST(request: Request) {
   const failed = result.layers.filter((layer) => !layer.ok);
   const httpStatus = overlayCronResponseStatus({
     layers: result.layers,
-    maritimeOk: maritime.failed === 0,
+    maritime: { ok: maritime.ok, failed: maritime.failed },
   });
   return NextResponse.json(
     {
       ok: httpStatus === 200,
-      degraded: httpStatus === 200 && !warnings.ok,
+      degraded: overlayCronDegraded({
+        status: httpStatus,
+        warningsOk: warnings.ok,
+        maritimeFailed: maritime.failed,
+      }),
       refreshed: result.layers.filter((layer) => layer.ok).length,
       failed: failed.length,
       purged: result.purged,
