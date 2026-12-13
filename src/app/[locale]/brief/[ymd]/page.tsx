@@ -15,11 +15,12 @@ export function generateStaticParams() {
 }
 export const dynamicParams = true;
 
-export default async function DailyBriefPage({
-  params,
-}: {
-  params: { locale: string; ymd: string };
-}) {
+export default async function DailyBriefPage(
+  props: {
+    params: Promise<{ locale: string; ymd: string }>;
+  }
+) {
+  const params = await props.params;
   setRequestLocale(params.locale);
   const t = await getTranslations("dailyBrief");
   const ymd = parseBriefYmd(params.ymd);

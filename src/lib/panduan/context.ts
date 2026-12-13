@@ -15,9 +15,10 @@ import type {
   GuideNomorItem,
 } from "./types";
 
-async function getJson<T>(path: string): Promise<T | null> {
+async function getJson<T>(path: string, origin?: string): Promise<T | null> {
   try {
-    const res = await fetchPublicApi(path);
+    // P8-04: di server, fetch("/api/...") relatif selalu gagal; pakai origin permintaan.
+    const res = await fetchPublicApi(origin ? new URL(path, origin).toString() : path);
     if (!res.ok) return null;
     return (await res.json()) as T;
   } catch {
@@ -107,7 +108,8 @@ function summarizePeringatan(
 export async function loadGuideContext(
   match: GuideMatch,
   locale: "id" | "en" = "id",
-  keysOverride?: GuideContextKey[]
+  keysOverride?: GuideContextKey[],
+  origin?: string
 ): Promise<GuideContext> {
   const keys =
     keysOverride ??
@@ -123,7 +125,7 @@ export async function loadGuideContext(
 
   if (need.has("peringatan")) {
     tasks.push(
-      getJson<PeringatanDiniResponse>("/api/peringatan-dini").then((data) => {
+      getJson<PeringatanDiniResponse>("/api/peringatan-dini", origin).then((data) => {
         if (!data) {
           mark("peringatan", false);
           ctx.peringatan = null;
@@ -136,7 +138,7 @@ export async function loadGuideContext(
 
   if (need.has("weather")) {
     tasks.push(
-      getJson<WeatherApiResponse>("/api/weather").then((data) => {
+      getJson<WeatherApiResponse>("/api/weather", origin).then((data) => {
         if (!data) {
           mark("weather", false);
           ctx.weather = null;
@@ -150,7 +152,7 @@ export async function loadGuideContext(
 
   if (need.has("liveStats")) {
     tasks.push(
-      getJson<LiveStats & { source?: string }>("/api/stats/live").then((data) => {
+      getJson<LiveStats & { source?: string }>("/api/stats/live", origin).then((data) => {
         if (
           !data ||
           data.source === "fallback" ||
@@ -180,7 +182,7 @@ export async function loadGuideContext(
         total: number;
         year: number;
         byJenis: { jenis: string; count: number }[];
-      }>(`/api/sik/public?${sp}`).then((data) => {
+      }>(`/api/sik/public?${sp}`, origin).then((data) => {
         if (!data || typeof data.total !== "number") {
           mark("sikStats", false);
           ctx.sikStats = null;
@@ -197,7 +199,7 @@ export async function loadGuideContext(
 
   if (need.has("nomor")) {
     tasks.push(
-      getJson<{ items: GuideNomorItem[] }>("/api/sik/public?kind=nomor-penting").then(
+      getJson<{ items: GuideNomorItem[] }>("/api/sik/public?kind=nomor-penting", origin).then(
         (data) => {
           if (!data || !Array.isArray(data.items)) {
             mark("nomor", false);
@@ -222,7 +224,7 @@ export async function loadGuideContext(
           kecamatan?: string;
           destana_level?: string | null;
         }>;
-      }>(`/api/sik/public?${sp}`).then((data) => {
+      }>(`/api/sik/public?${sp}`, origin).then((data) => {
         if (!data?.counts) {
           mark("destana", false);
           ctx.destana = null;
@@ -253,7 +255,7 @@ export async function loadGuideContext(
         title?: string;
         kabupaten?: string | null;
         kecamatan?: string | null;
-      }>(`/api/profil-desa/desa?${sp}`).then((data) => {
+      }>(`/api/profil-desa/desa?${sp}`, origin).then((data) => {
         if (!data?.title) return;
         ctx.destanaDesa = {
           nama: ctx.destanaDesa?.nama ?? data.title,
@@ -282,7 +284,7 @@ export async function loadGuideContext(
           hari_tanggal?: string;
           lokasi?: { kabupaten?: string; kabupaten_kota?: string };
         }>;
-      }>(`/api/kejadian?${sp}`).then((data) => {
+      }>(`/api/kejadian?${sp}`, origin).then((data) => {
         if (!data || typeof data.total !== "number") {
           mark("kejadian", false);
           ctx.kejadian = null;
@@ -301,7 +303,7 @@ export async function loadGuideContext(
 
   if (need.has("dibi")) {
     tasks.push(
-      getJson<DibiAcehResponse>("/api/dibi/aceh").then((data) => {
+      getJson<DibiAcehResponse>("/api/dibi/aceh", origin).then((data) => {
         if (!data?.totals || !data.metadata) {
           mark("dibi", false);
           ctx.dibi = null;
@@ -322,7 +324,7 @@ export async function loadGuideContext(
 
   if (need.has("irbi")) {
     tasks.push(
-      getJson<IrbiSummaryPayload & { metadata?: Record<string, unknown> }>("/api/irbi").then(
+      getJson<IrbiSummaryPayload & { metadata?: Record<string, unknown> }>("/api/irbi", origin).then(
         (data) => {
           const rows = data?.kabupaten_kota;
           const meta = data?.metadata ?? {};
@@ -353,7 +355,8 @@ export async function loadGuideContext(
   if (need.has("pelatihan")) {
     tasks.push(
       getJson<{ items: Array<{ judul?: string; tanggal?: string; status?: string }> }>(
-        "/api/sik/public?kind=pelatihan"
+        "/api/sik/public?kind=pelatihan",
+        origin
       ).then((data) => {
         if (!data || !Array.isArray(data.items)) {
           mark("pelatihan", false);
@@ -371,7 +374,7 @@ export async function loadGuideContext(
 
   if (need.has("mitra")) {
     tasks.push(
-      getJson<{ items: Array<{ judul?: string }> }>("/api/sik/public?kind=mitra").then((data) => {
+      getJson<{ items: Array<{ judul?: string }> }>("/api/sik/public?kind=mitra", origin).then((data) => {
         if (!data || !Array.isArray(data.items)) {
           mark("mitra", false);
           ctx.mitra = null;
@@ -389,8 +392,8 @@ export async function loadGuideContext(
     tasks.push(
       (async () => {
         const [list, kegiatan] = await Promise.all([
-          getJson<{ publikasi?: Array<{ title?: string }> }>("/api/publikasi"),
-          getJson<{ kegiatan?: Array<{ judul?: string }> }>("/api/publikasi/kegiatan"),
+          getJson<{ publikasi?: Array<{ title?: string }> }>("/api/publikasi", origin),
+          getJson<{ kegiatan?: Array<{ judul?: string }> }>("/api/publikasi/kegiatan", origin),
         ]);
         const analisis = (list?.publikasi ?? [])
           .slice(0, 3)
@@ -415,7 +418,7 @@ export async function loadGuideContext(
     if (match.kabupaten) sp.set("kabupaten", match.kabupaten);
     const suffix = sp.toString() ? `?${sp}` : "";
     tasks.push(
-      getJson<KrbPayload>(`/api/krb${suffix}`).then((data) => {
+      getJson<KrbPayload>(`/api/krb${suffix}`, origin).then((data) => {
         if (!data) {
           mark("krb", false);
           ctx.krb = null;

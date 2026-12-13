@@ -7,10 +7,8 @@ import { filterKlaimBebas } from "@/lib/sik/klaim";
 
 export const dynamic = "force-dynamic";
 
-export async function POST(
-  req: NextRequest,
-  { params }: { params: { id: string } },
-) {
+export async function POST(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const originErr = rejectCrossOrigin(req);
   if (originErr) return originErr;
   const auth = await requireOpsApi();

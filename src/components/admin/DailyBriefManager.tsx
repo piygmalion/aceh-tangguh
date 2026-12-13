@@ -142,6 +142,7 @@ export function DailyBriefManager() {
             {t("dailyBriefGenerateSend")}
           </Button>
           <Button type="button" variant="outline" asChild>
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- unduhan CSV dari rute API, bukan halaman */}
             <a href="/api/admin/daily-brief/subscribers?format=csv">{t("dailyBriefExport")}</a>
           </Button>
         </div>

@@ -13,10 +13,8 @@ function isStaticOverlayKey(key: string): key is OverlayLayerKey {
   return STATIC_KEYS.has(key);
 }
 
-export async function GET(
-  _req: Request,
-  { params }: { params: { key: string } },
-) {
+export async function GET(_req: Request, props: { params: Promise<{ key: string }> }) {
+  const params = await props.params;
   const key = params.key;
   if (!isStaticOverlayKey(key)) {
     return NextResponse.json({ error: "Unknown static overlay" }, { status: 404 });

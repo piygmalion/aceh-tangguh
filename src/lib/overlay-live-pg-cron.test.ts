@@ -52,4 +52,12 @@ describe("BE-78 pg_cron overlay live refresh", () => {
     assert.match(workflow, /Authorization: Bearer \$OVERLAY_CRON_SECRET/);
     assert.match(workflow, /vars\.OVERLAY_REFRESH_URL/);
   });
+
+  it("prints the response body so the failing layer shows in the Actions log", () => {
+    const workflow = read(".github/workflows/overlay-live-refresh.yml");
+    assert.match(workflow, /-w '%\{http_code\}'/);
+    assert.match(workflow, /select\(\.ok \| not\)/);
+    assert.match(workflow, /\[ "\$code" -ge 200 \] && \[ "\$code" -lt 300 \]/);
+    assert.doesNotMatch(workflow, /curl -fsS/);
+  });
 });

@@ -4,10 +4,8 @@ import { allowedPelabuhanKodes, getPelabuhanForecast } from "@/lib/maritime";
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
-export async function GET(
-  _req: Request,
-  { params }: { params: { kode: string } },
-) {
+export async function GET(_req: Request, props: { params: Promise<{ kode: string }> }) {
+  const params = await props.params;
   const kode = params.kode?.trim().toUpperCase();
   if (!kode || kode.length > 16) {
     return NextResponse.json({ error: "invalid_kode" }, { status: 400 });

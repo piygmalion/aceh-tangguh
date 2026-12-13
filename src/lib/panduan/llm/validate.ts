@@ -13,6 +13,30 @@ const WORD_OPERATIONAL = new RegExp(
   "i"
 );
 
+/** Kata korban: satu kalimat yang memuatnya tidak boleh berisi angka karangan. */
+const CASUALTY_CONTEXT =
+  /korban|jiwa|meninggal|tewas|luka|pengungsi|mengungsi|\bhilang\b|casualt|fatalit|injur|dead|died|missing|evacuee/i;
+
+/** Angka terbilang, termasuk bentuk majemuk dan "-an" (puluhan, ratusan). */
+const WORD_NUMBER = new RegExp(
+  `\\b(?:${WORD_COUNTER}|sebelas|seratus|seribu|belas|puluh(?:an)?|ratus(?:an)?|ribu(?:an)?|juta(?:an)?|eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen|twenty|thirty|forty|fifty|hundreds?|thousands?|dozens?)\\b`,
+  "i"
+);
+
+function sentences(text: string): string[] {
+  return text.split(/(?<=[.!?])\s+|\n+/);
+}
+
+/** P8-02: angka (digit atau terbilang) satu kalimat dengan kata korban, di mana pun letaknya. */
+function hasCasualtyCount(sentence: string, allowed: Set<string>): boolean {
+  if (!CASUALTY_CONTEXT.test(sentence)) return false;
+  const words = sentence.replace(/\b(?:salah satu|one of)\b/gi, " ");
+  if (WORD_NUMBER.test(words)) return true;
+  return extractOperationalNumbers(sentence).some(
+    (n) => !ALLOWED_ALWAYS.has(n) && !allowed.has(n)
+  );
+}
+
 export function extractOperationalNumbers(text: string): string[] {
   return Array.from(text.matchAll(/\b\d+(?:[.,]\d+)?\b/g), (match) => match[0]);
 }
@@ -58,6 +82,8 @@ export function validateGroundedBody(
   ALLOWED_ALWAYS.forEach((extra) => {
     allowed.add(extra);
   });
+
+  if (sentences(trimmed).some((sentence) => hasCasualtyCount(sentence, allowed))) return false;
 
   for (const n of extractOperationalNumbers(trimmed)) {
     if (ALLOWED_ALWAYS.has(n)) continue;

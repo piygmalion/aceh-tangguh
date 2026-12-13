@@ -4,10 +4,8 @@ import { loadPublicBrief } from "@/lib/daily-brief/service";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(
-  _request: Request,
-  { params }: { params: { ymd: string } }
-) {
+export async function GET(_request: Request, props: { params: Promise<{ ymd: string }> }) {
+  const params = await props.params;
   const ymd = parseBriefYmd(params.ymd);
   if (!ymd) {
     return NextResponse.json({ error: "invalid_date" }, { status: 400 });

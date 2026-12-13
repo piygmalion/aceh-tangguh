@@ -1,4 +1,5 @@
 import createNextIntlPlugin from "next-intl/plugin";
+import { CSP_HEADER_VALUE } from "./security/csp.mjs";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
@@ -19,18 +20,12 @@ const nextConfig = {
   transpilePackages: ["react-map-gl", "maplibre-gl"],
   // Vercel Functions do not serve `public/` via fs. Trace fixtures so API
   // fallbacks (`path.join(process.cwd(), "public/fixtures/...")`) keep working.
-  experimental: {
-    outputFileTracingIncludes: {
-      "/api/**/*": ["./public/fixtures/**/*"],
-      "/[locale]/**/*": ["./public/fixtures/**/*"],
-    },
+  outputFileTracingIncludes: {
+    "/api/**/*": ["./public/fixtures/**/*"],
+    "/[locale]/**/*": ["./public/fixtures/**/*"],
   },
   images: {
     formats: ["image/avif", "image/webp"],
-  },
-  webpack: (config) => {
-    config.resolve.alias = { ...config.resolve.alias, "mapbox-gl": "maplibre-gl" };
-    return config;
   },
   async headers() {
     if (isStaticExport) return [];
@@ -45,6 +40,7 @@ const nextConfig = {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=(self)",
           },
+          { key: "Content-Security-Policy-Report-Only", value: CSP_HEADER_VALUE },
         ],
       },
       {
