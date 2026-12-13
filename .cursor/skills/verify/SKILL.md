@@ -21,7 +21,7 @@ npm run build
 
 | Perintah | Isi skrip |
 | --- | --- |
-| `npm run lint` | `next lint` |
+| `npm run lint` | `eslint src` |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | `TSX_TSCONFIG_PATH=./tsconfig.test.json node --import tsx --test` pada `src/lib/*.test.ts`, `src/lib/**/*.test.ts`, dan `scripts/**/*.test.mjs` |
 | `npm run build` | `node scripts/run-next-build.mjs` |

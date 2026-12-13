@@ -11,14 +11,14 @@ export type AuthSupabaseClient = SupabaseClient<Database>;
  * Cookie-aware server client. Uses the user JWT so RLS role checks apply.
  * Returns null when env is missing so the public site still runs.
  */
-export function createAuthServerClient(): AuthSupabaseClient | null {
+export async function createAuthServerClient(): Promise<AuthSupabaseClient | null> {
   if (isStaticExport()) return null;
 
   const url = supabaseUrl();
   const anonKey = supabaseAnonKey();
   if (!url || !anonKey) return null;
 
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
 
   return createServerClient<Database>(url, anonKey, {
     cookies: {

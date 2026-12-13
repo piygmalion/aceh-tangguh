@@ -47,7 +47,7 @@ export function sanitizeSearch(q: string): string {
 }
 
 export async function getAuthContext(): Promise<AuthContext> {
-  const supabase = createAuthServerClient();
+  const supabase = await createAuthServerClient();
   if (!supabase) {
     return { supabase: null, userId: null, email: null, profile: null, roleModules: null };
   }

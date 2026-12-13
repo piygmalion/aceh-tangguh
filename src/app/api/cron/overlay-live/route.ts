@@ -34,10 +34,10 @@ export async function POST(request: Request) {
     refreshMaritimeForecasts(),
     refreshMaritimeWarnings(),
   ]);
-  revalidateTag("maritime-perairan");
-  revalidateTag("peringatan-magma");
-  revalidateTag("peringatan-sipongi");
-  revalidateTag("peringatan-tatonas");
+  revalidateTag("maritime-perairan", { expire: 0 });
+  revalidateTag("peringatan-magma", { expire: 0 });
+  revalidateTag("peringatan-sipongi", { expire: 0 });
+  revalidateTag("peringatan-tatonas", { expire: 0 });
   const failed = result.layers.filter((layer) => !layer.ok);
   const httpStatus = overlayCronResponseStatus({
     layers: result.layers,

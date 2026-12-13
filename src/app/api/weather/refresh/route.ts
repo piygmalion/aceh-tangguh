@@ -145,7 +145,7 @@ export async function POST(request: Request) {
     );
   }
 
-  weatherRefreshDeps.revalidateTag("weather");
+  weatherRefreshDeps.revalidateTag("weather", { expire: 0 });
 
   return NextResponse.json({
     refreshed: ok,

@@ -89,9 +89,9 @@ import { StaticPreviewNotice } from "@/components/preview/StaticPreviewNotice";
 export default async function StaticAdminStub({
   params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
-  setRequestLocale(params.locale);
+  setRequestLocale((await params).locale);
   return <StaticPreviewNotice kind="admin" />;
 }
 `;
