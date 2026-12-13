@@ -1210,7 +1210,7 @@ export function MapViewport({
           if (sourceId !== "openmaptiles") return;
           setVectorFailed(true);
         }}
-        attributionControl
+        attributionControl={{}}
         reuseMaps
         dragRotate={false}
         pitchWithRotate={false}
