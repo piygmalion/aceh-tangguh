@@ -1,0 +1,32 @@
+{
+  "name": "penjaga-sik-aceh",
+  "type": "module",
+  "imports": {
+    "#*": "./agent/*",
+    "#evals/*": "./evals/*"
+  },
+  "scripts": {
+    "build": "eve build",
+    "deploy": "eve deploy",
+    "dev": "eve dev",
+    "eval": "eve eval",
+    "start": "eve start",
+    "typecheck": "tsc",
+    "test": "node --import tsx --test \"test/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@vercel/connect": "2.7.0",
+    "ai": "^7.0.172",
+    "eve": "^1.6.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.x",
+    "tsx": "^4.23.15",
+    "typescript": "7.0.2"
+  },
+  "engines": {
+    "node": "26.x"
+  },
+  "private": true
+}
