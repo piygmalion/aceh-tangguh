@@ -31,11 +31,11 @@ npm run test:db       # uji RLS dan RPC, butuh Postgres lokal (lihat supabase/RE
 npm run test:e2e      # uji Playwright + axe di e2e/, butuh build
 ```
 
-CI menjalankan lint, typecheck, `test:cakupan`, build, uji RLS, dan uji E2E di setiap pull request. Uji E2E belum memblokir merge.
+CI menjalankan lint, typecheck, `test:cakupan`, build, uji RLS, dan uji E2E di setiap pull request. Semua job itu harus hijau sebelum merge.
 
 ## Cara kerjanya
 
-Aplikasinya Next.js 14 (App Router) yang di-deploy ke Vercel, region Singapura. Setiap halaman berada di bawah prefiks bahasa, `/id/...` atau `/en/...`. Teks antarmuka ada di `messages/id.json` dan `messages/en.json`, dan nama path per bahasa diatur di `src/i18n/routing.ts`.
+Aplikasinya Next.js 16 (App Router) yang di-deploy ke Vercel, region Singapura. Setiap halaman berada di bawah prefiks bahasa, `/id/...` atau `/en/...`. Teks antarmuka ada di `messages/id.json` dan `messages/en.json`, dan nama path per bahasa diatur di `src/i18n/routing.ts`.
 
 Data kejadian, laporan warga, dan publikasi disimpan di Supabase. Geometri tidak disimpan di database: batas wilayah dan titik ada sebagai GeoJSON di `public/fixtures`, sedangkan peta dasar dan lapisan besar berupa berkas PMTiles di `public/tiles`. Peta digambar dengan MapLibre.
 

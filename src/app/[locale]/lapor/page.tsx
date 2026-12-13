@@ -5,11 +5,12 @@ import { ReportChoiceHub } from "@/components/laporan/ReportChoiceHub";
 import { StaticPreviewCallout } from "@/components/preview/StaticPreviewCallout";
 import { Link } from "@/i18n/routing";
 
-export default async function LaporPage({
-  params,
-}: {
-  params: { locale: string };
-}) {
+export default async function LaporPage(
+  props: {
+    params: Promise<{ locale: string }>;
+  }
+) {
+  const params = await props.params;
   setRequestLocale(params.locale);
   const t = await getTranslations("laporHub");
   return (
