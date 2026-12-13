@@ -97,6 +97,12 @@ jobs:
       # dan tidak ada permintaan ke proyek produksi.
       NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:9
       NEXT_PUBLIC_SUPABASE_ANON_KEY: e2e-anon
+      # Next 15+ selalu memuat src/instrumentation.ts (Next 14 butuh flag
+      # experimental). assertProductionConfig() menolak start tanpa rahasia ini,
+      # jadi E2E memberi nilai palsu. Supabase tetap tak terjangkau.
+      SUPABASE_SERVICE_ROLE_KEY: e2e-service-role-palsu
+      LAPORAN_PII_KEY: "0000000000000000000000000000000000000000000000000000000000000000"
+      LAPORAN_PII_SALT: e2e-salt-palsu
       E2E_HARAPKAN_FIXTURE: "1"
     steps:
       - uses: actions/checkout@v4
