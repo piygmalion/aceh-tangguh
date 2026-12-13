@@ -401,7 +401,7 @@ Matriks modul bawaan (`defaultModuleAllowed`; `super_admin` mendapat semua modul
 | KNF-KAM-6 | Pemindaian keamanan otomatis lewat Strix. | Ada (`strix.yml`) |
 | KNF-KAM-7 | Kepatuhan UU PDP (dasar pemrosesan, masa simpan, hak subjek data). | **TBD** |
 | KNF-KAM-8 | Kebijakan RLS dan RPC diuji otomatis di Postgres 17 kosong dengan persona per peran, dan snapshot semua kebijakan dibandingkan di setiap PR. | Ada (`supabase/tests/`, #195) |
-| KNF-KAM-9 | Header Content-Security-Policy untuk halaman publik. | Direncanakan (temuan tinjauan keamanan 1 Desember 2026) |
+| KNF-KAM-9 | Header Content-Security-Policy untuk halaman publik. | Sebagian: Report-Only sejak Desember 2026 (`security/csp.mjs`, laporan ke `/api/csp-report`); diwajibkan setelah log pelanggaran bersih |
 
 #### 3.5.2 Keandalan dan ketersediaan (KNF-AND)
 
