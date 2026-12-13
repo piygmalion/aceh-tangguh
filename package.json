@@ -49,6 +49,7 @@
     "normalize:status": "node scripts/normalize-status.js",
     "verify:laporan": "node --env-file=.env.local scripts/verify-laporan-setup.mjs",
     "laporan:wa": "node scripts/process-laporan-wa.mjs",
+    "pantau:kesegaran": "node --import tsx scripts/pantau-kesegaran.mjs",
     "laporan:pii-key": "node scripts/generate-laporan-pii-key.mjs"
   },
   "dependencies": {
