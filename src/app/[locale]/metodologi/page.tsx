@@ -3,11 +3,12 @@ import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Link } from "@/i18n/routing";
 
-export default async function MetodologiPage({
-  params,
-}: {
-  params: { locale: string };
-}) {
+export default async function MetodologiPage(
+  props: {
+    params: Promise<{ locale: string }>;
+  }
+) {
+  const params = await props.params;
   setRequestLocale(params.locale);
   const t = await getTranslations("metodologi");
 

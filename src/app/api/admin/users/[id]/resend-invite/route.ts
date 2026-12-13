@@ -14,10 +14,8 @@ function requestHost(req: NextRequest): string {
   );
 }
 
-export async function POST(
-  req: NextRequest,
-  { params }: { params: { id: string } },
-) {
+export async function POST(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const originErr = rejectCrossOrigin(req);
   if (originErr) return originErr;
   const auth = await requireSuperAdminApi();

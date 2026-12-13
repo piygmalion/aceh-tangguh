@@ -30,7 +30,7 @@ Entri katalog `id: "sik-aceh"` di `src/lib/data-sources.ts` ditampilkan "Data Ke
 
 ## Stack yang ada di repo
 
-- Next.js 14.2.35, React 18, TypeScript, Tailwind CSS 3, `next-intl` (locale `id` bawaan dan `en`, prefiks locale selalu ada).
+- Next.js 16.5 (build Turbopack), React 19, TypeScript, Tailwind CSS 3, `next-intl` 4 (locale `id` bawaan dan `en`, prefiks locale selalu ada).
 - Peta: MapLibre, react-map-gl, PMTiles. Klien data: TanStack Query dan Zod. Grafik: Recharts.
 - Supabase proyek `whojoxrbcdyotrpolgav`. Geometri ada di `public/fixtures` dan `public/tiles`, bukan PostGIS.
 - Node 22 (`.nvmrc`, `engines` di `package.json`, CI). `vercel.json`: `npm ci`, `npm run build`, region `sin1`.
@@ -43,7 +43,7 @@ Entri katalog `id: "sik-aceh"` di `src/lib/data-sources.ts` ditampilkan "Data Ke
 - `src/components/`, `src/lib/`, `src/hooks/`, `messages/id.json`, `messages/en.json`.
 - Tes route API berada di samping `route.ts` (`route.test.ts`) dan memakai harness `src/test/route.ts`: klien Supabase palsu dari `src/test/supabase-palsu.ts`, logika auth asli, dan kolom dicek terhadap `src/test/skema-kolom.json` serta `src/test/kunci-utama.json` (keduanya dibuat ulang oleh `PERBARUI_SNAPSHOT=1 npm run test:db`).
 - Tes kontrak sumber eksternal (BMKG, SiPongi, MAGMA, FIRMS, Tatonas, PDGT) ada di `src/lib/sumber-eksternal.test.ts` dengan fixture `src/test/fixtures/sumber/` dan fetch palsu `src/test/fetch-palsu.ts`. Sumber gagal, tantangan Cloudflare, atau format berubah harus dilaporkan gagal, bukan kosong. `node scripts/rekam-fixture-sumber.mjs` merekam respons nyata (dari jaringan yang tidak diblokir) untuk dicek parser.
-- E2E ada di `e2e/` (Playwright + axe). Job `e2e` di `ci.yml` membangun dengan `NEXT_PUBLIC_SUPABASE_URL` yang tidak terjangkau, jadi halaman memakai fixture dan tidak menyentuh produksi; job ini belum memblokir. Alur yang menulis data (lapor, verifikasi, susun brief) hanya jalan lewat workflow manual `e2e-preview.yml` dengan `E2E_IZINKAN_TULIS=1` terhadap preview ber-Supabase non-produksi, dan berhenti sendiri bila bundle preview memuat ref Supabase produksi. Pelanggaran axe `serious`/`critical` menggagalkan tes.
+- E2E ada di `e2e/` (Playwright + axe). Job `e2e` di `ci.yml` membangun dengan `NEXT_PUBLIC_SUPABASE_URL` yang tidak terjangkau, jadi halaman memakai fixture dan tidak menyentuh produksi; job ini wajib hijau sebelum merge. Alur yang menulis data (lapor, verifikasi, susun brief) hanya jalan lewat workflow manual `e2e-preview.yml` dengan `E2E_IZINKAN_TULIS=1` terhadap preview ber-Supabase non-produksi, dan berhenti sendiri bila bundle preview memuat ref Supabase produksi. Pelanggaran axe `serious`/`critical` menggagalkan tes.
 - `public/fixtures/`, `public/tiles/`, `public/media/`.
 - `data/staff/` untuk fixture staf. `data/sik/sik_aceh.db` di-gitignore (`data/sik/README.md`). `data/drive-clean/` ada di pohon data.
 - `supabase/migrations/` — migrasi yang sudah ada tidak disunting. Berkas SQL baru hanya dengan persetujuan tertulis di PR. Nama berkas `<versi>_<nama>.sql` harus sama dengan versi di riwayat produksi; aturan dan cara mencatatnya ada di `supabase/README.md`.
@@ -57,7 +57,7 @@ npm ci
 npm run dev          # http://localhost:3000/id
 npm run build        # scripts/run-next-build.mjs → next build
 npm run start
-npm run lint         # next lint
+npm run lint         # eslint src (flat config di eslint.config.mjs)
 npm run typecheck    # tsc --noEmit
 npm test             # node:test + tsx; src/lib/**/*.test.ts, src/app/api/**/*.test.ts, scripts/**/*.test.mjs
 npm run test:cakupan # npm test + cakupan baris src/lib; gagal di bawah 85% atau bila berkas lib baru tanpa tes (dipakai CI)

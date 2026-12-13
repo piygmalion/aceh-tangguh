@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { supabaseAnonKey, supabaseUrl } from "./public-env";
+import { isPreviewOnProductionSupabase, supabaseAnonKey, supabaseUrl } from "./public-env";
 import type { Database } from "./types";
 
 export type TypedSupabaseClient = SupabaseClient<Database>;
@@ -47,6 +47,7 @@ export function createServiceClient(): TypedSupabaseClient | null {
   const url = supabaseUrl();
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!url || !serviceKey) return null;
+  if (isPreviewOnProductionSupabase()) return null;
 
   return createClient<Database>(url, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },

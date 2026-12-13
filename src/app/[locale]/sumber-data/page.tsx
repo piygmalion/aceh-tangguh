@@ -4,11 +4,12 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { DATA_SOURCES } from "@/lib/data-sources";
 import { Link } from "@/i18n/routing";
 
-export default async function SumberDataPage({
-  params,
-}: {
-  params: { locale: string };
-}) {
+export default async function SumberDataPage(
+  props: {
+    params: Promise<{ locale: string }>;
+  }
+) {
+  const params = await props.params;
   setRequestLocale(params.locale);
   const t = await getTranslations("sumberData");
   const locale = params.locale;

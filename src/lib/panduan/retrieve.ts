@@ -439,11 +439,12 @@ function pickLiveChunks(chunks: RetrievedChunk[], query: string): RetrievedChunk
 
 export async function retrieveGuideChunks(
   match: GuideMatch,
-  locale: GuideLocale
+  locale: GuideLocale,
+  origin?: string
 ): Promise<RetrievedChunk[]> {
   const knowledge = retrieveKnowledgeChunks(match.query, locale, MAX_KNOWLEDGE);
   const keys = contextKeysForRetrieval(match);
-  const ctx = keys.length ? await loadGuideContext(match, locale, keys) : { failed: [] as GuideContextKey[] };
+  const ctx = keys.length ? await loadGuideContext(match, locale, keys, origin) : { failed: [] as GuideContextKey[] };
   const live = pickLiveChunks(contextToChunks(ctx, locale), match.query);
   return [...knowledge, ...live].slice(0, MAX_TOTAL);
 }

@@ -5,7 +5,8 @@ import { SikForbidden } from "@/components/sik/SikForbidden";
 import type { KejadianDampakRow, KejadianOperasiRow } from "@/lib/sik/db-tables";
 import { totalLahanHa } from "@/lib/sik/juklak";
 
-export default async function CetakKejadianPage({ params }: { params: { id: string } }) {
+export default async function CetakKejadianPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const { profile, roleModules } = await requireStaffPage();
   if (!canAccessModule(profile, "kejadian", roleModules)) return <SikForbidden />;
   const client = createServerClient();

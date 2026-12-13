@@ -15,10 +15,8 @@ import type { Json } from "@/lib/supabase/json";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(
-  _req: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function GET(_req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const auth = await requireOpsApi();
   if (!auth.ok) return auth.response;
 
@@ -51,10 +49,8 @@ export async function GET(
   });
 }
 
-export async function POST(
-  req: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function POST(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const originErr = rejectCrossOrigin(req);
   if (originErr) return originErr;
   const auth = await requireOpsApi();

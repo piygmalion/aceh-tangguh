@@ -4,11 +4,12 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { ReportPenangananForm } from "@/components/laporan/ReportPenangananForm";
 import { StaticPreviewCallout } from "@/components/preview/StaticPreviewCallout";
 
-export default async function LaporPenangananPage({
-  params,
-}: {
-  params: { locale: string };
-}) {
+export default async function LaporPenangananPage(
+  props: {
+    params: Promise<{ locale: string }>;
+  }
+) {
+  const params = await props.params;
   setRequestLocale(params.locale);
   return (
     <>
