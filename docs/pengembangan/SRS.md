@@ -581,7 +581,7 @@ Temuan bug hunt 1 Desember 2026 yang lain (kode A/B/C dan P1–P7 baru) dilacak 
 1. Kebijakan PDP dan retensi laporan/PII (KNF-KAM-7, §3.4).
 2. Paket backup Supabase: pastikan backup harian aktif untuk KNF-AND-7, dan putuskan apakah PITR diaktifkan.
 3. Pemantau uptime eksternal untuk KNF-AND-5 belum dipilih.
-4. Pratinjau Vercel memakai Supabase produksi (`NEXT_PUBLIC_SUPABASE_URL` disetel untuk Preview dan Production). Alur E2E yang menulis data butuh proyek Supabase non-produksi (#201).
+4. Pratinjau Vercel memakai Supabase produksi (`NEXT_PUBLIC_SUPABASE_URL` disetel untuk Preview dan Production). Alur E2E yang menulis data butuh proyek Supabase non-produksi (#201). Sejak Desember 2026 klien service role menolak bekerja di pratinjau yang menunjuk produksi (`isPreviewOnProductionSupabase`), jadi kirim laporan warga dan penulisan lain yang memakai service role gagal tertutup di pratinjau. Penulisan yang memakai sesi staf sendiri (klien ber-RLS, misalnya `createServiceClient() ?? auth.supabase` di rute SIK) tetap sampai ke produksi bila staf masuk di pratinjau. Penutup penuhnya tetap env Preview yang diarahkan ke proyek non-produksi.
 5. Selisih rencana dan kode: rencana U2 menyebut enam sparkline, sedangkan uji `fe-67-visual-2.test.ts` di `main` mengunci lima sparkline dan ubin Hilang kosong. Butuh keputusan UI/UX + Data sebelum KF-VIS-2 dikode.
 6. DATA-4 menunggu jawaban tertulis penyedia Tatonas.
 7. Kebutuhan G32 (AI Daily Brief): perlu naskah sebelum dikode.
