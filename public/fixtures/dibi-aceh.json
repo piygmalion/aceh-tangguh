@@ -8,7 +8,7 @@
     "dataset": "Dampak kejadian bencana",
     "year_from": 2008,
     "year_to": 2026,
-    "fetched_at": "2026-12-01T18:23:36.288Z",
+    "fetched_at": "2026-12-11T17:25:55.933Z",
     "filters": {
       "provinsi": [
         "Aceh"
@@ -30,30 +30,30 @@
     }
   },
   "totals": {
-    "kejadian": 2601,
+    "kejadian": 2607,
     "meninggal": 872,
     "hilang": 54,
-    "luka_sakit": 9937,
-    "menderita_mengungsi": 7716597,
-    "rumah_rusak_berat": 69638,
-    "rumah_rusak_sedang": 56004,
-    "rumah_rusak_ringan": 131251,
-    "rumah_terendam": 558790,
-    "estimasi_kerugian_rumah": 8385955
+    "luka_sakit": 9942,
+    "menderita_mengungsi": 7750750,
+    "rumah_rusak_berat": 69672,
+    "rumah_rusak_sedang": 56079,
+    "rumah_rusak_ringan": 131468,
+    "rumah_terendam": 560937,
+    "estimasi_kerugian_rumah": 8395647
   },
   "by_kategori": [
     {
       "kategori_bencana": "Banjir",
-      "kejadian": 1073,
+      "kejadian": 1078,
       "meninggal": 651,
       "hilang": 42,
-      "luka_sakit": 5743,
-      "menderita_mengungsi": 7490935,
-      "rumah_rusak_berat": 56001,
-      "rumah_rusak_sedang": 48060,
-      "rumah_rusak_ringan": 106675,
-      "rumah_terendam": 558749,
-      "estimasi_kerugian_rumah": 6960734
+      "luka_sakit": 5748,
+      "menderita_mengungsi": 7522662,
+      "rumah_rusak_berat": 56034,
+      "rumah_rusak_sedang": 48135,
+      "rumah_rusak_ringan": 106892,
+      "rumah_terendam": 559966,
+      "estimasi_kerugian_rumah": 6969436
     },
     {
       "kategori_bencana": "Kebakaran hutan dan lahan",
@@ -83,16 +83,16 @@
     },
     {
       "kategori_bencana": "Longsor",
-      "kejadian": 119,
+      "kejadian": 120,
       "meninggal": 45,
       "hilang": 5,
       "luka_sakit": 57,
-      "menderita_mengungsi": 17324,
-      "rumah_rusak_berat": 167,
+      "menderita_mengungsi": 19750,
+      "rumah_rusak_berat": 168,
       "rumah_rusak_sedang": 75,
       "rumah_rusak_ringan": 392,
-      "rumah_terendam": 0,
-      "estimasi_kerugian_rumah": 18150
+      "rumah_terendam": 930,
+      "estimasi_kerugian_rumah": 19140
     },
     {
       "kategori_bencana": "Kekeringan",
@@ -163,16 +163,29 @@
     },
     {
       "kabupaten": "Aceh Selatan",
-      "kejadian": 203,
+      "kejadian": 204,
       "meninggal": 13,
       "hilang": 6,
       "luka_sakit": 205,
-      "menderita_mengungsi": 249911,
+      "menderita_mengungsi": 250057,
       "rumah_rusak_berat": 238,
       "rumah_rusak_sedang": 251,
       "rumah_rusak_ringan": 970,
-      "rumah_terendam": 33061,
-      "estimasi_kerugian_rumah": 69421
+      "rumah_terendam": 33082,
+      "estimasi_kerugian_rumah": 69442
+    },
+    {
+      "kabupaten": "Aceh Tengah",
+      "kejadian": 180,
+      "meninggal": 71,
+      "hilang": 4,
+      "luka_sakit": 2506,
+      "menderita_mengungsi": 354239,
+      "rumah_rusak_berat": 8142,
+      "rumah_rusak_sedang": 3006,
+      "rumah_rusak_ringan": 8718,
+      "rumah_terendam": 1655,
+      "estimasi_kerugian_rumah": 711125
     },
     {
       "kabupaten": "Aceh Barat",
@@ -188,43 +201,30 @@
       "estimasi_kerugian_rumah": 85613
     },
     {
-      "kabupaten": "Aceh Tengah",
-      "kejadian": 178,
-      "meninggal": 71,
-      "hilang": 4,
-      "luka_sakit": 2506,
-      "menderita_mengungsi": 351643,
-      "rumah_rusak_berat": 8141,
-      "rumah_rusak_sedang": 3006,
-      "rumah_rusak_ringan": 8718,
-      "rumah_terendam": 691,
-      "estimasi_kerugian_rumah": 710101
-    },
-    {
       "kabupaten": "Bener Meriah",
-      "kejadian": 152,
+      "kejadian": 153,
       "meninggal": 41,
       "hilang": 14,
-      "luka_sakit": 146,
-      "menderita_mengungsi": 228485,
-      "rumah_rusak_berat": 2603,
-      "rumah_rusak_sedang": 1578,
-      "rumah_rusak_ringan": 3444,
+      "luka_sakit": 151,
+      "menderita_mengungsi": 257280,
+      "rumah_rusak_berat": 2630,
+      "rumah_rusak_sedang": 1653,
+      "rumah_rusak_ringan": 3648,
       "rumah_terendam": 36,
-      "estimasi_kerugian_rumah": 255216
+      "estimasi_kerugian_rumah": 262146
     },
     {
       "kabupaten": "Aceh Utara",
-      "kejadian": 140,
+      "kejadian": 141,
       "meninggal": 258,
       "hilang": 6,
       "luka_sakit": 2031,
-      "menderita_mengungsi": 1443014,
+      "menderita_mengungsi": 1445288,
       "rumah_rusak_berat": 13820,
       "rumah_rusak_sedang": 25701,
       "rumah_rusak_ringan": 53385,
-      "rumah_terendam": 101513,
-      "estimasi_kerugian_rumah": 2502518
+      "rumah_terendam": 102655,
+      "estimasi_kerugian_rumah": 2503660
     },
     {
       "kabupaten": "Aceh Timur",
@@ -267,16 +267,16 @@
     },
     {
       "kabupaten": "Bireuen",
-      "kejadian": 107,
+      "kejadian": 108,
       "meninggal": 47,
       "hilang": 4,
       "luka_sakit": 281,
-      "menderita_mengungsi": 751620,
+      "menderita_mengungsi": 751860,
       "rumah_rusak_berat": 4322,
       "rumah_rusak_sedang": 308,
       "rumah_rusak_ringan": 6778,
-      "rumah_terendam": 9948,
-      "estimasi_kerugian_rumah": 380178
+      "rumah_terendam": 9978,
+      "estimasi_kerugian_rumah": 380208
     },
     {
       "kabupaten": "Nagan Raya",
@@ -297,7 +297,7 @@
       "meninggal": 16,
       "hilang": 2,
       "luka_sakit": 5,
-      "menderita_mengungsi": 397310,
+      "menderita_mengungsi": 397312,
       "rumah_rusak_berat": 314,
       "rumah_rusak_sedang": 422,
       "rumah_rusak_ringan": 1653,
@@ -306,7 +306,7 @@
     },
     {
       "kabupaten": "Aceh Barat Daya",
-      "kejadian": 91,
+      "kejadian": 90,
       "meninggal": 2,
       "hilang": 0,
       "luka_sakit": 9,
@@ -314,21 +314,21 @@
       "rumah_rusak_berat": 153,
       "rumah_rusak_sedang": 27,
       "rumah_rusak_ringan": 154,
-      "rumah_terendam": 11723,
-      "estimasi_kerugian_rumah": 24023
+      "rumah_terendam": 11713,
+      "estimasi_kerugian_rumah": 24013
     },
     {
       "kabupaten": "Gayo Lues",
-      "kejadian": 89,
+      "kejadian": 90,
       "meninggal": 20,
       "hilang": 0,
       "luka_sakit": 42,
-      "menderita_mengungsi": 152823,
-      "rumah_rusak_berat": 4367,
+      "menderita_mengungsi": 152923,
+      "rumah_rusak_berat": 4373,
       "rumah_rusak_sedang": 936,
-      "rumah_rusak_ringan": 1379,
+      "rumah_rusak_ringan": 1392,
       "rumah_terendam": 869,
-      "estimasi_kerugian_rumah": 311654
+      "estimasi_kerugian_rumah": 312209
     },
     {
       "kabupaten": "Pidie",
@@ -685,16 +685,16 @@
     },
     {
       "tahun": 2026,
-      "kejadian": 121,
+      "kejadian": 127,
       "meninggal": 6,
       "hilang": 0,
-      "luka_sakit": 17,
-      "menderita_mengungsi": 149463,
-      "rumah_rusak_berat": 95,
-      "rumah_rusak_sedang": 210,
-      "rumah_rusak_ringan": 1205,
-      "rumah_terendam": 27449,
-      "estimasi_kerugian_rumah": 57524
+      "luka_sakit": 22,
+      "menderita_mengungsi": 183616,
+      "rumah_rusak_berat": 129,
+      "rumah_rusak_sedang": 285,
+      "rumah_rusak_ringan": 1422,
+      "rumah_terendam": 29596,
+      "estimasi_kerugian_rumah": 67216
     }
   ]
 }

@@ -18,11 +18,11 @@ export async function isiDanKirimLaporan(page: Page, opsi: OpsiLaporan = {}) {
   await page.goto("/id/lapor/kejadian");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
-  // Langkah 1: lokasi.
-  if (opsi.koordinat) {
-    await page.locator("#gps-latitude").fill(String(opsi.koordinat.lat));
-    await page.locator("#gps-longitude").fill(String(opsi.koordinat.lon));
-  }
+  // Langkah 1: lokasi. Formulir tidak punya titik bawaan, jadi pelapor
+  // selalu mengisi koordinat sendiri (di sini lewat kolom manual).
+  const titik = opsi.koordinat ?? { lat: 5.55, lon: 95.32 };
+  await page.locator("#gps-latitude").fill(String(titik.lat));
+  await page.locator("#gps-longitude").fill(String(titik.lon));
   const kab = page.locator("#gps-kabupaten");
   await expect(kab.locator("option").nth(1)).toBeAttached();
   if (opsi.namaKab) {

@@ -26,7 +26,7 @@ describe("jadwal cron yang di-commit", () => {
     const route = read("src/app/api/cron/overlay-live/route.ts");
     assert.match(client, /AbortSignal\.timeout\(20_000\)/);
     assert.match(route, /maxDuration = 60/);
-    assert.match(route, /revalidateTag\("peringatan-tatonas"\)/);
+    assert.match(route, /revalidateTag\("peringatan-tatonas", \{ expire: 0 \}\)/);
   });
 });
 

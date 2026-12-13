@@ -7,18 +7,22 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field
 import { Spinner } from "@/components/ui/spinner";
 import { FormFieldRenderer } from "@/components/laporan/FormFieldRenderer";
 import { GpsCapture, type LokasiValue } from "@/components/laporan/GpsCapture";
+import { RingkasanLokasi } from "@/components/laporan/RingkasanLokasi";
 import { ReporterFields, type ReporterValue } from "@/components/laporan/ReporterFields";
 import { getPenangananFields } from "@/lib/laporan/definitions";
 import { pesanGalatApi } from "@/lib/laporan/api-error";
+import { periksaLokasi, type MasalahLokasi } from "@/lib/laporan/gps-lokasi";
 import { fetchPublicApi } from "@/lib/preview/public-api";
 
 export function ReportPenangananForm() {
   const t = useTranslations("laporPenanganan");
+  const tForm = useTranslations("laporForm");
   const fields = getPenangananFields();
   const [step, setStep] = useState(0);
+  // Tanpa titik bawaan; pelapor harus menandai lokasi sendiri.
   const [lokasi, setLokasi] = useState<LokasiValue>({
-    latitude: 5.5483,
-    longitude: 95.3238,
+    latitude: null,
+    longitude: null,
     kabupaten_kota: "",
     kecamatan: "",
     desa: "",
@@ -34,6 +38,25 @@ export function ReportPenangananForm() {
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
+  const [galatLokasi, setGalatLokasi] = useState<MasalahLokasi | null>(null);
+
+  function keLangkah(tujuan: number) {
+    const masalah = periksaLokasi(lokasi);
+    if (tujuan > 0 && masalah) {
+      setGalatLokasi(masalah);
+      setStep(0);
+      return false;
+    }
+    setGalatLokasi(null);
+    setStep(tujuan);
+    return true;
+  }
+
+  function teksGalatLokasi(masalah: MasalahLokasi): string {
+    if (masalah === "luar_aceh") return tForm("gpsOutsideAceh");
+    if (masalah === "kabupaten_kosong") return tForm("kabupatenBelumDipilih");
+    return tForm("lokasiBelumDipilih");
+  }
 
   function fieldValue(key: string) {
     return jawaban[key];
@@ -41,6 +64,7 @@ export function ReportPenangananForm() {
 
   async function submit() {
     setStatus(null);
+    if (!keLangkah(2)) return;
     if (!pelapor.telepon && !pelapor.email) {
       setStatus(t("needContact"));
       return;
@@ -101,9 +125,16 @@ export function ReportPenangananForm() {
 
       {step === 0 && (
         <FieldGroup className="gap-4">
-          <GpsCapture value={lokasi} onChange={setLokasi} />
+          <GpsCapture
+            value={lokasi}
+            onChange={(next) => {
+              setLokasi(next);
+              setGalatLokasi(null);
+            }}
+          />
           <ReporterFields value={pelapor} onChange={setPelapor} />
-          <Button type="button" onClick={() => setStep(1)} className="w-full">{t("next")}</Button>
+          {galatLokasi ? <FieldError>{teksGalatLokasi(galatLokasi)}</FieldError> : null}
+          <Button type="button" onClick={() => keLangkah(1)} className="w-full">{t("next")}</Button>
         </FieldGroup>
       )}
 
@@ -117,13 +148,14 @@ export function ReportPenangananForm() {
           />
           <div className="flex gap-2">
             <Button type="button" variant="outline" onClick={() => setStep(0)}>{t("back")}</Button>
-            <Button type="button" onClick={() => setStep(2)} className="flex-1">{t("next")}</Button>
+            <Button type="button" onClick={() => keLangkah(2)} className="flex-1">{t("next")}</Button>
           </div>
         </FieldGroup>
       )}
 
       {step === 2 && (
         <FieldGroup className="gap-4">
+          <RingkasanLokasi lokasi={lokasi} onUbah={() => keLangkah(0)} />
           <FormFieldRenderer
             fields={fields.filter((f) => ["foto", "video", "addendum"].includes(f.field_key))}
             values={jawaban}

@@ -31,15 +31,15 @@ npm run test:db       # uji RLS dan RPC, butuh Postgres lokal (lihat supabase/RE
 npm run test:e2e      # uji Playwright + axe di e2e/, butuh build
 ```
 
-CI menjalankan lint, typecheck, `test:cakupan`, build, uji RLS, dan uji E2E di setiap pull request. Uji E2E belum memblokir merge.
+CI menjalankan lint, typecheck, `test:cakupan`, build, uji RLS, dan uji E2E di setiap pull request. Semua job itu harus hijau sebelum merge.
 
 ## Cara kerjanya
 
-Aplikasinya Next.js 14 (App Router) yang di-deploy ke Vercel, region Singapura. Setiap halaman berada di bawah prefiks bahasa, `/id/...` atau `/en/...`. Teks antarmuka ada di `messages/id.json` dan `messages/en.json`, dan nama path per bahasa diatur di `src/i18n/routing.ts`.
+Aplikasinya Next.js 16 (App Router) yang di-deploy ke Vercel, region Singapura. Setiap halaman berada di bawah prefiks bahasa, `/id/...` atau `/en/...`. Teks antarmuka ada di `messages/id.json` dan `messages/en.json`, dan nama path per bahasa diatur di `src/i18n/routing.ts`.
 
 Data kejadian, laporan warga, dan publikasi disimpan di Supabase. Geometri tidak disimpan di database: batas wilayah dan titik ada sebagai GeoJSON di `public/fixtures`, sedangkan peta dasar dan lapisan besar berupa berkas PMTiles di `public/tiles`. Peta digambar dengan MapLibre.
 
-Data dari luar diperbarui secara berkala. Lapisan peringatan langsung, cache cuaca, Daily Brief, dan pembersihan media laporan dijadwalkan `pg_cron` di Supabase, dengan GitHub Actions sebagai cadangan. DIBI, SiPongi, dan ubin peta diperbarui GitHub Actions, lihat `.github/workflows/`. Vercel sendiri tidak menjalankan cron. Jadwal lengkapnya ada di [`docs/vercel.md`](docs/vercel.md) bagian 4.
+Data dari luar diperbarui secara berkala. Lapisan peringatan langsung, cache cuaca, Daily Brief, dan pembersihan media laporan dijadwalkan `pg_cron` di Supabase, dengan GitHub Actions sebagai cadangan. DIBI, SiPongi, dan ubin peta diperbarui GitHub Actions, lihat `.github/workflows/`. Vercel sendiri tidak menjalankan cron. Workflow `pantau-kesegaran.yml` memeriksa tiap 30 menit apakah data itu masih segar menurut ambang SRS KNF-KIN-8; run yang merah berarti ada sumber basi. Jadwal lengkapnya ada di [`docs/vercel.md`](docs/vercel.md) bagian 4.
 
 ## Isi repositori
 

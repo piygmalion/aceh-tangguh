@@ -17,7 +17,7 @@ export function navInteractiveClass({
   active?: boolean;
   open?: boolean;
   shape?: "pill" | "row";
-  /** White type on the red header. Dropdown rows stay on the default surface. */
+  /** White type on the green header. Dropdown rows stay on the default surface. */
   surface?: "default" | "brand";
 } = {}) {
   const marked = active || open;
@@ -29,7 +29,7 @@ export function navInteractiveClass({
     return cn(
       base,
       marked
-        ? "bg-[var(--accent)] font-medium text-[var(--accent-fg)]"
+        ? "bg-[var(--aksi)] font-medium text-[var(--aksi-fg)]"
         : "text-[var(--primary-fg)] hover:bg-white/15",
     );
   }
