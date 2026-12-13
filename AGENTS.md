@@ -35,7 +35,7 @@ Entri katalog `id: "sik-aceh"` di `src/lib/data-sources.ts` ditampilkan "Data Ke
 - Supabase proyek `whojoxrbcdyotrpolgav`. Geometri ada di `public/fixtures` dan `public/tiles`, bukan PostGIS.
 - Node 22 (`.nvmrc`, `engines` di `package.json`, CI). `vercel.json`: `npm ci`, `npm run build`, region `sin1`.
 - CI kualitas: `.github/workflows/ci.yml` pada push `main` dan pull request menjalankan `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`.
-- Pratinjau publik adalah Vercel, bukan GitHub Pages. Jangan menyetel `STATIC_EXPORT`, `GITHUB_PAGES`, atau `NEXT_PUBLIC_BASE_PATH` di Vercel. `bun.lock` ada; CI dan Vercel memakai npm.
+- Pratinjau publik adalah Vercel, bukan GitHub Pages. Jangan menyetel `STATIC_EXPORT`, `GITHUB_PAGES`, atau `NEXT_PUBLIC_BASE_PATH` di Vercel. CI dan Vercel memakai npm (`package-lock.json`); tidak ada lockfile bun.
 
 ## Tata letak
 

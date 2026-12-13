@@ -1,6 +1,6 @@
 import { createServiceClient, type TypedSupabaseClient } from "@/lib/supabase/server";
 import { isProductionPiiConfigured } from "@/lib/laporan/crypto";
-import { supabaseUrl } from "@/lib/supabase/public-env";
+import { isPreviewOnProductionSupabase, supabaseUrl } from "@/lib/supabase/public-env";
 
 export class LaporanConfigError extends Error {
   constructor(message: string) {
@@ -35,6 +35,12 @@ export function requireLaporanWriter(): LaporanWriter {
       throw new LaporanConfigError("PII encryption is not configured");
     }
     return { kind: "supabase", client };
+  }
+
+  if (isPreviewOnProductionSupabase()) {
+    throw new LaporanConfigError(
+      "Pratinjau Vercel menunjuk Supabase produksi: kirim laporan dimatikan di pratinjau"
+    );
   }
 
   if (supabaseUrl()) {

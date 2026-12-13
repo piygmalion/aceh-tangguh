@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 # POSTs POST /api/cron/daily-brief.
-# Skip-if-unset (same pattern as laporan-wa.yml):
+# Skip-if-unset (same pattern as weather-refresh.yml):
 # - job is skipped when vars.DAILY_BRIEF_URL is empty
 # - if DAILY_BRIEF_CRON_SECRET is empty, echo a skip message and exit 0
 
