@@ -78,7 +78,7 @@ Di luar lingkup:
 
 ### 2.1 Perspektif produk
 
-SIK Aceh adalah aplikasi Next.js 14 (App Router) yang berjalan di Vercel region `sin1`. Basis data, autentikasi, dan penyimpanan memakai Supabase (proyek `whojoxrbcdyotrpolgav`). Geometri disimpan sebagai berkas di `public/fixtures` dan `public/tiles` (PMTiles), bukan PostGIS.
+SIK Aceh adalah aplikasi Next.js 16 (App Router) yang berjalan di Vercel region `sin1`. Basis data, autentikasi, dan penyimpanan memakai Supabase (proyek `whojoxrbcdyotrpolgav`). Geometri disimpan sebagai berkas di `public/fixtures` dan `public/tiles` (PMTiles), bukan PostGIS.
 
 Penjadwalan:
 
@@ -122,7 +122,7 @@ Browser: MapLibre + PMTiles, TanStack Query (L3)
 ### 2.3 Lingkungan operasi
 
 - Peramban modern desktop dan seluler. Lebar acuan 390 px dan 1440 px (jurnal FE-72 sampai FE-75).
-- Node 22 (dipin di `.nvmrc`, `engines`, dan CI), Next.js 14.2.35, React 18, TypeScript 5.
+- Node 22 (dipin di `.nvmrc`, `engines`, dan CI), Next.js 16.5, React 19, next-intl 4, TypeScript 5.
 - Vercel (`npm ci`, `npm run build`), Supabase (Postgres 17 di CI uji RLS), GitHub Actions, dan Playwright (Chromium) untuk uji E2E.
 - Upstash Redis untuk rate limit terdistribusi, dipasang lewat Vercel Marketplace (`KV_REST_API_URL`/`KV_REST_API_TOKEN`; nama manual `UPSTASH_REDIS_REST_*` juga diterima). Tanpa Upstash, rate limit memakai penghitung Postgres `public.rate_limit_hit`, lalu memori per instance sebagai jalan terakhir.
 
@@ -426,7 +426,7 @@ Matriks modul bawaan (`defaultModuleAllowed`; `super_admin` mendapat semua modul
 | KNF-GUN-4 | Seluruh halaman publik dan konsol staf memenuhi **WCAG 2.1 Level AA**. Kriteria 2.2 AA yang relevan ikut dipenuhi: ukuran target minimum 24×24 px (chip status sudah 44 px), fokus tidak tertutup, dan bantuan konsisten. | Ditetapkan |
 | KNF-GUN-5 | Peta interaktif tidak menjadi satu-satunya jalur informasi. Setiap informasi peta punya padanan teks atau tabel: daftar kejadian, kartu PD, dan tabel `sr-only` pada grafik. | Ditetapkan |
 | KNF-GUN-6 | Gerak dan animasi menghormati `prefers-reduced-motion`. Kontras teks ≥ 4,5:1, teks besar dan elemen status ≥ 3:1, pada tema terang dan gelap. | Ditetapkan |
-| KNF-GUN-7 | Verifikasi aksesibilitas: axe-core di uji Playwright tanpa pelanggaran `serious` atau `critical`; uji papan ketik dan pembaca layar (NVDA di desktop, TalkBack di Android) pada setiap rilis visual besar. | Sebagian: axe berjalan di CI untuk 7 halaman × tema terang/gelap (`e2e/06-aksesibilitas.spec.ts`, #201), belum memblokir merge; uji pembaca layar manual belum terjadwal |
+| KNF-GUN-7 | Verifikasi aksesibilitas: axe-core di uji Playwright tanpa pelanggaran `serious` atau `critical`; uji papan ketik dan pembaca layar (NVDA di desktop, TalkBack di Android) pada setiap rilis visual besar. | Sebagian: axe berjalan di CI untuk 7 halaman × tema terang/gelap (`e2e/06-aksesibilitas.spec.ts`, #201), wajib hijau sebelum merge sejak Desember 2026; uji pembaca layar manual belum terjadwal |
 
 #### 3.5.4 Pemeliharaan dan portabilitas (KNF-PEL)
 
@@ -438,7 +438,7 @@ Matriks modul bawaan (`defaultModuleAllowed`; `super_admin` mendapat semua modul
 | KNF-PEL-4 | Node 22 dipin di `.nvmrc`, `engines`, dan CI. | Ada (#154) |
 | KNF-PEL-5 | Cakupan baris `src/lib/**` minimal 85%; CI gagal di bawah batas itu. | Ada (`npm run test:cakupan`, #198) |
 | KNF-PEL-6 | Rute API diuji dengan Supabase palsu, dan parser sumber data eksternal diuji terhadap sampel kontrak. | Ada (#196, #197) |
-| KNF-PEL-7 | Uji E2E Playwright untuk lima alur kritis (lapor, cakupan staf kab, validasi laporan, peta publik, brief harian) berjalan di CI terhadap build lokal tanpa Supabase produksi. Job ini menjadi wajib setelah hijau tiga kali berturut-turut di `main`. | Sebagian (#201; belum memblokir) |
+| KNF-PEL-7 | Uji E2E Playwright untuk lima alur kritis (lapor, cakupan staf kab, validasi laporan, peta publik, brief harian) berjalan di CI terhadap build lokal tanpa Supabase produksi. Job ini menjadi wajib setelah hijau tiga kali berturut-turut di `main`. | Ada (#201; wajib sejak hijau tiga kali berturut-turut di `main`, Desember 2026) |
 
 ### 3.6 Kebutuhan lain
 
@@ -584,7 +584,7 @@ Temuan bug hunt 1 Desember 2026 yang lain (kode A/B/C dan P1–P7 baru) dilacak 
 1. Kebijakan PDP dan retensi laporan/PII (KNF-KAM-7, §3.4).
 2. Paket backup Supabase: pastikan backup harian aktif untuk KNF-AND-7, dan putuskan apakah PITR diaktifkan.
 3. Pemantau uptime eksternal untuk KNF-AND-5 belum dipilih.
-4. Pratinjau Vercel memakai Supabase produksi (`NEXT_PUBLIC_SUPABASE_URL` disetel untuk Preview dan Production). Alur E2E yang menulis data butuh proyek Supabase non-produksi (#201).
+4. Pratinjau Vercel memakai Supabase produksi (`NEXT_PUBLIC_SUPABASE_URL` disetel untuk Preview dan Production). Alur E2E yang menulis data butuh proyek Supabase non-produksi (#201). Sejak Desember 2026 klien service role menolak bekerja di pratinjau yang menunjuk produksi (`isPreviewOnProductionSupabase`), jadi kirim laporan warga dan penulisan lain yang memakai service role gagal tertutup di pratinjau. Penulisan yang memakai sesi staf sendiri (klien ber-RLS, misalnya `createServiceClient() ?? auth.supabase` di rute SIK) tetap sampai ke produksi bila staf masuk di pratinjau. Penutup penuhnya tetap env Preview yang diarahkan ke proyek non-produksi.
 5. Selisih rencana dan kode: rencana U2 menyebut enam sparkline, sedangkan uji `fe-67-visual-2.test.ts` di `main` mengunci lima sparkline dan ubin Hilang kosong. Butuh keputusan UI/UX + Data sebelum KF-VIS-2 dikode.
 6. DATA-4 menunggu jawaban tertulis penyedia Tatonas.
 7. Kebutuhan G32 (AI Daily Brief): perlu naskah sebelum dikode.

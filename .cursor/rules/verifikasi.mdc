@@ -12,7 +12,7 @@ Node 22. Pasang dengan `npm ci` (CI dan `vercel.json` memakai npm, bukan Bun).
 npm run dev          # http://localhost:3000/id
 npm run build        # scripts/run-next-build.mjs
 npm run start
-npm run lint         # next lint, eslint-config-next
+npm run lint         # eslint src, eslint-config-next (flat config)
 npm run typecheck    # tsc --noEmit
 npm test             # node --test lewat tsx
 ```

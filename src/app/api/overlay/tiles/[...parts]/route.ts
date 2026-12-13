@@ -15,10 +15,8 @@ const EMPTY_PNG = Buffer.from(
   "base64",
 );
 
-export async function GET(
-  _req: Request,
-  { params }: { params: { parts: string[] } },
-) {
+export async function GET(_req: Request, props: { params: Promise<{ parts: string[] }> }) {
+  const params = await props.params;
   const [key, zRaw, xRaw, yRaw] = params.parts ?? [];
   const z = Number(zRaw);
   const x = Number(xRaw);

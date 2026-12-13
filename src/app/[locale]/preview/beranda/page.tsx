@@ -13,11 +13,12 @@ export function generateStaticParams() {
 }
 
 /** The photographic beranda now lives on `/`. Keep this URL for old bookmarks. */
-export default function PratinjauBerandaPage({
-  params,
-}: {
-  params: { locale: string };
-}) {
+export default async function PratinjauBerandaPage(
+  props: {
+    params: Promise<{ locale: string }>;
+  }
+) {
+  const params = await props.params;
   setRequestLocale(params.locale);
   redirect({ href: "/", locale: params.locale });
 }
