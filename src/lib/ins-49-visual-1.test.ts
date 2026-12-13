@@ -34,7 +34,7 @@ describe("INS-49 visual-1 Kontur Pesisir", () => {
     assert.equal(/Archivo|@font-face|fonts\.googleapis/.test(css + layout), false);
   });
 
-  it("publishes surface tokens from the green-orange hex, including chart-surface", () => {
+  it("publishes surface tokens from the moss-and-burnt-orange hex, including chart-surface", () => {
     const css = read("src/app/globals.css");
     const darkAt = css.indexOf('html[data-theme="dark"]');
     const light = css.slice(0, darkAt);
@@ -42,14 +42,14 @@ describe("INS-49 visual-1 Kontur Pesisir", () => {
     assert.match(light, /--surface-paper:\s*#f4f5f0/);
     assert.match(light, /--surface-raised:\s*#ffffff/);
     assert.match(light, /--surface-ink:\s*#1a1a17/);
-    assert.match(light, /--surface-brand:\s*#1f4c15/);
+    assert.match(light, /--surface-brand:\s*#2b2e1d/);
     assert.match(light, /--chart-surface:\s*#ffffff/);
     assert.match(light, /--motif-opacity:\s*0\.07/);
-    assert.match(dark, /--surface-paper:\s*#0f130d/);
-    assert.match(dark, /--surface-raised:\s*#1a2017/);
+    assert.match(dark, /--surface-paper:\s*#13140d/);
+    assert.match(dark, /--surface-raised:\s*#1d1f15/);
     assert.match(dark, /--surface-ink:\s*#1a1a17/);
-    assert.match(dark, /--surface-brand:\s*#1f4c15/);
-    assert.match(dark, /--chart-surface:\s*#0f130d/);
+    assert.match(dark, /--surface-brand:\s*#2b2e1d/);
+    assert.match(dark, /--chart-surface:\s*#13140d/);
     assert.match(css, /--section-y-compact:\s*2\.5rem/);
     assert.match(css, /--section-y:\s*5rem/);
     assert.match(css, /--section-y-spacious:\s*7rem/);
@@ -72,7 +72,7 @@ describe("INS-49 visual-1 Kontur Pesisir", () => {
     assert.match(shell, /section-y-compact/);
     assert.match(shell, /section-y-spacious/);
     const lapor = read("src/components/beranda/LaporCta.tsx");
-    // Lapor is the one orange band: action, with ink text (6,6:1).
+    // Lapor is the one orange band: action, with white text (7,2:1).
     assert.match(lapor, /bg-\[var\(--aksi\)\] text-\[var\(--aksi-fg\)\]/);
     assert.doesNotMatch(lapor, /sticky|fixed/);
   });

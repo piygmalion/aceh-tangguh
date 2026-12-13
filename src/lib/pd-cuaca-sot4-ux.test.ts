@@ -72,7 +72,7 @@ describe("FE-35 PD/cuaca SoT-4 UX", () => {
 
     assert.match(dialog, /from ["']@\/components\/ui\/button["']/);
     assert.match(dialog, /variant="accent"/);
-    // Ink text comes from the accent variant; an --accent-fg override is white.
+    // Text colour comes from the accent variant (--aksi-fg); --accent-fg flips per theme.
     assert.doesNotMatch(dialog, /text-\[var\(--accent-fg\)\]/);
     assert.match(dialog, /DialogTrigger/);
     assert.match(dialog, /TYPE_FLOOR_CLASS/);

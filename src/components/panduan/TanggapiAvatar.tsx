@@ -13,9 +13,9 @@ const BOX: Record<TanggapiAvatarSize, string> = {
  * A character keeps its skin tone and clothes in both themes.
  */
 const C = {
-  field: "#ff7722", // --oranye, action orange backdrop
-  rim: "#c7460c",
-  shade: "#8a3209",
+  field: "#993808", // --oranye-bakar, action orange backdrop
+  rim: "#7a2d06", // --oranye-bakar-tua
+  shade: "#4d1c03",
   skin: "#e0a272",
   skinShade: "#c7865a",
   ink: "#24150f", // hair, brows, eyes, outlines

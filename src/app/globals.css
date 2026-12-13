@@ -2,8 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Aceh Tangguh — chrome hijau dan oranye (menggantikan merah Peudeung v2).
-   Hijau hutan = identitas dan navigasi, oranye = aksi (lapor, tombol aksi,
+/* Aceh Tangguh — chrome hijau lumut dan oranye bakar (menggantikan merah Peudeung v2).
+   Hijau lumut = identitas dan navigasi, oranye = aksi (lapor, tombol aksi,
    penanda aktif). Merah tetap hanya untuk bahaya dan status Awas.
    HEX for the shell lives here. Hybrid status aliases --map-status-*.
    Green / yellow / orange on that scale are a PVMBG colour approach, not
@@ -20,20 +20,22 @@ html[data-theme="light"] {
   --putih-bidang: #f4f5f0;
   --putih-garis: #e0e0d9;
   --hitam: #1a1a17;
-  --hitam-bidang: #0f130d;
-  --hitam-angkat: #1a2017;
+  --hitam-bidang: #13140d;
+  --hitam-angkat: #1d1f15;
   --hitam-lembut: #52524b;
   --hitam-sedang: #8a8a8a;
-  /* Hijau hutan = identitas (Aceh). Oranye = aksi (oranye BNPB).
+  /* Hijau lumut = identitas (Aceh). Oranye bakar = aksi.
      Merah hanya untuk bahaya dan status Awas, bukan warna merek. */
-  --hijau-hutan: #1f4c15;
-  --hijau-tua: #143310;
-  --hijau-daun: #2c611c;
-  --hijau-embun: #dce8d2;
-  --oranye: #ff7722;
-  --oranye-terang: #ff8f42;
-  --oranye-bakar: #b23f0b;
-  --oranye-embun: #fbe3d3;
+  --hijau-lumut: #2b2e1d;
+  --hijau-lumut-tua: #1e2014;
+  --hijau-lumut-muda: #3c4029;
+  --hijau-embun: #e4e5da;
+  --oranye-bakar: #993808;
+  --oranye-bakar-muda: #b4450f;
+  --oranye-bakar-tua: #7a2d06;
+  --oranye-terang: #e8925c;
+  --oranye-embun: #f3e0d3;
+  --taupe: #d7c6b7;
   --merah-peudeung: #c8102e;
   --merah-tautan: #8e1224;
   --merah-dalam: #5c0c18;
@@ -51,7 +53,7 @@ html[data-theme="light"] {
   --muted: #e6e8e0;
   --secondary: #e6e8e0;
   --accent-soft: #e6e8e0;
-  --accent-dim: #dce8d2;
+  --accent-dim: #e4e5da;
   --info-dim: #e6e8e0;
   --text: #1a1a17;
   --foreground: var(--text);
@@ -66,44 +68,44 @@ html[data-theme="light"] {
   --sidebar-border: #e0e0d9;
   --glass-border: #e0e0d9;
   --input: #6b7064;
-  --primary: #1f4c15;
-  --sidebar-primary: #1f4c15;
+  --primary: #2b2e1d;
+  --sidebar-primary: #2b2e1d;
   --primary-fg: #ffffff;
   --primary-foreground: var(--primary-fg);
   --sidebar-primary-foreground: #ffffff;
-  --primary-hover: #2c611c;
-  --primary-pressed: #143310;
-  --primary-dim: #dce8d2;
-  --sidebar-accent: #dce8d2;
+  --primary-hover: #3c4029;
+  --primary-pressed: #1e2014;
+  --primary-dim: #e4e5da;
+  --sidebar-accent: #e4e5da;
   --sidebar-accent-foreground: #1a1a17;
-  --accent: #143310;
+  --accent: #2b2e1d;
   --accent-fg: #ffffff;
   --accent-foreground: #ffffff;
-  --accent-hover: #2c611c;
-  --accent-pressed: #0d240a;
-  /* Aksi: oranye isi dengan teks tinta (6,6:1). Oranye sebagai teks di
-     permukaan terang pakai --aksi-teks (#b23f0b, 5,3:1 di kertas). */
-  --aksi: #ff7722;
-  --aksi-fg: #1a1a17;
-  --aksi-hover: #ff8f42;
-  --aksi-pressed: #e5641a;
-  --aksi-teks: #b23f0b;
+  --accent-hover: #3c4029;
+  --accent-pressed: #1e2014;
+  /* Aksi: oranye bakar. Teks putih di atasnya 7,2:1, dan sebagai teks
+     di kertas 6,6:1, jadi satu hex untuk isi dan teks. */
+  --aksi: #993808;
+  --aksi-fg: #ffffff;
+  --aksi-hover: #b4450f;
+  --aksi-pressed: #7a2d06;
+  --aksi-teks: #993808;
   /* Burnt orange for text, icons, and borders on a white or light surface
-     (5,8:1 on white). Not overridden in dark: --ink flips to white. */
-  --accent-on-light: #b23f0b;
+     (7,2:1 on white). Not overridden in dark: --ink flips to white. */
+  --accent-on-light: #993808;
   /* Kicker on an --ink card. Light theme ink is #1a1a17, so this is the
-     light orange #ff8f42 (7,7:1). */
-  --accent-on-ink: #ff8f42;
-  --ring: #b23f0b;
-  --sidebar-ring: #b23f0b;
+     light orange #e8925c (7,2:1). */
+  --accent-on-ink: #e8925c;
+  --ring: #993808;
+  --sidebar-ring: #993808;
   --destructive: #8e1224;
   --destructive-foreground: #ffffff;
   --danger: #c8102e;
   --danger-dim: #f4d6db;
-  --warn: #b23f0b;
-  --warn-dim: #fbe3d3;
+  --warn: #993808;
+  --warn-dim: #f3e0d3;
   --info: #1a1a17;
-  --link: #1f4c15;
+  --link: #2b2e1d;
 
   /* Hybrid status. Same hex in light and dark. Not the retired red ladder. */
   --map-status-aman: #10b981;
@@ -124,7 +126,7 @@ html[data-theme="light"] {
   --map-keyline: #111111;
 
   --chart-1: #1a1a17;
-  --chart-2: #1f4c15;
+  --chart-2: #993808;
   --chart-3: #1a1a17;
   --chart-4: #52524b;
   --chart-5: #e0e0d9;
@@ -134,27 +136,27 @@ html[data-theme="light"] {
   --surface-paper: #f4f5f0;
   --surface-raised: #ffffff;
   --surface-ink: #1a1a17;
-  --surface-brand: #1f4c15;
+  --surface-brand: #2b2e1d;
   /* Contour ink at 7% (within 6–8%). Decorative only. */
   --motif-opacity: 0.07;
-  --chart-bar: #1f4c15;
+  --chart-bar: #993808;
   --chart-bar-neutral: #111111;
 
   --hero-fg: #ffffff;
   --hero-muted: #ffffff;
   --glass-bg: rgba(255, 255, 255, 0.94);
-  --eyebrow: #b23f0b;
-  --topbar-bg: #143310;
+  --eyebrow: #993808;
+  --topbar-bg: #1e2014;
   --topbar-fg: #ffffff;
-  --topbar-dim: #c6d4bc;
-  --band-bg: #1f4c15;
+  --topbar-dim: #d7c6b7;
+  --band-bg: #2b2e1d;
   --band-fg: #ffffff;
-  /* 85% white on #1f4c15 stays above 7:1. */
+  /* 85% white on #2b2e1d stays above 9:1. */
   --band-dim: rgba(255, 255, 255, 0.85);
-  --band-rule: #143310;
+  --band-rule: #1e2014;
 
-  --shadow: 0 8px 24px rgb(20 51 16 / 10%);
-  --shadow-elevated: 0 12px 40px rgb(20 51 16 / 14%);
+  --shadow: 0 8px 24px rgb(30 32 20 / 10%);
+  --shadow-elevated: 0 12px 40px rgb(30 32 20 / 14%);
 
   /* One release, then remove. Chrome aliases only — not data constants. */
   --forest: var(--primary);
@@ -199,20 +201,20 @@ html[data-theme="dark"],
 .dark {
   color-scheme: dark;
 
-  --bg: #0f130d;
-  --background: #0f130d;
-  --paper: #0f130d;
-  --bg-raised: #1a2017;
-  --card: #1a2017;
-  --popover: #1a2017;
-  --sidebar: #1a2017;
-  --map-chrome: #1a2017;
-  --bg-muted: #283024;
-  --muted: #283024;
-  --secondary: #283024;
-  --accent-soft: #283024;
-  --accent-dim: #1f3317;
-  --info-dim: #283024;
+  --bg: #13140d;
+  --background: #13140d;
+  --paper: #13140d;
+  --bg-raised: #1d1f15;
+  --card: #1d1f15;
+  --popover: #1d1f15;
+  --sidebar: #1d1f15;
+  --map-chrome: #1d1f15;
+  --bg-muted: #2e3222;
+  --muted: #2e3222;
+  --secondary: #2e3222;
+  --accent-soft: #2e3222;
+  --accent-dim: #2e3222;
+  --info-dim: #2e3222;
   --text: #ffffff;
   --foreground: #ffffff;
   --ink: #ffffff;
@@ -220,65 +222,65 @@ html[data-theme="dark"],
   --popover-foreground: #ffffff;
   --secondary-foreground: #ffffff;
   --sidebar-foreground: #ffffff;
-  --text-dim: #c6ccbf;
-  --muted-foreground: #c6ccbf;
-  --border: #283024;
-  --sidebar-border: #283024;
-  --glass-border: #283024;
-  --input: #8a9184;
-  --primary-dim: #1f3317;
-  --sidebar-accent: #1f3317;
+  --text-dim: #cfd0c2;
+  --muted-foreground: #cfd0c2;
+  --border: #2e3222;
+  --sidebar-border: #2e3222;
+  --glass-border: #2e3222;
+  --input: #8c9078;
+  --primary-dim: #2e3222;
+  --sidebar-accent: #2e3222;
   --sidebar-accent-foreground: #ffffff;
-  --accent: #a8d18a;
-  --accent-fg: #0f130d;
-  --accent-foreground: #0f130d;
-  --accent-hover: #c2e0aa;
-  --accent-pressed: #8fbf6a;
-  /* --accent-on-light stays #b23f0b from :root. Do not flip it here.
+  --accent: #c8cdb0;
+  --accent-fg: #1d1f15;
+  --accent-foreground: #1d1f15;
+  --accent-hover: #dadfc4;
+  --accent-pressed: #b9bf9c;
+  /* --accent-on-light stays #993808 from :root. Do not flip it here.
      Ink is white in this theme, so the kicker on that card uses burnt orange. */
   --accent-on-ink: var(--accent-on-light);
-  --ring: #ff8f42;
-  --sidebar-ring: #ff8f42;
-  --aksi-teks: #ff8f42;
-  /* Header and buttons: #2f6a20 lifts green off the dark page (white text 6,6:1). */
-  --primary: #2f6a20;
-  --sidebar-primary: #2f6a20;
-  --primary-hover: #3e7a2a;
-  --primary-pressed: #24561a;
+  --ring: #e8925c;
+  --sidebar-ring: #e8925c;
+  --aksi-teks: #e8925c;
+  /* Header and buttons: #4a5032 lifts olive off the dark page (white text 8,5:1). */
+  --primary: #4a5032;
+  --sidebar-primary: #4a5032;
+  --primary-hover: #5a6140;
+  --primary-pressed: #3c4029;
   --destructive: #f4d6db;
   --destructive-foreground: #0a0a0a;
   --danger-dim: #3a0610;
   --status-awas-bar: #ffffff;
   --status-waspada-bg: #3a0610;
-  --warn: #ffb27a;
+  --warn: #f0b48c;
   --warn-dim: #3a1f0e;
   --info: #ffffff;
-  --link: #a8d18a;
+  --link: #c8cdb0;
 
   --chart-1: #ffffff;
   --chart-3: #ffffff;
-  --chart-4: #c6ccbf;
-  --chart-5: #283024;
-  --chart-surface: #0f130d;
-  --chart-grid: #283024;
-  --surface-paper: #0f130d;
-  --surface-raised: #1a2017;
+  --chart-4: #cfd0c2;
+  --chart-5: #2e3222;
+  --chart-surface: #13140d;
+  --chart-grid: #2e3222;
+  --surface-paper: #13140d;
+  --surface-raised: #1d1f15;
   --surface-ink: #1a1a17;
-  --surface-brand: #1f4c15;
-  /* Light leaf green on --bg-raised (#1a2017) is about 9.5:1. */
-  --chart-bar: #a8d18a;
-  /* #d4d4d4 on #1a2017 is above 11:1. */
+  --surface-brand: #2b2e1d;
+  /* Light orange on --bg-raised (#1d1f15) is about 6,9:1. */
+  --chart-bar: #e8925c;
+  /* #d4d4d4 on #1d1f15 is above 11:1. */
   --chart-bar-neutral: #d4d4d4;
 
-  --glass-bg: rgba(26, 32, 23, 0.94);
-  --eyebrow: #ff8f42;
-  --topbar-bg: #0d240a;
-  --band-bg: #1f4c15;
+  --glass-bg: rgba(29, 31, 21, 0.94);
+  --eyebrow: #e8925c;
+  --topbar-bg: #0e0f09;
+  --band-bg: #2b2e1d;
 
   --shadow: 0 8px 30px rgb(0 0 0 / 45%);
   --shadow-elevated: 0 16px 48px rgb(0 0 0 / 55%);
 
-  --section-rule: #283024;
+  --section-rule: #2e3222;
 }
 
 *,
@@ -652,8 +654,8 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
-/* Header sits on green #1f4c15. The light-theme ring token is burnt orange
-   (about 1.9:1 there). Keep the 2px ring and 2px offset, painted white. */
+/* Header sits on moss green #2b2e1d. The light-theme ring token is burnt
+   orange (about 1.9:1 there). Keep the 2px ring and 2px offset, painted white. */
 [data-sitenav] :focus-visible {
   outline: 2px solid #ffffff;
   outline-offset: 2px;
@@ -1153,7 +1155,7 @@ html[data-theme="dark"],
   );
 }
 
-/* Dark theme: links use light leaf green (--link) and stay underlined. */
+/* Dark theme: links use light sage (--link) and stay underlined. */
 html[data-theme="dark"] a,
 html[data-theme="dark"] .text-primary,
 html[data-theme="dark"] .text-\[var\(--primary\)\] {

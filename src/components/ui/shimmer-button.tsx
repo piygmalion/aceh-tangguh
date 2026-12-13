@@ -29,8 +29,8 @@ export const ShimmerButton = React.forwardRef<
     },
     ref
   ) => {
-    // Each token fill brings its own text colour. Orange needs ink text:
-    // white on #ff7722 is only 2.65:1.
+    // Each token fill brings its own text colour. Burnt orange carries
+    // white text (7.2:1) through --aksi-fg.
     const fgClass =
       background === "var(--orange)" || background === "var(--aksi)"
         ? "text-[var(--aksi-fg)]"

@@ -20,7 +20,7 @@ describe("FE-66 visual-1", () => {
     assert.match(css, /--section-y-spacious:\s*4\.5rem/);
     assert.match(css, /@media \(max-width: 639px\) \{\s*:root,\s*html\[data-theme="light"\]/);
     assert.match(css, /--section-rule:\s*#e0e0d9/);
-    assert.match(css, /--section-rule:\s*#283024/);
+    assert.match(css, /--section-rule:\s*#2e3222/);
     assert.match(css, /html\[data-theme="dark"\] \[data-ink-field\]/);
     const tailwind = read("tailwind.config.ts");
     assert.match(tailwind, /display:\s*"var\(--type-display\)"/);

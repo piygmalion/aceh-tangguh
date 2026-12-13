@@ -48,8 +48,8 @@ describe("Hijau-oranye chrome locks (struktur Peudeung v2)", () => {
     assert.match(css, /--burnt:\s*var\(--destructive\)/);
     assert.match(css, /--teal:\s*var\(--text\)/);
     assert.match(css, /--paper-warm:\s*var\(--bg\)/);
-    assert.match(css, /--input:\s*#8a9184/);
-    assert.match(css, /--chart-surface:\s*#0f130d/);
+    assert.match(css, /--input:\s*#8c9078/);
+    assert.match(css, /--chart-surface:\s*#13140d/);
     assert.match(css, /stroke-dasharray:\s*7 6/);
   });
 

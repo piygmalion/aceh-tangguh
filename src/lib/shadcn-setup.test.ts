@@ -38,8 +38,8 @@ describe("shadcn Fase 1 setup", () => {
     assert.match(css, /--ink:\s*#1a1a17/);
     assert.match(css, /--paper:\s*#f4f5f0/);
     assert.match(css, /--status-awas:\s*var\(--map-status-awas\)/);
-    assert.match(css, /--primary:\s*#1f4c15/);
-    assert.match(css, /--accent:\s*#143310/);
+    assert.match(css, /--primary:\s*#2b2e1d/);
+    assert.match(css, /--accent:\s*#2b2e1d/);
     assert.match(css, /--accent-fg:\s*#ffffff/);
     assert.match(css, /--background:\s*var\(--bg\)/);
     assert.match(css, /--foreground:\s*var\(--text\)/);
