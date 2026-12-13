@@ -114,7 +114,8 @@ export function YearBars({
                 width={barW}
                 height={barH}
                 rx="1"
-                fill={highlight ? "var(--chart-2)" : "currentColor"}
+                // Di atas foto gelap, oranye bakar tenggelam; puncak memakai oranye terang.
+                fill={highlight ? (onPhoto ? "var(--oranye-terang)" : "var(--chart-2)") : "currentColor"}
                 opacity={highlight ? 1 : berjalan ? 0.35 : 0.9}
               />
               {berjalan ? (
