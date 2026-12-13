@@ -426,7 +426,7 @@ Matriks modul bawaan (`defaultModuleAllowed`; `super_admin` mendapat semua modul
 | KNF-GUN-4 | Seluruh halaman publik dan konsol staf memenuhi **WCAG 2.1 Level AA**. Kriteria 2.2 AA yang relevan ikut dipenuhi: ukuran target minimum 24×24 px (chip status sudah 44 px), fokus tidak tertutup, dan bantuan konsisten. | Ditetapkan |
 | KNF-GUN-5 | Peta interaktif tidak menjadi satu-satunya jalur informasi. Setiap informasi peta punya padanan teks atau tabel: daftar kejadian, kartu PD, dan tabel `sr-only` pada grafik. | Ditetapkan |
 | KNF-GUN-6 | Gerak dan animasi menghormati `prefers-reduced-motion`. Kontras teks ≥ 4,5:1, teks besar dan elemen status ≥ 3:1, pada tema terang dan gelap. | Ditetapkan |
-| KNF-GUN-7 | Verifikasi aksesibilitas: axe-core di uji Playwright tanpa pelanggaran `serious` atau `critical`; uji papan ketik dan pembaca layar (NVDA di desktop, TalkBack di Android) pada setiap rilis visual besar. | Sebagian: axe berjalan di CI untuk 7 halaman × tema terang/gelap (`e2e/06-aksesibilitas.spec.ts`, #201), belum memblokir merge; uji pembaca layar manual belum terjadwal |
+| KNF-GUN-7 | Verifikasi aksesibilitas: axe-core di uji Playwright tanpa pelanggaran `serious` atau `critical`; uji papan ketik dan pembaca layar (NVDA di desktop, TalkBack di Android) pada setiap rilis visual besar. | Sebagian: axe berjalan di CI untuk 7 halaman × tema terang/gelap (`e2e/06-aksesibilitas.spec.ts`, #201), wajib hijau sebelum merge sejak Desember 2026; uji pembaca layar manual belum terjadwal |
 
 #### 3.5.4 Pemeliharaan dan portabilitas (KNF-PEL)
 
@@ -438,7 +438,7 @@ Matriks modul bawaan (`defaultModuleAllowed`; `super_admin` mendapat semua modul
 | KNF-PEL-4 | Node 22 dipin di `.nvmrc`, `engines`, dan CI. | Ada (#154) |
 | KNF-PEL-5 | Cakupan baris `src/lib/**` minimal 85%; CI gagal di bawah batas itu. | Ada (`npm run test:cakupan`, #198) |
 | KNF-PEL-6 | Rute API diuji dengan Supabase palsu, dan parser sumber data eksternal diuji terhadap sampel kontrak. | Ada (#196, #197) |
-| KNF-PEL-7 | Uji E2E Playwright untuk lima alur kritis (lapor, cakupan staf kab, validasi laporan, peta publik, brief harian) berjalan di CI terhadap build lokal tanpa Supabase produksi. Job ini menjadi wajib setelah hijau tiga kali berturut-turut di `main`. | Sebagian (#201; belum memblokir) |
+| KNF-PEL-7 | Uji E2E Playwright untuk lima alur kritis (lapor, cakupan staf kab, validasi laporan, peta publik, brief harian) berjalan di CI terhadap build lokal tanpa Supabase produksi. Job ini menjadi wajib setelah hijau tiga kali berturut-turut di `main`. | Ada (#201; wajib sejak hijau tiga kali berturut-turut di `main`, Desember 2026) |
 
 ### 3.6 Kebutuhan lain
 
