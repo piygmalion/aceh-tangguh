@@ -19,7 +19,7 @@ export function LaporCta() {
         </h2>
         <Link
           href="/lapor/kejadian"
-          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-[var(--putih)] px-6 text-sm font-semibold text-[var(--oranye-bakar)] transition hover:bg-[var(--taupe)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--putih)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--aksi)]"
+          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-[var(--putih)] px-6 text-sm font-semibold text-[var(--oranye-bakar)] transition hover:bg-[var(--oranye-embun)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--putih)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--aksi)]"
         >
           {t("lapor.button")}
           <ArrowRight size={16} aria-hidden />
