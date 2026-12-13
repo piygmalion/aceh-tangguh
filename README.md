@@ -31,7 +31,7 @@ npm run test:db       # uji RLS dan RPC, butuh Postgres lokal (lihat supabase/RE
 npm run test:e2e      # uji Playwright + axe di e2e/, butuh build
 ```
 
-CI menjalankan lint, typecheck, `test:cakupan`, build, uji RLS, dan uji E2E di setiap pull request. Uji E2E belum memblokir merge.
+CI menjalankan lint, typecheck, `test:cakupan`, build, uji RLS, dan uji E2E di setiap pull request. Semua job itu harus hijau sebelum merge.
 
 ## Cara kerjanya
 
