@@ -12,7 +12,7 @@ function read(rel: string) {
   return readFileSync(path.join(ROOT, rel), "utf8");
 }
 
-describe("Peudeung v2 locks", () => {
+describe("Hijau-oranye chrome locks (struktur Peudeung v2)", () => {
   it("keeps STATUS_HEX on the hybrid scale and COLOR_TOKENS on the source palette", () => {
     assert.deepEqual(STATUS_HEX, {
       RENDAH: "#10B981",
@@ -42,14 +42,14 @@ describe("Peudeung v2 locks", () => {
     assert.match(css, /--forest:\s*var\(--primary\)/);
     assert.match(css, /--sage:\s*var\(--text-dim\)/);
     assert.match(css, /--gold:\s*var\(--text-dim\)/);
-    assert.match(css, /--orange:\s*var\(--primary\)/);
-    assert.match(css, /--tangerine:\s*var\(--primary\)/);
-    assert.match(css, /--bnpb-orange:\s*var\(--primary\)/);
+    assert.match(css, /--orange:\s*var\(--aksi\)/);
+    assert.match(css, /--tangerine:\s*var\(--aksi-hover\)/);
+    assert.match(css, /--bnpb-orange:\s*var\(--aksi\)/);
     assert.match(css, /--burnt:\s*var\(--destructive\)/);
     assert.match(css, /--teal:\s*var\(--text\)/);
     assert.match(css, /--paper-warm:\s*var\(--bg\)/);
-    assert.match(css, /--input:\s*#8a8a8a/);
-    assert.match(css, /--chart-surface:\s*#0a0a0a/);
+    assert.match(css, /--input:\s*#8a9184/);
+    assert.match(css, /--chart-surface:\s*#0f130d/);
     assert.match(css, /stroke-dasharray:\s*7 6/);
   });
 

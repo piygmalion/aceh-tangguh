@@ -29,11 +29,12 @@ const buttonVariants = cva(
           "border border-input bg-secondary text-secondary-foreground shadow-sm hover:border-foreground hover:bg-[var(--bg-raised)] active:bg-secondary",
         ghost:
           "text-foreground hover:bg-accent hover:text-accent-foreground active:bg-[var(--accent-pressed)]",
-        // --link: #8e1224 di terang, putih di gelap. Merah --primary di atas
-        // #0a0a0a hanya 3,4:1. Garis bawah selalu ada agar tidak bergantung warna.
+        // --link: hijau hutan di terang, hijau daun muda di gelap. Garis bawah
+        // selalu ada agar tidak bergantung warna.
         link: "text-[var(--link)] underline decoration-1 underline-offset-4 shadow-none hover:decoration-2 active:translate-y-0",
+        // Oranye aksi dengan teks tinta (6,6:1). Teks putih di oranye hanya 2,7:1.
         accent:
-          "bg-accent text-accent-foreground shadow-sm hover:bg-[var(--accent-hover)] active:bg-[var(--accent-pressed)]",
+          "bg-[var(--aksi)] text-[var(--aksi-fg)] shadow-sm hover:bg-[var(--aksi-hover)] active:bg-[var(--aksi-pressed)]",
       },
       size: {
         default:

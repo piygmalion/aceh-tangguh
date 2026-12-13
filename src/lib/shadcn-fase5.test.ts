@@ -104,7 +104,7 @@ describe("shadcn Fase 5 leftover button-legacy", () => {
     const button = read("src/components/ui/button.tsx");
     const accentLine = button.split("\n").find((line) => /^\s*accent:/.test(line));
     assert.ok(accentLine, "missing accent variant");
-    assert.match(button, /bg-accent text-accent-foreground/);
+    assert.match(accentLine + button, /bg-\[var\(--aksi\)\] text-\[var\(--aksi-fg\)\]/);
     assert.equal(/text-white/.test(button), false, "button primitive still paints white");
   });
 

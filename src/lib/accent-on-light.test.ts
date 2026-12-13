@@ -28,36 +28,39 @@ export function contrastRatio(fg: string, bg: string) {
 }
 
 describe("accent on a light surface", () => {
-  it("keeps #C8102E in both themes and clears 4.5:1 on white", () => {
+  it("keeps burnt orange #B23F0B in both themes and clears 4.5:1 on white and paper", () => {
     const css = read("src/app/globals.css");
     const darkAt = css.indexOf('html[data-theme="dark"]');
     assert.ok(darkAt > 0);
     const light = css.slice(0, darkAt);
     const dark = css.slice(darkAt);
-    assert.match(light, /--accent-on-light:\s*#c8102e/i);
+    assert.match(light, /--accent-on-light:\s*#b23f0b/i);
     assert.equal(
       /--accent-on-light\s*:/.test(dark),
       false,
       "dark theme must not flip --accent-on-light",
     );
-    const onWhite = contrastRatio("#c8102e", "#ffffff");
+    const onWhite = contrastRatio("#b23f0b", "#ffffff");
     assert.ok(onWhite >= 4.5, `expected >= 4.5, got ${onWhite.toFixed(2)}`);
-    const eyebrowOnWhite = contrastRatio("#f4d6db", "#ffffff");
+    const onPaper = contrastRatio("#b23f0b", "#f4f5f0");
+    assert.ok(onPaper >= 4.5, `on paper expected >= 4.5, got ${onPaper.toFixed(2)}`);
+    // Action orange itself is a fill colour, never text on white.
+    assert.ok(contrastRatio("#ff7722", "#ffffff") < 4.5);
+    const eyebrowOnWhite = contrastRatio("#ff8f42", "#ffffff");
     assert.ok(eyebrowOnWhite < 4.5, "dark eyebrow on white should stay the failing pair");
   });
 
-  it("follows the ink card: #C8102E on white, #F25563 on #111", () => {
+  it("follows the ink card: #B23F0B on white, #FF8F42 on #1A1A17", () => {
     const css = read("src/app/globals.css");
     const darkAt = css.indexOf('html[data-theme="dark"]');
     const light = css.slice(0, darkAt);
     const dark = css.slice(darkAt);
-    assert.match(light, /--accent-on-ink:\s*#f25563/i);
-    assert.equal(/#ff7722/i.test(light.slice(light.indexOf("--accent-on-ink"))), false);
+    assert.match(light, /--accent-on-ink:\s*#ff8f42/i);
     assert.match(dark, /--accent-on-ink:\s*var\(--accent-on-light\)/);
-    const onInk = contrastRatio("#f25563", "#111111");
-    assert.ok(onInk >= 4.5, `#F25563 on #111 expected >= 4.5, got ${onInk.toFixed(2)}`);
-    const redOnInk = contrastRatio("#c8102e", "#111111");
-    assert.ok(redOnInk < 4.5, "peudeung red on the light-theme ink card stays below AA");
+    const onInk = contrastRatio("#ff8f42", "#1a1a17");
+    assert.ok(onInk >= 4.5, `#FF8F42 on #1A1A17 expected >= 4.5, got ${onInk.toFixed(2)}`);
+    const burntOnInk = contrastRatio("#b23f0b", "#1a1a17");
+    assert.ok(burntOnInk < 4.5, "burnt orange on the light-theme ink card stays below AA");
     const src = read("src/components/beranda/MasukCta.tsx");
     assert.match(src, /text-\[var\(--accent-on-ink\)\]/);
     assert.equal(/text-\[var\(--accent-on-light\)\]/.test(src), false);
