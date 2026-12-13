@@ -5,11 +5,12 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { AnalisisWorkspace } from "@/components/analisis/AnalisisWorkspace";
 import { Link } from "@/i18n/routing";
 
-export default async function AnalisisDataPage({
-  params,
-}: {
-  params: { locale: string };
-}) {
+export default async function AnalisisDataPage(
+  props: {
+    params: Promise<{ locale: string }>;
+  }
+) {
+  const params = await props.params;
   setRequestLocale(params.locale);
   const t = await getTranslations("analisisData");
   const tn = await getTranslations("nav");

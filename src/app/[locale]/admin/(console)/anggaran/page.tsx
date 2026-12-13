@@ -2,11 +2,12 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AnggaranDashboard } from "@/components/anggaran/AnggaranDashboard";
 import { R3PChartSection } from "@/components/R3PChartSection";
 
-export default async function AdminAnggaranPage({
-  params,
-}: {
-  params: { locale: string };
-}) {
+export default async function AdminAnggaranPage(
+  props: {
+    params: Promise<{ locale: string }>;
+  }
+) {
+  const params = await props.params;
   setRequestLocale(params.locale);
   const t = await getTranslations("anggaranBencana");
 

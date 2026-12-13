@@ -14,10 +14,8 @@ export const maxDuration = 30;
  * G14: live keys only. Static / tiles / maritime stay off this route
  * until a later wave. Cron writes; this handler only reads the ledger.
  */
-export async function GET(
-  _req: Request,
-  { params }: { params: { key: string } },
-) {
+export async function GET(_req: Request, props: { params: Promise<{ key: string }> }) {
+  const params = await props.params;
   const key = params.key;
   if (!isOverlayLayerKey(key) || !isOverlayLiveRefreshKey(key)) {
     let hint: string | undefined;

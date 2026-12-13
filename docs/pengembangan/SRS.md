@@ -78,7 +78,7 @@ Di luar lingkup:
 
 ### 2.1 Perspektif produk
 
-SIK Aceh adalah aplikasi Next.js 14 (App Router) yang berjalan di Vercel region `sin1`. Basis data, autentikasi, dan penyimpanan memakai Supabase (proyek `whojoxrbcdyotrpolgav`). Geometri disimpan sebagai berkas di `public/fixtures` dan `public/tiles` (PMTiles), bukan PostGIS.
+SIK Aceh adalah aplikasi Next.js 16 (App Router) yang berjalan di Vercel region `sin1`. Basis data, autentikasi, dan penyimpanan memakai Supabase (proyek `whojoxrbcdyotrpolgav`). Geometri disimpan sebagai berkas di `public/fixtures` dan `public/tiles` (PMTiles), bukan PostGIS.
 
 Penjadwalan:
 
@@ -122,7 +122,7 @@ Browser: MapLibre + PMTiles, TanStack Query (L3)
 ### 2.3 Lingkungan operasi
 
 - Peramban modern desktop dan seluler. Lebar acuan 390 px dan 1440 px (jurnal FE-72 sampai FE-75).
-- Node 22 (dipin di `.nvmrc`, `engines`, dan CI), Next.js 14.2.35, React 18, TypeScript 5.
+- Node 22 (dipin di `.nvmrc`, `engines`, dan CI), Next.js 16.5, React 19, next-intl 4, TypeScript 5.
 - Vercel (`npm ci`, `npm run build`), Supabase (Postgres 17 di CI uji RLS), GitHub Actions, dan Playwright (Chromium) untuk uji E2E.
 - Upstash Redis untuk rate limit terdistribusi, dipasang lewat Vercel Marketplace (`KV_REST_API_URL`/`KV_REST_API_TOKEN`; nama manual `UPSTASH_REDIS_REST_*` juga diterima). Tanpa Upstash, rate limit memakai penghitung Postgres `public.rate_limit_hit`, lalu memori per instance sebagai jalan terakhir.
 
