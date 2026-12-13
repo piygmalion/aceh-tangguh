@@ -39,7 +39,7 @@ Aplikasinya Next.js 14 (App Router) yang di-deploy ke Vercel, region Singapura. 
 
 Data kejadian, laporan warga, dan publikasi disimpan di Supabase. Geometri tidak disimpan di database: batas wilayah dan titik ada sebagai GeoJSON di `public/fixtures`, sedangkan peta dasar dan lapisan besar berupa berkas PMTiles di `public/tiles`. Peta digambar dengan MapLibre.
 
-Data dari luar diperbarui secara berkala. Lapisan peringatan langsung, cache cuaca, Daily Brief, dan pembersihan media laporan dijadwalkan `pg_cron` di Supabase, dengan GitHub Actions sebagai cadangan. DIBI, SiPongi, dan ubin peta diperbarui GitHub Actions, lihat `.github/workflows/`. Vercel sendiri tidak menjalankan cron. Jadwal lengkapnya ada di [`docs/vercel.md`](docs/vercel.md) bagian 4.
+Data dari luar diperbarui secara berkala. Lapisan peringatan langsung, cache cuaca, Daily Brief, dan pembersihan media laporan dijadwalkan `pg_cron` di Supabase, dengan GitHub Actions sebagai cadangan. DIBI, SiPongi, dan ubin peta diperbarui GitHub Actions, lihat `.github/workflows/`. Vercel sendiri tidak menjalankan cron. Workflow `pantau-kesegaran.yml` memeriksa tiap 30 menit apakah data itu masih segar menurut ambang SRS KNF-KIN-8; run yang merah berarti ada sumber basi. Jadwal lengkapnya ada di [`docs/vercel.md`](docs/vercel.md) bagian 4.
 
 ## Isi repositori
 

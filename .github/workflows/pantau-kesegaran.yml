@@ -1,0 +1,36 @@
+name: Pemantau kesegaran data
+
+on:
+  schedule:
+    # Tiap 30 menit (keputusan pemilik 2 Desember: 15 menit terlalu sering).
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Membaca endpoint publik produksi dan fixture di main, tanpa secret.
+# Ambang dari src/lib/pantau/kesegaran.ts (SRS KNF-KIN-8).
+# Run merah = ada sumber basi; tabelnya ada di ringkasan run.
+
+concurrency:
+  group: pantau-kesegaran
+  cancel-in-progress: false
+
+jobs:
+  periksa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Periksa kesegaran
+        run: npm run pantau:kesegaran
