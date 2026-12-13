@@ -3,6 +3,25 @@ import { izinTulis, pastikanBukanProduksi } from "./lingkungan";
 import { isiDanKirimLaporan, kotakBerhasil } from "./laporan";
 
 test.describe("Alur 1: warga melapor kejadian", () => {
+  test("tanpa lokasi pilihan pelapor, formulir tidak lanjut dari langkah Lokasi", async ({ page }) => {
+    await page.goto("/id/lapor/kejadian");
+    await expect(page.locator("#gps-latitude")).toHaveValue("");
+    await expect(page.locator("#gps-kabupaten")).toHaveValue("");
+
+    await page.getByRole("button", { name: "Lanjut" }).click();
+    await expect(page.getByText("Tandai lokasi kejadian dulu")).toBeVisible();
+    await expect(page.locator("#gps-latitude")).toBeVisible();
+
+    // Penanda langkah juga tidak boleh melompati pemeriksaan lokasi.
+    await page.getByRole("listitem").filter({ hasText: "Pelapor" }).click();
+    await expect(page.locator("#reporter-nik")).toHaveCount(0);
+
+    await page.locator("#gps-latitude").fill("3.25");
+    await page.locator("#gps-longitude").fill("97.2");
+    await page.getByRole("button", { name: "Lanjut" }).click();
+    await expect(page.getByText("Pilih kabupaten / kota lokasi kejadian.")).toBeVisible();
+  });
+
   test("NIK tidak 16 digit ditahan di peramban tanpa memanggil API", async ({ page }) => {
     let terkirim = false;
     await page.route("**/api/laporan/upload", (route) =>
