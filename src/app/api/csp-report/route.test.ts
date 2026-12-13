@@ -30,6 +30,17 @@ describe("CSP Report-Only", () => {
     assert.doesNotMatch(line, /nik=|token=/);
   });
 
+  it("karakter baris baru di laporan tidak memecah baris log", async (t) => {
+    const warn = t.mock.method(console, "warn", () => {});
+    await POST(req(JSON.stringify({ "csp-report": {
+      "document-uri": "https://aceh-tangguh.vercel.app/id",
+      "effective-directive": "img-src\n[csp] palsu",
+      "blocked-uri": "https://contoh.invalid/a\r\nb",
+    } })));
+    const line = String(warn.mock.calls[0].arguments[0]);
+    assert.doesNotMatch(line, /[\r\n]/);
+  });
+
   it("isi rusak atau terlalu besar diabaikan tanpa log", async (t) => {
     const warn = t.mock.method(console, "warn", () => {});
     assert.equal((await POST(req("bukan json"))).status, 204);

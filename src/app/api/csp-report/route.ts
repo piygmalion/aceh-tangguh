@@ -11,7 +11,8 @@ type CspReport = {
 };
 
 function teks(value: unknown): string {
-  return typeof value === "string" ? value.slice(0, 300) : "";
+  // Buang karakter kontrol agar isi laporan tidak bisa memalsukan baris log.
+  return typeof value === "string" ? value.slice(0, 300).replace(/[\u0000-\u001f\u007f]/g, " ") : "";
 }
 
 /**

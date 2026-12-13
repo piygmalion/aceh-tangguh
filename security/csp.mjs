@@ -2,7 +2,9 @@
 // Dikirim sebagai Report-Only dulu: pelanggaran dilaporkan ke /api/csp-report,
 // tidak ada yang diblokir. Setelah log bersih seminggu, ganti nama header di
 // next.config.mjs menjadi Content-Security-Policy.
-// 'unsafe-inline' pada script: Next 14 menyisipkan skrip hidrasi tanpa nonce.
+// 'unsafe-inline' pada script: Next menyisipkan skrip hidrasi tanpa nonce.
+// Catatan 13 Des 2026: tiap halaman memicu laporan script-src untuk eval
+// (tanpa 'unsafe-eval'). Cari sumbernya sebelum header ini ditegakkan.
 const SUPABASE = "https://whojoxrbcdyotrpolgav.supabase.co";
 
 const TILE_HOSTS = [
