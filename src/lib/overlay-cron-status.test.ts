@@ -12,11 +12,14 @@ describe("status HTTP cron overlay", () => {
     { ok: true },
   ];
 
-  it("200 hanya bila setiap lapisan, maritim, dan peringatan ok", () => {
-    assert.equal(
-      overlayCronResponseStatus({ layers: okLayers, maritimeOk: true, warningsOk: true }),
-      200,
-    );
+  it("200 bila setiap lapisan dan maritim ok", () => {
+    assert.equal(overlayCronResponseStatus({ layers: okLayers, maritimeOk: true }), 200);
+  });
+
+  it("rute menandai degraded bila hanya peringatan gelombang yang gagal", () => {
+    const route = readFileSync(path.join(ROOT, "src/app/api/cron/overlay-live/route.ts"), "utf8");
+    assert.match(route, /degraded: httpStatus === 200 && !warnings\.ok/);
+    assert.match(route, /ok: warnings\.ok/);
   });
 
   it("503 bila satu lapisan gagal", () => {
@@ -24,7 +27,6 @@ describe("status HTTP cron overlay", () => {
       overlayCronResponseStatus({
         layers: [{ ok: true }, { ok: false }],
         maritimeOk: true,
-        warningsOk: true,
       }),
       503,
     );
@@ -32,11 +34,11 @@ describe("status HTTP cron overlay", () => {
 
   it("503 bila daftar lapisan kosong atau maritim gagal", () => {
     assert.equal(
-      overlayCronResponseStatus({ layers: [], maritimeOk: true, warningsOk: true }),
+      overlayCronResponseStatus({ layers: [], maritimeOk: true }),
       503,
     );
     assert.equal(
-      overlayCronResponseStatus({ layers: okLayers, maritimeOk: false, warningsOk: true }),
+      overlayCronResponseStatus({ layers: okLayers, maritimeOk: false }),
       503,
     );
   });

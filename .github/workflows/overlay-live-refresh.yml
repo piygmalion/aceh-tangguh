@@ -40,6 +40,11 @@ jobs:
             jq -r '"refreshed=\(.refreshed) failed=\(.failed) maritime.failed=\(.maritime.failed) warnings.ok=\(.warnings.ok)"' "$body" || true
             jq -c '.layers[]? | select(.ok | not)' "$body" | sed 's/^/gagal: /' || true
             jq -c '{maritime, warnings}' "$body" || true
+            # Peringatan gelombang gagal tidak membuat run merah (sering diblokir
+            # Cloudflare dari IP server), tetapi tetap tampil sebagai annotation.
+            if jq -e '.degraded == true' "$body" >/dev/null 2>&1; then
+              echo "::warning title=Peringatan gelombang BMKG gagal::$(jq -r '.warnings.source' "$body") tidak terbaca; cache peringatan lama tetap dipakai."
+            fi
           else
             head -c 4000 "$body"; echo
           fi

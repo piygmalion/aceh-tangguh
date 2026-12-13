@@ -42,11 +42,11 @@ export async function POST(request: Request) {
   const httpStatus = overlayCronResponseStatus({
     layers: result.layers,
     maritimeOk: maritime.failed === 0,
-    warningsOk: warnings.ok,
   });
   return NextResponse.json(
     {
       ok: httpStatus === 200,
+      degraded: httpStatus === 200 && !warnings.ok,
       refreshed: result.layers.filter((layer) => layer.ok).length,
       failed: failed.length,
       purged: result.purged,
