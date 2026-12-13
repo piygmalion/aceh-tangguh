@@ -46,7 +46,8 @@ describe("shadcn Fase 3 homepage chrome + CTA contrast", () => {
 
     const shimmer = read("src/components/ui/shimmer-button.tsx");
     assert.match(shimmer, /text-accent-foreground/);
-    assert.match(shimmer, /accentBg/);
+    // Orange fill always gets ink text (white on #ff7722 is 2.65:1).
+    assert.match(shimmer, /var\(--orange\)"[^?]*\?\s*"text-\[var\(--aksi-fg\)\]"/);
   });
 
   it("highlights the hero brand with orange background + ink text", () => {

@@ -807,7 +807,7 @@ export function AreaProfilPanel({
               type="button"
               variant="accent"
               size="sm"
-              className={cn("rounded-xl text-[var(--accent-fg)]", TYPE_FLOOR_CLASS)}
+              className={cn("rounded-xl", TYPE_FLOOR_CLASS)}
               onClick={() => {
                 const seed = buildTanggapiSeedPrompt({
                   kode_desa: desaQuery.data?.kode_desa ?? activeDesa?.kode,
