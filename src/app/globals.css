@@ -956,8 +956,10 @@ html[data-theme="dark"] .map-layer-icon-disc {
 }
 
 /* maplibre-gl 5 memberi tautan atribusi warna #404040 tanpa garis bawah di atas
-   teks hitam (kontras 2:1). axe link-in-text-block lolos bila tautan bergaris bawah. */
-.maplibregl-ctrl-attrib a {
+   teks hitam (kontras 2:1). axe link-in-text-block lolos bila tautan bergaris bawah.
+   Selektor dipertajam karena maplibre-gl.css (dimuat komponen, setelah globals)
+   menyetel text-decoration:none dengan spesifisitas yang sama. */
+.maplibregl-map .maplibregl-ctrl-attrib a {
   text-decoration: underline;
 }
 
