@@ -955,6 +955,12 @@ html[data-theme="dark"] .map-layer-icon-disc {
   transform: rotate(45deg) translate(-0.5px, -0.5px);
 }
 
+/* maplibre-gl 5 memberi tautan atribusi warna #404040 tanpa garis bawah di atas
+   teks hitam (kontras 2:1). axe link-in-text-block lolos bila tautan bergaris bawah. */
+.maplibregl-ctrl-attrib a {
+  text-decoration: underline;
+}
+
 .maplibregl-ctrl-group {
   border: 1px solid var(--border) !important;
   box-shadow: var(--shadow) !important;
