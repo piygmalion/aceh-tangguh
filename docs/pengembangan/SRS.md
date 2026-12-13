@@ -78,7 +78,7 @@ Di luar lingkup:
 
 ### 2.1 Perspektif produk
 
-SIK Aceh adalah aplikasi Next.js 14 (App Router) yang berjalan di Vercel region `sin1`. Basis data, autentikasi, dan penyimpanan memakai Supabase (proyek `whojoxrbcdyotrpolgav`). Geometri disimpan sebagai berkas di `public/fixtures` dan `public/tiles` (PMTiles), bukan PostGIS.
+SIK Aceh adalah aplikasi Next.js 16 (App Router) yang berjalan di Vercel region `sin1`. Basis data, autentikasi, dan penyimpanan memakai Supabase (proyek `whojoxrbcdyotrpolgav`). Geometri disimpan sebagai berkas di `public/fixtures` dan `public/tiles` (PMTiles), bukan PostGIS.
 
 Penjadwalan:
 
@@ -122,7 +122,7 @@ Browser: MapLibre + PMTiles, TanStack Query (L3)
 ### 2.3 Lingkungan operasi
 
 - Peramban modern desktop dan seluler. Lebar acuan 390 px dan 1440 px (jurnal FE-72 sampai FE-75).
-- Node 22 (dipin di `.nvmrc`, `engines`, dan CI), Next.js 14.2.35, React 18, TypeScript 5.
+- Node 22 (dipin di `.nvmrc`, `engines`, dan CI), Next.js 16.5, React 19, next-intl 4, TypeScript 5.
 - Vercel (`npm ci`, `npm run build`), Supabase (Postgres 17 di CI uji RLS), GitHub Actions, dan Playwright (Chromium) untuk uji E2E.
 - Upstash Redis untuk rate limit terdistribusi, dipasang lewat Vercel Marketplace (`KV_REST_API_URL`/`KV_REST_API_TOKEN`; nama manual `UPSTASH_REDIS_REST_*` juga diterima). Tanpa Upstash, rate limit memakai penghitung Postgres `public.rate_limit_hit`, lalu memori per instance sebagai jalan terakhir.
 
@@ -254,7 +254,7 @@ Daftar lengkap halaman dan API publik dijaga di `security/attack-surface.md`.
 | KF-LAP-5 | Setiap laporan memperoleh nomor laporan dan status: `draft`, `submitted`, `in_review`, `approved`, `rejected`, `needs_info`, `archived`. Formulir menampilkan nomor itu di layar sukses, serta galat validasi dan galat server dalam satu kalimat. | W | Ada | `status.ts`, #189 |
 | KF-LAP-6 | Laporan yang disetujui tampil di peta tanpa PII. Anon hanya membaca kolom publik. | W | Ada | `KEJADIAN_PUBLIC_COLUMNS` |
 | KF-LAP-7 | Media laporan yatim dan isi folder karantina dibersihkan GC harian setelah 48 jam. Rujukan dibaca dengan keyset, tanpa batas 1000 baris. | S | Ada | `pg_cron` `laporan-media-gc-daily`, #175, #192, #200 |
-| KF-LAP-8 | Cron dan otomasi WhatsApp laporan (`laporan-wa.yml`, `LAPORAN_WA_URL`). Kode antrean `notifikasi_wa` masih ada di repo, tetapi variabel tidak diisi dan fitur ini tidak dikembangkan, dipantau, atau dijadikan backlog. | — | **Di luar lingkup** (keputusan pemilik 11 November 2026, 01.02 WIB) | #155, #157 |
+| KF-LAP-8 | Cron dan otomasi WhatsApp laporan (`LAPORAN_WA_URL`). Workflow `laporan-wa.yml` dihapus Desember 2026 karena tidak pernah berjalan. Endpoint dan kode antrean `notifikasi_wa` masih ada di repo, tetapi variabel tidak diisi dan fitur ini tidak dikembangkan, dipantau, atau dijadikan backlog. | — | **Di luar lingkup** (keputusan pemilik 11 November 2026, 01.02 WIB) | #155, #157 |
 | KF-LAP-9 | Server memvalidasi jawaban kuesioner terhadap definisi formulir (opsi, rentang angka, format tanggal/jam, path berkas `<tipe>/<field>/<nama>`, panjang teks) dan membuang kunci tak dikenal. Field wajib seperti foto sengaja tidak ditolak di server agar laporan darurat tidak hilang. Skor urgensi menghitung tiap field sekali. | W | Ada | #189, #200 |
 
 #### 3.2.5 Moderasi (MOD)
@@ -410,7 +410,7 @@ Matriks modul bawaan (`defaultModuleAllowed`; `super_admin` mendapat semua modul
 | KNF-AND-1 | Kegagalan hulu tidak pernah dilaporkan sebagai keberhasilan. FeatureCollection kosong akibat sumber gagal adalah kesalahan. Angka pengganti tidak dikarang: `/api/stats/live` membalas `null` saat sumber gagal. | Ada |
 | KNF-AND-2 | Data basi diberi tanda `stale`, dan UI membedakan segar, basi, gagal, dan kosong sah. | Ada |
 | KNF-AND-3 | Fixture L0 dipakai bila L1 kosong atau hulu belum pernah sukses. | Ada |
-| KNF-AND-4 | Pemantauan keterlambatan cron dan kesegaran data, termasuk Tatonas, tanpa mencetak secret dan tanpa menulis baris. | Sebagian: ambang di `src/lib/pantau/kesegaran.ts` dan kontrak jadwal dicek CI (`check-freshness-contract.mjs`); pemantau yang berjalan terjadwal belum ada (KF-AKS-12) |
+| KNF-AND-4 | Pemantauan keterlambatan cron dan kesegaran data, termasuk Tatonas, tanpa mencetak secret dan tanpa menulis baris. | Sebagian: ambang di `src/lib/pantau/kesegaran.ts` dan kontrak jadwal dicek CI (`check-freshness-contract.mjs`); pemantau terjadwal `pantau-kesegaran.yml` tiap 30 menit membaca endpoint publik dan fixture (KF-AKS-12); `cron.job_run_details` belum dibaca |
 | KNF-AND-5 | Ketersediaan bulanan ≥ **99,5%** (henti maksimum ±3 jam 39 menit per bulan) untuk halaman publik, `GET /api/peringatan-dini`, dan POST laporan. Konsol staf ≥ 99,5% pada jam kerja WIB. Diukur oleh pemantau eksternal tiap 5 menit ke `/id` dan satu rute API publik. Henti hulu yang ditangani sesuai KNF-AND-1 tidak dihitung sebagai henti. | Ditetapkan |
 | KNF-AND-6 | **RTO** (waktu pulih): aplikasi web ≤ 30 menit, lewat rollback ke deployment Vercel sebelumnya; basis data ≤ 4 jam, lewat pemulihan backup Supabase; penjadwal `pg_cron` ≤ 1 jam, dengan GitHub Actions sebagai cadangan selama itu. | Ditetapkan |
 | KNF-AND-7 | **RPO** (kehilangan data maksimum): basis data operasional (laporan, kejadian, Destana, SDB, CMS) ≤ 24 jam, dari backup harian. Target berikutnya ≤ 15 menit bila PITR diaktifkan pemilik. Data overlay dan cuaca RPO tidak berlaku karena dapat dibangun ulang dari hulu. Fixture, ubin, dan migrasi RPO nol karena ada di git. | Ditetapkan |
@@ -426,7 +426,7 @@ Matriks modul bawaan (`defaultModuleAllowed`; `super_admin` mendapat semua modul
 | KNF-GUN-4 | Seluruh halaman publik dan konsol staf memenuhi **WCAG 2.1 Level AA**. Kriteria 2.2 AA yang relevan ikut dipenuhi: ukuran target minimum 24×24 px (chip status sudah 44 px), fokus tidak tertutup, dan bantuan konsisten. | Ditetapkan |
 | KNF-GUN-5 | Peta interaktif tidak menjadi satu-satunya jalur informasi. Setiap informasi peta punya padanan teks atau tabel: daftar kejadian, kartu PD, dan tabel `sr-only` pada grafik. | Ditetapkan |
 | KNF-GUN-6 | Gerak dan animasi menghormati `prefers-reduced-motion`. Kontras teks ≥ 4,5:1, teks besar dan elemen status ≥ 3:1, pada tema terang dan gelap. | Ditetapkan |
-| KNF-GUN-7 | Verifikasi aksesibilitas: axe-core di uji Playwright tanpa pelanggaran `serious` atau `critical`; uji papan ketik dan pembaca layar (NVDA di desktop, TalkBack di Android) pada setiap rilis visual besar. | Sebagian: axe berjalan di CI untuk 7 halaman × tema terang/gelap (`e2e/06-aksesibilitas.spec.ts`, #201), belum memblokir merge; uji pembaca layar manual belum terjadwal |
+| KNF-GUN-7 | Verifikasi aksesibilitas: axe-core di uji Playwright tanpa pelanggaran `serious` atau `critical`; uji papan ketik dan pembaca layar (NVDA di desktop, TalkBack di Android) pada setiap rilis visual besar. | Sebagian: axe berjalan di CI untuk 7 halaman × tema terang/gelap (`e2e/06-aksesibilitas.spec.ts`, #201), wajib hijau sebelum merge sejak Desember 2026; uji pembaca layar manual belum terjadwal |
 
 #### 3.5.4 Pemeliharaan dan portabilitas (KNF-PEL)
 
@@ -438,7 +438,7 @@ Matriks modul bawaan (`defaultModuleAllowed`; `super_admin` mendapat semua modul
 | KNF-PEL-4 | Node 22 dipin di `.nvmrc`, `engines`, dan CI. | Ada (#154) |
 | KNF-PEL-5 | Cakupan baris `src/lib/**` minimal 85%; CI gagal di bawah batas itu. | Ada (`npm run test:cakupan`, #198) |
 | KNF-PEL-6 | Rute API diuji dengan Supabase palsu, dan parser sumber data eksternal diuji terhadap sampel kontrak. | Ada (#196, #197) |
-| KNF-PEL-7 | Uji E2E Playwright untuk lima alur kritis (lapor, cakupan staf kab, validasi laporan, peta publik, brief harian) berjalan di CI terhadap build lokal tanpa Supabase produksi. Job ini menjadi wajib setelah hijau tiga kali berturut-turut di `main`. | Sebagian (#201; belum memblokir) |
+| KNF-PEL-7 | Uji E2E Playwright untuk lima alur kritis (lapor, cakupan staf kab, validasi laporan, peta publik, brief harian) berjalan di CI terhadap build lokal tanpa Supabase produksi. Job ini menjadi wajib setelah hijau tiga kali berturut-turut di `main`. | Ada (#201; wajib sejak hijau tiga kali berturut-turut di `main`, Desember 2026) |
 
 ### 3.6 Kebutuhan lain
 
@@ -474,7 +474,7 @@ Sumber: `docs/riwayat/rencana-tahapan/RENCANA_AKSELERASI.md` (#155), `RENCANA_AK
 | --- | --- | --- | --- | --- |
 | KF-AKS-10 | Regresi visual Playwright untuk beranda, `/peta`, `/analisis-data` pada 390/1440, terang/gelap, `id`/`en`. Baseline di-commit; PR gagal bila tangkapan menyimpang. Uji memakai server lokal selama pratinjau Vercel terkunci SSO. Mencakup pemeriksaan axe-core (KNF-GUN-7). | W | Sebagian: Playwright + axe ada (#201); baseline tangkapan visual belum | P1-1, U1, B5 |
 | KF-AKS-11 | CI migrasi: semua `supabase/migrations/` dijalankan pada Postgres kosong; CI gagal bila `create extension` atau `grant ... schema cron` berulang (pemicu `2BP01`). | W | Ada (`check-migration-repeats.mjs`, job "RLS dan RPC") | P1-3, K2, #195 |
-| KF-AKS-12 | Monitor cron dan kesegaran: job `overlay-live-refresh` dan `weather-refresh-hourly` (dari `cron.job_run_details` dan `net._http_response`), baris `weather_forecasts` kedaluwarsa, fixture DIBI/SiPongi, ledger overlay, dan refresh Tatonas. Peringatan pada non-200 atau pelanggaran KNF-KIN-8. Tanpa membaca kolom header antrean, tanpa mencetak secret, tanpa menulis baris. | W | Sebagian (ambang ada, #170; pemantau terjadwal belum) | P1-4, K1, K3, D5, #157 (5) |
+| KF-AKS-12 | Monitor cron dan kesegaran: job `overlay-live-refresh` dan `weather-refresh-hourly` (dari `cron.job_run_details` dan `net._http_response`), baris `weather_forecasts` kedaluwarsa, fixture DIBI/SiPongi, ledger overlay, dan refresh Tatonas. Peringatan pada non-200 atau pelanggaran KNF-KIN-8. Tanpa membaca kolom header antrean, tanpa mencetak secret, tanpa menulis baris. | W | Sebagian: `.github/workflows/pantau-kesegaran.yml` (tiap 30 menit, tanpa secret) memeriksa 5 overlay hidup, cuaca, dan fixture DIBI/SiPongi; run merah bila basi. Bacaan `cron.job_run_details`/`net._http_response` butuh akses basis data dan belum ada | P1-4, K1, K3, D5, #157 (5) |
 | KF-AKS-13 | Validasi DIBI di CI: `by_tahun` 2008–2026 lengkap tanpa null, jumlah per metrik sama dengan `totals`, nilai 0 tetap 0. | W | Ada (`check-dibi-fixture.mjs`) | P1-5, D1, D3 |
 | KF-AKS-14 | Gate ubin pada PR yang menyentuh `public/tiles/**` atau `scripts/basemap/**`: ubin ≤ 500 KB, arsip < 50 MB, zoom 0–14. | W | Ada (`check-aceh-osm-budget.mjs` di Quality; ubin overlay di `check-tiles.mjs`) | P1-6, B1 |
 | KF-AKS-15 | Smoke produksi baca-saja setelah deploy: Range `/tiles/aceh-osm.pmtiles` = 206, `Cache-Control: public, max-age=86400, stale-while-revalidate=604800`, tanpa permintaan OSM publik/Carto, atribusi tampil. Smoke tidak memicu deploy. | W | Sebagian: smoke Range terhadap build lokal (`smoke-local-tiles.mjs`); smoke produksi setelah deploy belum | P1-6, B2 |
@@ -548,12 +548,15 @@ Tidak ada. Tujuh cacat yang terbuka di v0.4 ditutup oleh #206 (lihat §5.3).
 
 ### 5.2 Belum dicek ulang
 
-Cacat berikut tidak lagi terlihat jelas di kode, tetapi belum dibuktikan tertutup dengan repro: BMKG sebagian gagal tercatat sebagai sepi sah (P5-01), validator LLM meloloskan angka korban di luar jendela 3 kata atau ditulis terbilang (P8-02), dan konteks live Tanggapi di server selalu "tertunda" karena URL relatif (P8-04).
+Tidak ada. Tiga cacat yang belum dicek ulang di v0.5 dibuktikan masih ada dengan tes yang gagal, lalu ditutup pada Desember 2026 (lihat §5.3).
 
 ### 5.3 Tertutup sejak v0.3
 
 | Cacat | Ditutup oleh |
 | --- | --- |
+| BMKG TEWS: satu feed gagal dan feed lain tanpa gempa Aceh tercatat sebagai sepi sah (P5-01) | Desember 2026: hasil kosong dari sebagian feed dianggap gagal, cache lama tetap (`fetchBmkgTews`, tes di `sumber-eksternal.test.ts`) |
+| Validator LLM Tanggapi meloloskan angka korban di luar jendela 3 kata atau ditulis terbilang (P8-02) | Desember 2026: angka digit atau terbilang satu kalimat dengan kata korban ditolak bila tidak ada di sumber (`validate.ts`) |
+| Konteks live Tanggapi di server selalu "tertunda" karena `fetch` relatif (P8-04) | Desember 2026: `/api/panduan/ask` meneruskan origin permintaan ke `loadGuideContext` |
 | Cron overlay berurutan tanpa batas waktu total, lapisan terakhir/purge/revalidasi bisa tidak berjalan (P5-06, High) | #206: `refreshAllOverlayLive` serentak + batas 40 detik per lapisan |
 | `/api/stats/live` menyajikan fallback karangan "3 kejadian aktif" (P7-04, High) | #206: fallback `null`, Tanggapi menganggapnya tidak tersedia |
 | Regex penyaring berjalan atas seluruh body sebelum dipotong 160 karakter (P8-01, High) | #206: proses dibatasi 1000 karakter, token terpotong dibuang |
@@ -581,7 +584,7 @@ Temuan bug hunt 1 Desember 2026 yang lain (kode A/B/C dan P1–P7 baru) dilacak 
 1. Kebijakan PDP dan retensi laporan/PII (KNF-KAM-7, §3.4).
 2. Paket backup Supabase: pastikan backup harian aktif untuk KNF-AND-7, dan putuskan apakah PITR diaktifkan.
 3. Pemantau uptime eksternal untuk KNF-AND-5 belum dipilih.
-4. Pratinjau Vercel memakai Supabase produksi (`NEXT_PUBLIC_SUPABASE_URL` disetel untuk Preview dan Production). Alur E2E yang menulis data butuh proyek Supabase non-produksi (#201).
+4. Pratinjau Vercel memakai Supabase produksi (`NEXT_PUBLIC_SUPABASE_URL` disetel untuk Preview dan Production). Alur E2E yang menulis data butuh proyek Supabase non-produksi (#201). Sejak Desember 2026 klien service role menolak bekerja di pratinjau yang menunjuk produksi (`isPreviewOnProductionSupabase`), jadi kirim laporan warga dan penulisan lain yang memakai service role gagal tertutup di pratinjau. Penulisan yang memakai sesi staf sendiri (klien ber-RLS, misalnya `createServiceClient() ?? auth.supabase` di rute SIK) tetap sampai ke produksi bila staf masuk di pratinjau. Penutup penuhnya tetap env Preview yang diarahkan ke proyek non-produksi.
 5. Selisih rencana dan kode: rencana U2 menyebut enam sparkline, sedangkan uji `fe-67-visual-2.test.ts` di `main` mengunci lima sparkline dan ubin Hilang kosong. Butuh keputusan UI/UX + Data sebelum KF-VIS-2 dikode.
 6. DATA-4 menunggu jawaban tertulis penyedia Tatonas.
 7. Kebutuhan G32 (AI Daily Brief): perlu naskah sebelum dikode.

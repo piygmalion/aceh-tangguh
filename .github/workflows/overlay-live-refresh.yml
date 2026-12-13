@@ -29,6 +29,18 @@ jobs:
             echo "OVERLAY_CRON_SECRET not set — skip overlay live refresh"
             exit 0
           fi
-          curl -fsS -X POST "$OVERLAY_REFRESH_URL" \
+          # Isi respons dicetak agar lapisan atau sumber yang gagal terlihat di log.
+          # Respons hanya berisi status per lapisan, tanpa secret.
+          body=$(mktemp)
+          code=$(curl -sS -o "$body" -w '%{http_code}' -X POST "$OVERLAY_REFRESH_URL" \
             -H "Authorization: Bearer $OVERLAY_CRON_SECRET" \
-            -H "Content-Type: application/json"
+            -H "Content-Type: application/json")
+          echo "HTTP $code"
+          if command -v jq >/dev/null && jq -e . "$body" >/dev/null 2>&1; then
+            jq -r '"refreshed=\(.refreshed) failed=\(.failed) maritime.failed=\(.maritime.failed) warnings.ok=\(.warnings.ok)"' "$body" || true
+            jq -c '.layers[]? | select(.ok | not)' "$body" | sed 's/^/gagal: /' || true
+            jq -c '{maritime, warnings}' "$body" || true
+          else
+            head -c 4000 "$body"; echo
+          fi
+          [ "$code" -ge 200 ] && [ "$code" -lt 300 ]

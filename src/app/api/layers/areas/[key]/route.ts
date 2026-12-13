@@ -26,9 +26,9 @@ async function loadLegend(
 
 export async function GET(
   _req: NextRequest,
-  context: { params: { key: string } }
+  context: { params: Promise<{ key: string }> }
 ) {
-  const { key } = context.params;
+  const { key } = (await context.params);
   if (!isAreaLayerKey(key)) {
     return NextResponse.json({ error: "Unknown area layer" }, { status: 404 });
   }
