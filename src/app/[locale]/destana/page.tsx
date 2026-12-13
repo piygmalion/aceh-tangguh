@@ -4,7 +4,8 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { DestanaPublicList } from "@/components/sik/DestanaPublicList";
 import { Link } from "@/i18n/routing";
 
-export default async function DestanaPage({ params }: { params: { locale: string } }) {
+export default async function DestanaPage(props: { params: Promise<{ locale: string }> }) {
+  const params = await props.params;
   setRequestLocale(params.locale);
   const t = await getTranslations("destanaPublic");
   return (

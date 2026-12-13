@@ -67,10 +67,10 @@ describe("AN-52 isolation: GET PD modules do not scrape overlay upstream", () =>
   it("keeps scrape + calon sync on overlay cron, not on GET PD route", () => {
     const cron = read("src/app/api/cron/overlay-live/route.ts");
     assert.match(cron, /refreshAllOverlayLive/);
-    assert.match(cron, /revalidateTag\("peringatan-magma"\)/);
-    assert.match(cron, /revalidateTag\("peringatan-sipongi"\)/);
-    assert.match(cron, /revalidateTag\("peringatan-tatonas"\)/);
-    assert.match(cron, /revalidateTag\("maritime-perairan"\)/);
+    assert.match(cron, /revalidateTag\("peringatan-magma", \{ expire: 0 \}\)/);
+    assert.match(cron, /revalidateTag\("peringatan-sipongi", \{ expire: 0 \}\)/);
+    assert.match(cron, /revalidateTag\("peringatan-tatonas", \{ expire: 0 \}\)/);
+    assert.match(cron, /revalidateTag\("maritime-perairan", \{ expire: 0 \}\)/);
 
     const pdGet = read("src/app/api/peringatan-dini/route.ts");
     assert.match(pdGet, /getPeringatanDini/);

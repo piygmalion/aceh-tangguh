@@ -30,10 +30,8 @@ async function countSuperAdmins(
   return (data ?? []).filter((row) => normalizedRole(row.role) === "super_admin").length;
 }
 
-export async function PATCH(
-  req: NextRequest,
-  { params }: { params: { id: string } },
-) {
+export async function PATCH(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const originErr = rejectCrossOrigin(req);
   if (originErr) return originErr;
   const auth = await requireSuperAdminApi();
@@ -169,10 +167,8 @@ export async function PATCH(
   return (await terapkanPenangguhan()) ?? NextResponse.json({ ok: true });
 }
 
-export async function DELETE(
-  req: NextRequest,
-  { params }: { params: { id: string } },
-) {
+export async function DELETE(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const originErr = rejectCrossOrigin(req);
   if (originErr) return originErr;
   const auth = await requireSuperAdminApi();

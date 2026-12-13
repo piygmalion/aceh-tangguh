@@ -48,7 +48,7 @@ export function LokasiMapPicker({
       ref={mapRef}
       initialViewState={{ latitude, longitude, zoom: 12 }}
       mapStyle={mapStyle as never}
-      attributionControl
+      attributionControl={{}}
       cooperativeGestures
       style={{ width: "100%", height: "100%" }}
       aria-label={ariaLabel}
