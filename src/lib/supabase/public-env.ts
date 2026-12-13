@@ -20,3 +20,14 @@ export function supabaseAnonKey(): string {
     ACEH_TANGGUH_SUPABASE_ANON_KEY
   );
 }
+
+/**
+ * True on a Vercel preview deployment whose Supabase URL is the production project.
+ * Service-role writes are refused there, so trying a PR preview never writes real data.
+ */
+export function isPreviewOnProductionSupabase(): boolean {
+  return (
+    process.env.VERCEL_ENV === "preview" &&
+    supabaseUrl().includes("whojoxrbcdyotrpolgav")
+  );
+}
