@@ -25,6 +25,13 @@ jobs:
       fetched_at: ${{ steps.streak.outputs.fetched_at }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Push ke main lewat deploy key, karena ruleset "main: E2E wajib"
+          # hanya bisa memberi bypass ke Deploy keys di repo akun pribadi.
+          # Secret kosong: checkout jatuh ke GITHUB_TOKEN seperti sebelumnya.
+          # Commit data diberi penanda lewati-CI: push lewat deploy key memicu
+          # workflow on: push, sedangkan push GITHUB_TOKEN tidak.
+          ssh-key: ${{ secrets.DATA_PUSH_DEPLOY_KEY }}
 
       - uses: actions/setup-node@v4
         with:
@@ -81,7 +88,7 @@ jobs:
           if git diff --staged --quiet; then
             echo "No DIBI changes to commit"
           else
-            git commit -m "chore(dibi): refresh Aceh fixture [automated]"
+            git commit -m "chore(dibi): refresh Aceh fixture [automated] [skip ci]"
             git push
           fi
         env:
