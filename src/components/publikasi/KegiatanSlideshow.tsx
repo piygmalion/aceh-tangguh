@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { Calendar, ChevronLeft, ChevronRight, ExternalLink, MapPin } from "lucide-react";
+import { Calendar, ChevronLeft, ChevronRight, ExternalLink, MapPin, Pause, Play } from "lucide-react";
 import { GlassPanel } from "@/components/ui/GlassPanel";
 import { fetchPublicApi } from "@/lib/preview/public-api";
 import {
@@ -49,6 +49,8 @@ export function KegiatanSlideshow() {
   const intervalMs = (data?.metadata.interval_detik || KEGIATAN_INTERVAL_DETIK) * 1000;
   const [index, setIndex] = useState(0);
   const [hovering, setHovering] = useState(false);
+  // WCAG 2.2.2: slide berganti sendiri lebih dari 5 detik, jadi harus bisa dijeda.
+  const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
@@ -76,10 +78,10 @@ export function KegiatanSlideshow() {
   );
 
   useEffect(() => {
-    if (reducedMotion || hovering || items.length < 2) return;
+    if (paused || reducedMotion || hovering || items.length < 2) return;
     const id = window.setInterval(() => goTo(index + 1), intervalMs);
     return () => window.clearInterval(id);
-  }, [goTo, hovering, index, intervalMs, items.length, reducedMotion]);
+  }, [goTo, hovering, index, intervalMs, items.length, paused, reducedMotion]);
 
   const current = items[index] ?? null;
   const photo = current ? coverUrl(current) : null;
@@ -232,7 +234,7 @@ export function KegiatanSlideshow() {
           </>
         ) : null}
 
-        {canCycle && !reducedMotion && !hovering ? (
+        {canCycle && !reducedMotion && !hovering && !paused ? (
           <div className="absolute inset-x-0 bottom-0 z-10 h-0.5 overflow-hidden bg-white/15">
             <div
               key={index}
@@ -246,8 +248,20 @@ export function KegiatanSlideshow() {
       </div>
 
       {canCycle ? (
+        <div className="flex items-center justify-center gap-2 bg-[color:color-mix(in_srgb,var(--bg-raised)_80%,transparent)] px-4 py-3">
+        {!reducedMotion ? (
+          <button
+            type="button"
+            onClick={() => setPaused((p) => !p)}
+            aria-label={paused ? t("kegiatanPlay") : t("kegiatanPause")}
+            data-kegiatan-autoplay
+            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[var(--text)] hover:bg-[var(--bg-muted)]"
+          >
+            {paused ? <Play size={14} aria-hidden /> : <Pause size={14} aria-hidden />}
+          </button>
+        ) : null}
         <div
-          className="flex flex-wrap items-center justify-center gap-1 bg-[color:color-mix(in_srgb,var(--bg-raised)_80%,transparent)] px-4 py-3"
+          className="flex flex-wrap items-center justify-center gap-1"
           role="tablist"
           aria-label={t("kegiatanAria")}
         >
@@ -273,6 +287,7 @@ export function KegiatanSlideshow() {
               />
             </button>
           ))}
+        </div>
         </div>
       ) : null}
     </div>
