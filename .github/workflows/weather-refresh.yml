@@ -20,6 +20,8 @@ jobs:
           # Push ke main lewat deploy key, karena ruleset "main: E2E wajib"
           # hanya bisa memberi bypass ke Deploy keys di repo akun pribadi.
           # Secret kosong: checkout jatuh ke GITHUB_TOKEN seperti sebelumnya.
+          # Commit data diberi penanda lewati-CI: push lewat deploy key memicu
+          # workflow on: push, sedangkan push GITHUB_TOKEN tidak.
           ssh-key: ${{ secrets.DATA_PUSH_DEPLOY_KEY }}
 
       - uses: actions/setup-node@v4
