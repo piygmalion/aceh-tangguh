@@ -40,6 +40,8 @@ export function EmergencyStrip() {
   return (
     <div
       data-emergency-strip
+      role="region"
+      aria-label={t("emergencyAria")}
       className="flex h-[30px] items-center bg-[var(--topbar-bg)] text-[var(--topbar-fg)]"
     >
       <div
@@ -47,7 +49,6 @@ export function EmergencyStrip() {
           "mx-auto flex h-full w-full max-w-6xl items-center gap-x-3 overflow-hidden px-3 whitespace-nowrap sm:gap-x-4 sm:px-4",
           TYPE_FLOOR_CLASS,
         )}
-        aria-label={t("emergencyAria")}
       >
         {/* Below 640px the full strip is ~525px wide and was clipped. Phones get
             short labels; Pusdalops (no number yet) joins from 430px. */}

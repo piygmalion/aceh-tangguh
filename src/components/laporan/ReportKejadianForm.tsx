@@ -156,13 +156,14 @@ export function ReportKejadianForm() {
 
   return (
     <div>
-      <div className="mb-8 flex flex-wrap items-center gap-2" role="list" aria-label={t("stepsAria")}>
+      {/* Native <ol>/<li> instead of role="listitem" on a <button>, which hid
+          the button role from screen readers (WCAG 4.1.2). */}
+      <ol className="mb-8 flex flex-wrap items-center gap-2" aria-label={t("stepsAria")}>
         {STEPS.map((key, i) => (
-          <div key={key} className="flex items-center gap-2">
+          <li key={key} className="flex items-center gap-2">
             {i > 0 ? <span className="hidden text-white/20 sm:inline" aria-hidden>—</span> : null}
             <button
               type="button"
-              role="listitem"
               aria-current={step === i ? "step" : undefined}
               className={cn("step-pill", step === i && "is-active")}
               onClick={() => keLangkah(i)}
@@ -170,9 +171,9 @@ export function ReportKejadianForm() {
               <span className="step-num">{i + 1}</span>
               {t(`step.${key}`)}
             </button>
-          </div>
+          </li>
         ))}
-      </div>
+      </ol>
 
       <div className="glass flex flex-col gap-6 rounded-2xl border border-input p-5 sm:p-8">
         {step === 0 && (

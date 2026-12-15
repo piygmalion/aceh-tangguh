@@ -145,7 +145,7 @@ export function AdminShell({
           </nav>
         </div>
       </aside>
-      <section className="min-w-0 flex-1">{children}</section>
+      <main id="konten" tabIndex={-1} className="min-w-0 flex-1 focus:outline-none">{children}</main>
     </div>
   );
 }

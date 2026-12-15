@@ -185,7 +185,7 @@ describe("FE-72 map chrome at 390", () => {
       next.render(createElement(QueryClientProvider, { client }, intl));
     });
 
-    const handle = document.querySelector("button[aria-label='Buka panel layer']");
+    const handle = document.querySelector("button[data-layer-handle]");
     assert.ok(handle instanceof HTMLButtonElement);
     await act(async () => {
       handle.click();

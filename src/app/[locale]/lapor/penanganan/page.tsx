@@ -14,7 +14,7 @@ export default async function LaporPenangananPage(
   return (
     <>
       <SiteNav />
-      <main className="mx-auto max-w-2xl px-4 pb-16 pt-28">
+      <main id="konten" tabIndex={-1} className="mx-auto max-w-2xl px-4 pb-16 pt-28">
         <StaticPreviewCallout />
         <ReportPenangananForm />
       </main>

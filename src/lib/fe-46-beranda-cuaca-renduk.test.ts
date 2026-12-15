@@ -35,7 +35,9 @@ const CUACA_I18N = [
 describe("FE-46 cuaca slideshow, copy, footer, renduk", () => {
   it("CuacaStrip shows all kabupaten as a 5s carousel, not a six-card pick", () => {
     const src = read("src/components/beranda/CuacaStrip.tsx");
-    assert.match(src, /aria-roledescription="carousel"/);
+    // a11y audit 2026-12-15: list semantics kept, scroller focusable (axe listitem, scrollable-region-focusable)
+    assert.doesNotMatch(src, /role="region"\n\s*aria-roledescription/);
+    assert.match(src, /<ul\s+ref={scrollerRef}\s+tabIndex={0}/);
     assert.match(src, /5000/);
     assert.match(src, /data-weather-card|data-cuaca-card/);
     assert.match(src, /kabupaten_kota/);

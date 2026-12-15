@@ -265,10 +265,11 @@ export function CuacaStrip() {
               }
             }}
           >
+            {/* A <ul> keeps list semantics for its <li> cards; the scroller is
+                focusable so keyboard users can scroll it (WCAG 2.1.1). */}
             <ul
               ref={scrollerRef}
-              role="region"
-              aria-roledescription="carousel"
+              tabIndex={0}
               aria-label={t("cuaca.carouselAria")}
               onScroll={syncIndexFromScroll}
               className={cn(

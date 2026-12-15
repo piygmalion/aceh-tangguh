@@ -15,7 +15,7 @@ export async function StaticPreviewNotice({
 }) {
   const t = await getTranslations("staticPreview");
   const body = (
-    <main className="mx-auto flex min-h-[70vh] max-w-lg items-center px-4 pb-16 pt-28">
+    <main id="konten" tabIndex={-1} className="mx-auto flex min-h-[70vh] max-w-lg items-center px-4 pb-16 pt-28">
       <GlassPanel className="w-full p-6 sm:p-8">
         <p className={cn("text-[var(--text-dim)]", TYPE_KICKER_CLASS)}>
           {t("kicker")}

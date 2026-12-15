@@ -368,16 +368,6 @@ function Sel({ kartu, besar }: { kartu: Kartu; besar?: boolean }) {
       rel={kartu.external ? "noopener noreferrer" : undefined}
       data-peringatan={kartu.key}
       className={kelas}
-      aria-label={t("peringatan.ariaKartu", {
-        bahaya: kartu.bahaya,
-        lembaga: kartu.lembaga,
-        tone:
-          kartu.chip === "stale"
-            ? tp("stale")
-            : kartu.chip === "info"
-              ? tp("tone.info")
-              : tp(`tone.${kartu.tone}`),
-      })}
     >
       {isi}
     </a>
