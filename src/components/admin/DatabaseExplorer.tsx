@@ -234,7 +234,7 @@ export function DatabaseExplorer() {
 
       {error ? <FieldError className="mt-3">{error}</FieldError> : null}
 
-      <div className="mt-4 overflow-x-auto">
+      <div className="mt-4 overflow-x-auto" tabIndex={0} role="region" aria-label="Tabel database">
         <table className="min-w-full text-left text-sm">
           <thead className="text-muted-foreground">
             <tr>

@@ -761,7 +761,7 @@ export function R3PChartSection({
                 </div>
 
                 <div
-                  className="mt-3 flex items-center justify-center gap-1.5"
+                  className="mt-3 flex items-center justify-center gap-0.5"
                   role="presentation"
                 >
                   {SLIDE_IDS.map((id, i) => (
@@ -771,12 +771,18 @@ export function R3PChartSection({
                       aria-label={t(`slides.${id}`)}
                       aria-current={i === index ? "true" : undefined}
                       onClick={() => goTo(i)}
-                      className={`h-1.5 rounded-full transition ${
-                        i === index
-                          ? "w-6 bg-[var(--primary)]"
-                          : "w-1.5 bg-[var(--border)] hover:bg-[var(--text-dim)]"
-                      }`}
-                    />
+                      // 24x24 hit area (WCAG 2.5.8); the visible dot stays small.
+                      className="group inline-flex h-6 min-w-6 items-center justify-center rounded-full"
+                    >
+                      <span
+                        aria-hidden
+                        className={`h-1.5 rounded-full transition ${
+                          i === index
+                            ? "w-6 bg-[var(--primary)]"
+                            : "w-1.5 bg-[var(--border)] group-hover:bg-[var(--text-dim)]"
+                        }`}
+                      />
+                    </button>
                   ))}
                 </div>
 

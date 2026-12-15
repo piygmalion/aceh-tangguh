@@ -199,7 +199,8 @@ describe("AN-43 FE-43 inventory", () => {
     const id = JSON.parse(read("messages/id.json")) as { admin: Record<string, string> };
     const en = JSON.parse(read("messages/en.json")) as { admin: Record<string, string> };
     assert.match(ui, /OPS_FEED_HREFS/);
-    assert.match(ui, /opsDashOpenAria/);
+    // a11y audit 2026-12-15: link name comes from visible card text (WCAG 2.5.3).
+    assert.doesNotMatch(ui, /aria-label=\{t\("opsDashOpenAria"/);
     assert.match(ui, /view\.feeds\.map\(\(feed\) => feed\.id\)/);
     assert.doesNotMatch(ui, /FilterId = "all" \| "logistik" \| "kejadian" \| "destana" \| "rehab"/);
     assert.match(ui, /href=\{feed\.href\}/);

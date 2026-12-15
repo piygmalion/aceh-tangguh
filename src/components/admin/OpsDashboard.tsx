@@ -308,10 +308,10 @@ export function OpsDashboard({
             const Icon = FEED_ICON[feed.id];
             const idle = feed.volume <= 0;
             return (
+              // No aria-label: visible module name and counts are the link name (WCAG 2.5.3).
               <Link
                 key={feed.id}
                 href={feed.href}
-                aria-label={t("opsDashOpenAria", { module: t(FEED_NAV[feed.id]) })}
                 className="block"
               >
                 <GlassPanel
@@ -427,7 +427,6 @@ export function OpsDashboard({
                   <Link
                     href={OPS_FEED_HREFS[row.id]}
                     className={cn("block rounded-lg border border-transparent px-1 py-1", INTERACTIVE_SURFACE)}
-                    aria-label={t("opsDashOpenAria", { module: t(FEED_NAV[row.id]) })}
                   >
                     <div className={cn("flex items-center justify-between gap-2", TYPE_FLOOR_CLASS)}>
                       <span>{t(FEED_NAV[row.id])}</span>

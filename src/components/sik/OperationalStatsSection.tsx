@@ -61,6 +61,7 @@ export function OperationalStatsSection() {
         <select
           className="rounded-full border border-[var(--glass-border)] bg-[var(--bg)] px-3 py-2 text-sm"
           value={year}
+          aria-label="Tahun"
           onChange={(e) => setYear(e.target.value)}
         >
           {years.map((y) => (
@@ -72,12 +73,14 @@ export function OperationalStatsSection() {
         <input
           className="rounded-full border border-[var(--glass-border)] bg-[var(--bg)] px-3 py-2 text-sm"
           placeholder="Kabupaten/Kota"
+          aria-label="Kabupaten/Kota"
           value={kabupaten}
           onChange={(e) => setKabupaten(e.target.value)}
         />
         <select
           className="rounded-full border border-[var(--glass-border)] bg-[var(--bg)] px-3 py-2 text-sm"
           value={jenis}
+          aria-label="Jenis bencana"
           onChange={(e) => setJenis(e.target.value)}
         >
           <option value="">Semua jenis</option>

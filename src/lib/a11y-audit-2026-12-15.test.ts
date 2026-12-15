@@ -54,3 +54,42 @@ describe("a11y audit 2026-12-15", () => {
     assert.match(src, /<main>/);
   });
 });
+
+// Staff console pass (logged in with a test super_admin, 20 pages, desktop + 390px).
+describe("a11y audit 2026-12-15: staff console", () => {
+  it("wide admin tables scroll inside a focusable, labelled region (WCAG 2.1.1)", () => {
+    for (const f of [
+      "src/components/sik/KejadianOpsList.tsx",
+      "src/components/sik/SdbKatalogList.tsx",
+      "src/components/admin/DatabaseExplorer.tsx",
+      "src/components/anggaran/AnggaranDashboard.tsx",
+      "src/components/admin/DailyBriefManager.tsx",
+      "src/components/admin/CmsPublikasiManager.tsx",
+      "src/components/admin/CmsKejadianManager.tsx",
+    ]) {
+      for (const tag of read(f).match(/<div className="[^"]*overflow-x-auto[^"]*"[^>]*>/g) ?? []) {
+        assert.match(tag, /tabIndex=\{0\} role="region" aria-label=/, `${f}: ${tag}`);
+      }
+    }
+  });
+
+  it("CMS grid columns can shrink so the 390px layout does not scroll sideways (WCAG 1.4.10)", () => {
+    for (const f of ["src/components/admin/CmsPublikasiManager.tsx", "src/components/admin/CmsKejadianManager.tsx"]) {
+      assert.match(read(f), /lg:grid-cols-\[1fr_22rem\] \[&>\*\]:min-w-0/);
+    }
+  });
+
+  it("filter selects have names and ops cards use their visible text", () => {
+    const stats = read("src/components/sik/OperationalStatsSection.tsx");
+    assert.match(stats, /aria-label="Tahun"/);
+    assert.match(stats, /aria-label="Jenis bencana"/);
+    assert.match(read("src/components/sik/KejadianOpsList.tsx"), /aria-label=\{t\("opsStatusAria"\)\}/);
+    assert.doesNotMatch(read("src/components/admin/OpsDashboard.tsx"), /aria-label=\{t\("opsDashOpenAria"/);
+  });
+
+  it("master and publik pages have an h1; R3P dots have a 24px hit area", () => {
+    assert.match(read("src/app/[locale]/admin/(console)/sik/master/page.tsx"), /<h1 className="sr-only">/);
+    assert.match(read("src/app/[locale]/admin/(console)/sik/publik/page.tsx"), /<h1 className="sr-only">/);
+    assert.match(read("src/components/R3PChartSection.tsx"), /inline-flex h-6 min-w-6/);
+  });
+});

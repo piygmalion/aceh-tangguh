@@ -47,7 +47,7 @@ export function SdbKatalogList() {
 
   return (
     <AdminListChrome heading={t("title")} lead={t("lead")} error={error}>
-      <div className="mt-4 overflow-x-auto">
+      <div className="mt-4 overflow-x-auto" tabIndex={0} role="region" aria-label="Tabel katalog SDB">
         <table className="min-w-full text-left text-sm">
           <thead className="text-[var(--text-dim)]">
             <tr>

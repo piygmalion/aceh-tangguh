@@ -109,10 +109,12 @@ export function KejadianOpsList() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder={t("searchPlaceholder")}
-          className="w-52 rounded-full border border-[var(--glass-border)] bg-[var(--bg)] px-3 py-2 text-sm outline-none"
+          aria-label={t("opsSearchAria")}
+          className="w-52 rounded-full border border-[var(--glass-border)] bg-[var(--bg)] px-3 py-2 text-sm"
         />
         <select
           value={state.status}
+          aria-label={t("opsStatusAria")}
           onChange={(e) => {
             replace({ status: e.target.value });
           }}
@@ -128,7 +130,8 @@ export function KejadianOpsList() {
           {t("search")}
         </Button>
       </form>
-      <div className="mt-4 overflow-x-auto">
+      {/* Focusable so keyboard users can scroll a wide table (WCAG 2.1.1). */}
+      <div className="mt-4 overflow-x-auto" tabIndex={0} role="region" aria-label={t("opsSearchAria")}>
         <table className="min-w-full text-left text-sm">
           <thead className="text-[var(--text-dim)]">
             <tr>
