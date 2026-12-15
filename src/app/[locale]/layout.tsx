@@ -76,6 +76,7 @@ export default async function LocaleLayout(
   setRequestLocale(locale);
   const messages = await getMessages();
   const meta = messages.meta as { title?: string; description?: string } | undefined;
+  const nav = messages.nav as { skipToContent?: string } | undefined;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -95,6 +96,11 @@ export default async function LocaleLayout(
       suppressHydrationWarning
     >
       <body className={plusJakarta.className}>
+        {/* First tab stop on every page: jump past the emergency strip and
+            header straight to <main id="konten"> (WCAG 2.4.1 Bypass Blocks). */}
+        <a href="#konten" className="skip-link">
+          {nav?.skipToContent ?? "Lewati ke konten utama"}
+        </a>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <NextIntlClientProvider messages={messagesForPublicClient(messages)}>
           <QueryProvider>

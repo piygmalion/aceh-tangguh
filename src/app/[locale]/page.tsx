@@ -25,7 +25,7 @@ export default async function HomePage(
   return (
     <>
       <SiteNav />
-      <main className="overflow-x-hidden pb-[4.5rem] md:pb-0">
+      <main id="konten" tabIndex={-1} className="overflow-x-hidden pb-[4.5rem] md:pb-0">
         <DataHero />
         <TentangSection />
         <LaporCta />

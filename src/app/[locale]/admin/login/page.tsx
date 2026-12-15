@@ -17,7 +17,7 @@ export default async function AdminLoginPage(
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-lg items-center px-4 pb-16 pt-28">
+    <main id="konten" tabIndex={-1} className="mx-auto flex min-h-screen max-w-lg items-center px-4 pb-16 pt-28">
       <LoginForm
         initialError={searchParams.error === "invite_invalid" ? t("inviteInvalid") : null}
       />

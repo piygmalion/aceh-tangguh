@@ -13,7 +13,7 @@ test.describe("Alur 1: warga melapor kejadian", () => {
     await expect(page.locator("#gps-latitude")).toBeVisible();
 
     // Penanda langkah juga tidak boleh melompati pemeriksaan lokasi.
-    await page.getByRole("listitem").filter({ hasText: "Pelapor" }).click();
+    await page.getByRole("button", { name: /Pelapor/ }).click();
     await expect(page.locator("#reporter-nik")).toHaveCount(0);
 
     await page.locator("#gps-latitude").fill("3.25");

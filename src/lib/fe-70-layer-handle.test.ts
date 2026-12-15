@@ -122,7 +122,7 @@ describe("FE-70 layer handle at 390", () => {
       next.render(createElement(QueryClientProvider, { client }, intl));
     });
 
-    const button = document.querySelector("button[aria-label='Buka panel layer']");
+    const button = document.querySelector("button[data-layer-handle]");
     assert.ok(button instanceof HTMLButtonElement);
     assert.match(button.textContent ?? "", /Panel layer/);
     assert.equal(button.hidden, false);
@@ -138,7 +138,8 @@ describe("FE-70 layer handle at 390", () => {
     });
 
     assert.equal(button.getAttribute("aria-expanded"), "true");
-    assert.equal(button.getAttribute("aria-label"), "Tutup panel layer");
+    // a11y audit 2026-12-15: name comes from visible "Panel layer" text (WCAG 2.5.3); state from aria-expanded.
+    assert.equal(button.getAttribute("aria-label"), null);
     assert.match(aside.className, /max-md:max-h-\[min\(52vh,28rem\)\]/);
     assert.ok(aside.textContent?.includes("Lokasi"));
   });

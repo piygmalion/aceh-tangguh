@@ -11,7 +11,7 @@ export default async function NomorPentingPage(props: { params: Promise<{ locale
   return (
     <>
       <SiteNav />
-      <main className="mx-auto max-w-6xl px-4 pb-16 pt-28">
+      <main id="konten" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-16 pt-28">
         <p className="text-sm text-[var(--text-dim)]">
           <Link href="/" className="hover:text-[var(--primary)]">
             {t("backHome")}

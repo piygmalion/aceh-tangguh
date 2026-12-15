@@ -661,6 +661,35 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
+/* Skip link (WCAG 2.4.1): hidden until focused, then pinned top-left above
+   the emergency strip and header. Burnt orange fill with white text, 7.2:1. */
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.5rem;
+  z-index: 100;
+  transform: translateY(-200%);
+  border-radius: 0.5rem;
+  background: var(--aksi);
+  color: #ffffff;
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: none;
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--aksi);
+}
+
+/* The skip-link target receives focus programmatically; it needs no ring. */
+main[tabindex="-1"]:focus {
+  outline: none;
+}
+
 .maplibregl-map {
   font: inherit;
 }

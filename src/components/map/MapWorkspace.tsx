@@ -57,6 +57,9 @@ function MapWorkspaceInner() {
       data-feature-popup={featurePopupOpen ? "open" : undefined}
       className="relative h-[100svh] w-full overflow-hidden bg-[var(--bg)] text-[var(--text)]"
     >
+      {/* Map canvas is the page's main content; display:contents keeps the
+          absolute layout untouched while giving /peta a main landmark (WCAG 1.3.1). */}
+      <main id="konten" tabIndex={-1} className="contents">
       <MapViewport
         view={state.view}
         onViewChange={setView}
@@ -73,6 +76,7 @@ function MapWorkspaceInner() {
         nasaDate={state.nasaDate}
         onFeaturePopupChange={onFeaturePopupChange}
       />
+      </main>
       {villageSelection && isAdminLodArea(state.areaLayer) ? (
         <AreaProfilPanel
           selection={villageSelection}

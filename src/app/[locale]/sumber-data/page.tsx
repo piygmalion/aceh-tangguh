@@ -17,7 +17,7 @@ export default async function SumberDataPage(
   return (
     <>
       <SiteNav />
-      <main className="mx-auto max-w-3xl px-4 pb-16 pt-28">
+      <main id="konten" tabIndex={-1} className="mx-auto max-w-3xl px-4 pb-16 pt-28">
         <p className="text-sm text-[var(--text-dim)]">
           <Link href="/" className="hover:text-[var(--primary)]">
             {t("backHome")}
@@ -44,7 +44,7 @@ export default async function SumberDataPage(
                 className="scroll-mt-28 rounded-2xl border border-[var(--glass-border)] bg-[color:color-mix(in_srgb,var(--bg-raised)_40%,transparent)] p-5"
               >
                 <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
-                <dl className="mt-3 grid gap-2 text-sm text-[var(--text-dim)] sm:grid-cols-[8rem_1fr]">
+                <dl className="mt-3 grid gap-2 text-sm text-[var(--text-dim)] [overflow-wrap:anywhere] sm:grid-cols-[8rem_1fr]">
                   <dt className="font-medium text-[var(--text)]">{t("source")}</dt>
                   <dd>{entry.source}</dd>
                   <dt className="font-medium text-[var(--text)]">{t("license")}</dt>

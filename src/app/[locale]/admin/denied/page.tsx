@@ -8,7 +8,7 @@ export default async function AdminDeniedPage() {
   const ctx = await getAuthContext();
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-lg items-center px-4 pb-16 pt-28">
+    <main id="konten" tabIndex={-1} className="mx-auto flex min-h-screen max-w-lg items-center px-4 pb-16 pt-28">
       <GlassPanel className="w-full p-6 sm:p-8">
         <h1 className="text-xl font-semibold">{t("deniedTitle")}</h1>
         <p className="mt-2 text-sm text-[var(--text-dim)]">{t("deniedLead")}</p>

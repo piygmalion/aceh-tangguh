@@ -194,7 +194,9 @@ export function MapToolbar({
           setExpanded((v) => !v);
         }}
         aria-expanded={expanded}
-        aria-label={expanded ? t("toolbarClose") : t("toolbarOpen")}
+        // No aria-label: the visible "Panel layer" text is the name, so voice
+        // control users can say what they see (WCAG 2.5.3); aria-expanded gives state.
+        data-layer-handle=""
       >
         <span className="grid h-8 w-8 place-items-center rounded-lg bg-[var(--bg-muted)] text-[var(--text)]">
           <Layers size={15} />
