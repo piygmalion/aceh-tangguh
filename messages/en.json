@@ -47,7 +47,8 @@
     "emergency117Label": "BNPB call centre",
     "emergencyPusdalops": "Pusdalops",
     "emergencyMissing": "not available",
-    "emergencyClock": "WIB"
+    "emergencyClock": "WIB",
+    "aksesibilitas": "Accessibility"
   },
   "hero": {
     "title": "Stay ready for a resilient Aceh,<br></br>respond for better handling.",
@@ -1957,5 +1958,37 @@
       "lead": "BPBA staff sign in to the console for moderation and internal data.",
       "button": "Enter the system"
     }
+  },
+  "aksesibilitas": {
+    "title": "Accessibility Statement",
+    "lead": "SIK Aceh aims to make disaster information usable by everyone, including people using screen readers, keyboards and screen magnification. Our target is WCAG 2.2 level AA.",
+    "backHome": "Home",
+    "status": {
+      "title": "Conformance status",
+      "body": "Partially conformant with WCAG 2.2 AA. An audit on 15 December 2026 found 11 issues on public pages; 10 have been fixed. Every code change is checked automatically with axe-core before it is merged."
+    },
+    "batasan": {
+      "title": "Known limitations",
+      "lead": "The following parts are not yet fully accessible. We are working on them.",
+      "peta": "The interactive map is drawn on a canvas, so map points are not read by screen readers. Use the Disaster Data page for the same data as tables.",
+      "legenda": "The status legend on the map page is not yet inside a named page region (landmark).",
+      "grafik": "Some dashboard charts do not yet have an alternative data table.",
+      "admin": "The admin console for BPBA and BPBD staff has not been fully audited.",
+      "pembacaLayar": "The site has not yet been tested directly with screen readers (TalkBack, NVDA, VoiceOver); testing is scheduled."
+    },
+    "alternatif": {
+      "title": "In an emergency",
+      "body": "Do not wait for this site. If you have trouble using the report form in an emergency, call the numbers on the page",
+      "nomorPenting": "Emergency Numbers"
+    },
+    "kontak": {
+      "title": "Report a barrier",
+      "body": "TODO_KONTAK_AKSESIBILITAS"
+    },
+    "metode": {
+      "title": "How we test",
+      "body": "Automated axe-core scans on desktop and mobile, light and dark themes; manual keyboard testing; and layout checks at 320 pixels wide."
+    },
+    "diperbarui": "Last updated 15 December 2026."
   }
 }

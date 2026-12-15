@@ -13,6 +13,7 @@ const HALAMAN = [
   "/id/lapor/kejadian",
   "/id/admin/login",
   "/id/brief/2000-01-01",
+  "/id/aksesibilitas",
 ];
 
 for (const jalur of HALAMAN) {
