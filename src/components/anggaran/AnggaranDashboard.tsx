@@ -640,7 +640,7 @@ export function AnggaranDashboard() {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabel anggaran">
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead className={cn("bg-[var(--bg-muted)] text-[var(--text-dim)]", TYPE_KICKER_CLASS)}>
               <tr>

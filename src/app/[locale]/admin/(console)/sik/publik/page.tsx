@@ -8,6 +8,8 @@ export default async function SikPublikCmsPage() {
   if (!canAccessModule(profile, "publikCms", roleModules)) return <SikForbidden />;
   return (
     <div className="flex flex-col gap-4">
+      {/* Page heading for screen readers; each manager below has its own h2. */}
+      <h1 className="sr-only">Layanan publik</h1>
       <SikResourceManager
         resource="nomorPenting"
         title="Nomor penting"

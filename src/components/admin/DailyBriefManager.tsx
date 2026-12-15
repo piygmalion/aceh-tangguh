@@ -188,14 +188,17 @@ export function DailyBriefManager() {
         </FieldGroup>
       </form>
 
-      <div className="mt-6 overflow-x-auto">
+      <div className="mt-6 overflow-x-auto" tabIndex={0} role="region" aria-label={t("dailyBriefTitle")}>
         <table className="w-full min-w-[36rem] text-left text-sm">
           <thead>
             <tr className="border-b border-[var(--border)] text-[var(--text-dim)]">
               <th className="px-2 py-2 font-medium">{t("dailyBriefName")}</th>
               <th className="px-2 py-2 font-medium">{t("dailyBriefPhone")}</th>
               <th className="px-2 py-2 font-medium">{t("staffColStatus")}</th>
-              <th className="px-2 py-2 font-medium" />
+              {/* relative: keeps the absolutely positioned sr-only text inside the scroller. */}
+              <th className="relative px-2 py-2 font-medium">
+                <span className="sr-only">Aksi</span>
+              </th>
             </tr>
           </thead>
           <tbody>

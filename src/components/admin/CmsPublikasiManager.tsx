@@ -116,7 +116,7 @@ export function CmsPublikasiManager() {
   }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_22rem]">
+    <div className="grid gap-4 lg:grid-cols-[1fr_22rem] [&>*]:min-w-0">
       <GlassPanel className="p-4 sm:p-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -142,7 +142,7 @@ export function CmsPublikasiManager() {
           </form>
         </div>
         {error ? <FieldError className="mt-3">{error}</FieldError> : null}
-        <div className="mt-4 overflow-x-auto">
+        <div className="mt-4 overflow-x-auto" tabIndex={0} role="region" aria-label={t("cmsPublikasiTitle")}>
           <table className="min-w-full text-left text-sm">
             <thead className="text-muted-foreground">
               <tr>

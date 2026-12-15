@@ -8,6 +8,8 @@ export default async function SikMasterPage() {
   if (!canAccessModule(profile, "master", roleModules)) return <SikForbidden />;
   return (
     <div className="flex flex-col gap-4">
+      {/* Page heading for screen readers; each manager below has its own h2. */}
+      <h1 className="sr-only">Master data</h1>
       <SikResourceManager
         resource="instansi"
         title="Instansi"
