@@ -74,3 +74,7 @@ Baca [`CONTRIBUTING.md`](CONTRIBUTING.md) sebelum membuka pull request. Isinya s
 Masalah keamanan dilaporkan sesuai [`SECURITY.md`](SECURITY.md), bukan lewat issue publik.
 
 Repo ini juga dikerjakan dengan bantuan agen AI. Instruksi untuk mereka ada di [`AGENTS.md`](AGENTS.md) dan `.cursor/`.
+
+## Lisensi
+
+Kode sumber Aceh Tangguh dirilis di bawah [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0-only). Setiap turunan, termasuk yang dijalankan sebagai layanan web, wajib membuka kode sumbernya dengan lisensi yang sama. Data dari instansi tetap mengikuti lisensi dan atribusi sumber aslinya.
