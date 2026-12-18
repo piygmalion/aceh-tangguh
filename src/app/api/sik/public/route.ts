@@ -19,7 +19,9 @@ export async function GET(req: NextRequest) {
 
   if (kind === "nomor-penting") {
     if (!client) return NextResponse.json({ items: [] });
-    const { data } = await client.from("nomor_penting").select("*").order("urutan");
+    const { data, error } = await client.from("nomor_penting").select("*").order("urutan");
+    // Galat basis data tidak boleh tampil sebagai "belum ada nomor".
+    if (error) return NextResponse.json({ error: "nomor_penting_gagal" }, { status: 502 });
     return NextResponse.json({ items: data ?? [] });
   }
 
