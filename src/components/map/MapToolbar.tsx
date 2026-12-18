@@ -41,6 +41,7 @@ import { StatusLegend } from "@/components/map/StatusLegend";
 import { TYPE_FLOOR_CLASS, TYPE_KICKER_CLASS } from "@/lib/type-floor";
 import { NASA_NRT_LAYER_KEYS, type FirmsResponse, type NasaNrtLayerKey } from "@/lib/nasa-nrt/types";
 import { cn } from "@/lib/utils";
+import { isOverlaySementara } from "@/lib/overlay-sementara";
 
 async function fetchAreaLegend(key: AreaLayerKey): Promise<LegendModel | null> {
   const res = await fetchPublicApi(`/api/layers/areas/${key}`);
@@ -84,6 +85,21 @@ function OverlayHealthChip({
       tone={health === "stale" ? "warn" : "danger"}
       className={cn("mt-0.5 px-2 py-0.5", TYPE_FLOOR_CLASS)}
     >
+      {label}
+    </Chip>
+  );
+}
+
+function OverlaySementaraChip({
+  overlayKey,
+  label,
+}: {
+  overlayKey: OverlayLayerKey;
+  label: string;
+}) {
+  if (!isOverlaySementara(overlayKey)) return null;
+  return (
+    <Chip tone="warn" className={cn("mt-0.5 px-2 py-0.5", TYPE_FLOOR_CLASS)}>
       {label}
     </Chip>
   );
@@ -548,10 +564,19 @@ export function MapToolbar({
                         <span className="min-w-0 flex-1">
                           <span className="leading-snug">{t(key)}</span>
                           <OverlayHealthChip health={health} t={t} />
+                          <OverlaySementaraChip
+                            overlayKey={key}
+                            label={t("overlaySementara")}
+                          />
                         </span>
                       </label>
                     );
                   })}
+                  {group.options.some((key) => isOverlaySementara(key)) ? (
+                    <p className={cn("px-1 pt-1 leading-snug text-[var(--text-dim)]", TYPE_FLOOR_CLASS)}>
+                      {t("overlaySementaraHint")}
+                    </p>
+                  ) : null}
                 </fieldset>
               ))}
               <fieldset className="map-chrome-inset space-y-0.5 rounded-xl p-2">
@@ -677,6 +702,10 @@ export function MapToolbar({
                           <span className="min-w-0 flex-1">
                             <span>{t(key)}</span>
                             <OverlayHealthChip health={health} t={t} />
+                            <OverlaySementaraChip
+                              overlayKey={key}
+                              label={t("overlaySementara")}
+                            />
                           </span>
                         </li>
                       );
