@@ -1,0 +1,46 @@
+# Konfigurasi agen Pengelola SIK Aceh (Hermes Agent).
+# Hanya kunci yang berbeda dari bawaan Hermes ditulis di sini.
+# Model dan penyedia dipilih pemilik saat memasang: `pengelola-sik model`.
+# Kunci API ditaruh di .env profil, tidak pernah di berkas ini.
+
+approvals:
+  # Perintah berbahaya ditanyakan ke pemilik. Jalan tanpa orang (cron,
+  # bangun dari kanban, API) menolak perintah berbahaya.
+  mode: manual
+  cron_mode: deny
+  single_query_mode: deny
+  unattended_mode: deny
+  # Lantai keras: ditolak di semua mode, juga saat pemilik ada.
+  # Merge, approve, dan semua tulisan ke produksi hanya oleh pemilik sendiri.
+  deny:
+    - 'gh pr merge*'
+    - 'gh pr review*--approve*'
+    - 'gh pr review* -a'
+    - 'gh pr review* -a *'
+    - '*gh api*/merge*'
+    - '*gh api*auto_merge*'
+    - '*gh api*/rulesets*'
+    - '*gh api*/keys*'
+    - '*gh api*/secrets*'
+    - 'gh secret*'
+    - 'gh variable set*'
+    - 'gh repo edit*'
+    - 'gh repo delete*'
+    - 'gh workflow run*'
+    - 'git push*--force*'
+    - 'git push* -f*'
+    - 'git push*main*'
+    - 'git push*master*'
+    - 'supabase db push*'
+    - 'supabase db reset*'
+    - 'supabase migration repair*'
+    - 'supabase link*'
+    - 'supabase secrets*'
+    - 'npx supabase*'
+    - 'vercel*--prod*'
+    - 'vercel promote*'
+    - 'vercel env*'
+    - 'vercel rollback*'
+    - 'npx vercel*'
+    - '*psql*whojoxrbcdyotrpolgav*'
+    - '*whojoxrbcdyotrpolgav*service_role*'
