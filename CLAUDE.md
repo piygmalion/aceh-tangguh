@@ -54,6 +54,7 @@ Berkas di `.claude/rules/` dimuat otomatis hanya saat Claude menyentuh path yang
 | --- | --- |
 | `/verifikasi` | Sebelum klaim selesai, commit akhir, atau membuka PR. |
 | `/catat-pelajaran` | Setelah koreksi pemilik atau kesalahan yang bisa terulang. |
+| `/frontend-design-audit` | Audit kegunaan UI (15 prinsip, skala 0–4). Bawaan evaluasi saja; lihat aturan lokal di akhir `SKILL.md`. |
 
 Skill wilayah lama tetap di `.cursor/skills/` (misalnya `aceh-*`, `diagnosis-pr-ci-vercel`, `security-review`). Baca langsung bila relevan.
 
