@@ -20,7 +20,7 @@ if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
 }
 
 $daftarProfil = (& hermes profile list 2>$null | Out-String)
-if ($daftarProfil -match "(^|\s|◆)$([regex]::Escape($Profil))(\s|$)") {
+if ($daftarProfil -match "(^|[^\w-])$([regex]::Escape($Profil))(\s|$)") {
   Write-Host "Profil $Profil sudah ada: memperbarui dari $DirAgen"
   & hermes profile install $DirAgen --force --alias -y
 } else {

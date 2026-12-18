@@ -23,48 +23,34 @@ Aturan perilaku ada di `SOUL.md`. Yang dikunci mesin ada di `config.yaml`:
 
 Perubahan basis data produksi selalu diserahkan sebagai berkas SQL untuk pemilik jalankan di SQL Editor Supabase.
 
-## Pemasangan di VPS Ubuntu 24.04
+## Pemasangan di VPS Ubuntu
 
-Pilih **OS biasa → Ubuntu 24.04 LTS** saat memesan VPS (bukan templat aplikasi "Hermes Agent"): agen perlu Node 22, git, `gh`, dan repo di mesin yang sama. Ukuran: 2 vCPU, RAM 4 GB atau lebih, disk 40 GB.
+Pilih **OS biasa → Ubuntu LTS** (24.04 atau 26.04) saat memesan VPS, bukan templat aplikasi "Hermes Agent": agen perlu Node 22, git, `gh`, dan repo di mesin yang sama. Ukuran minimum: 2 vCPU, RAM 4 GB, disk 40 GB.
 
-### 1. Siapkan mesin (sebagai root, sekali)
+### 1. Pasang Panel VPS SIK Aceh di Windows
 
-```bash
-apt-get update && apt-get -y upgrade
-apt-get install -y git curl build-essential ufw
-ufw allow OpenSSH && ufw --force enable          # tidak ada port lain yang dibuka
+Panel adalah menu kecil di PowerShell untuk semua pekerjaan rutin di VPS (bicara dengan agen, status, perbarui, jadwal, log, perawatan). Ia memakai SSH bawaan Windows dengan kunci; kata sandi tidak disimpan.
 
-# Node 22 (sesuai .nvmrc)
-curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && apt-get install -y nodejs
-
-# GitHub CLI (repo resmi)
-curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg -o /usr/share/keyrings/githubcli-archive-keyring.gpg
-echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" > /etc/apt/sources.list.d/github-cli.list
-apt-get update && apt-get install -y gh
-
-# Pengguna khusus agen, tanpa sudo
-adduser --disabled-password --gecos "" hermes
-loginctl enable-linger hermes                    # layanan agen tetap jalan tanpa login
+```powershell
+powershell -ExecutionPolicy Bypass -File agen\hermes\panel\pasang-panel.ps1
 ```
 
-### 2. Pasang Hermes (sebagai pengguna `hermes`)
+Tanpa salinan repo, unduh dulu: `irm https://raw.githubusercontent.com/piygmalion/aceh-tangguh/main/agen/hermes/panel/pasang-panel.ps1 -OutFile $env:TEMP\pasang-panel.ps1; powershell -ExecutionPolicy Bypass -File $env:TEMP\pasang-panel.ps1`.
 
-```bash
-su - hermes
-curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
-source ~/.bashrc
-hermes --version
-```
+Hasilnya shortcut **Panel VPS SIK Aceh** di Desktop. Saat pertama dibuka, panel menanyakan alamat IP VPS.
 
-### 3. Klon repo dan pasang profil
+### 2. Kunci SSH dan penyiapan VPS (sekali)
 
-```bash
-git clone https://github.com/piygmalion/aceh-tangguh.git ~/aceh-tangguh
-cd ~/aceh-tangguh && npm ci
-bash agen/hermes/skrip/pasang.sh telegram        # atau tanpa argumen untuk laporan lokal saja
-```
+Di panel:
 
-Skrip ini memasang profil `pengelola-sik`, menyetel folder kerja obrolan ke repo, dan membuat dua jadwal dalam keadaan **jeda**. Aman dijalankan ulang setelah `git pull` untuk memperbarui agen.
+1. **K**: membuat kunci SSH di `%USERPROFILE%\.ssh\sik_vps_ed25519` dan memasangnya ke root. Masukkan kata sandi root VPS sekali (dari panel penyedia).
+2. **S**: menjalankan `skrip/siapkan-vps.sh` sebagai root. Skrip memasang paket dasar, firewall (hanya SSH), Node 22 (biner resmi, dicek SHA-256), GitHub CLI, pengguna `hermes` tanpa sudo (kunci SSH Anda disalin ke situ), Hermes Agent, klon repo, `npm ci`, dan profil `pengelola-sik` dengan jadwal dalam keadaan **jeda**. Aman diulang.
+
+Cara manual tanpa panel, sebagai root di VPS: `curl -fsSL https://raw.githubusercontent.com/piygmalion/aceh-tangguh/main/agen/hermes/skrip/siapkan-vps.sh | bash`.
+
+### 3. Masuk sebagai pengguna agen
+
+Menu **8** di panel membuka terminal VPS sebagai `hermes`. Langkah 4 sampai 6 dikerjakan di terminal itu.
 
 ### 4. Token GitHub khusus agen
 
@@ -81,14 +67,7 @@ nano "$(hermes -p pengelola-sik config env-path)"
 # GH_TOKEN=github_pat_...
 ```
 
-Atur juga identitas commit agen di repo itu:
-
-```bash
-cd ~/aceh-tangguh
-git config user.name "Pengelola SIK Aceh"
-git config user.email "92039011+piygmalion@users.noreply.github.com"
-git config credential.helper '!gh auth git-credential'
-```
+Identitas commit agen dan `gh` sebagai pembantu kredensial git sudah disetel oleh `siapkan-vps.sh`.
 
 ### 5. Pilih model
 
@@ -107,16 +86,14 @@ Untuk pekerjaan kode, pilih model kelas teratas dari penyedia yang Anda punya ku
    TELEGRAM_BOT_TOKEN=...
    TELEGRAM_ALLOWED_USERS=<ID Anda saja>
    ```
-4. Pasang gateway sebagai layanan (satu gateway melayani semua profil):
+4. Pasang gateway sebagai layanan (satu gateway melayani semua profil): menu **G** di panel, atau
    ```bash
-   hermes gateway install
-   hermes gateway start
-   hermes gateway status
+   hermes gateway install && hermes gateway start && hermes gateway status
    ```
 
 Tanpa gateway, jadwal tidak berjalan. WhatsApp tidak dipakai untuk agen ini (notifikasi PR ke WhatsApp tetap mati sesuai keputusan 30 Oktober).
 
-### 7. Uji lalu nyalakan jadwal
+### 7. Uji lalu nyalakan jadwal (atau menu 3 dan 7 di panel)
 
 ```bash
 cd ~/aceh-tangguh
@@ -139,7 +116,7 @@ Jangan menjalankan agen yang sama di Windows dan VPS sekaligus dengan token Tele
 
 ## Memperbarui agen
 
-Ubah berkas di folder ini lewat PR, naikkan `version` di `distribution.yaml`, lalu setelah merge di VPS:
+Ubah berkas di folder ini lewat PR, naikkan `version` di `distribution.yaml`, lalu setelah merge pilih menu **4** di panel, atau di VPS:
 
 ```bash
 cd ~/aceh-tangguh && git pull && bash agen/hermes/skrip/pasang.sh telegram
@@ -157,4 +134,7 @@ config.yaml          approvals dan daftar tolak perintah
 skills/sik-aceh/     empat skill (triase, kerjakan tiket, tinjau PR, laporan)
 skrip/pasang.sh      pemasang Linux/macOS/WSL2
 skrip/pasang.ps1     pemasang Windows
+skrip/siapkan-vps.sh penyiapan VPS Ubuntu sekali jalan (sebagai root)
+panel/PanelVPS.ps1   menu pengelolaan VPS dari Windows
+panel/pasang-panel.ps1  pasang panel + shortcut Desktop
 ```
