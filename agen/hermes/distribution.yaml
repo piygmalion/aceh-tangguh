@@ -1,0 +1,12 @@
+name: pengelola-sik
+version: 0.1.0
+description: "Pengelola pengembangan SIK Aceh: triase backlog, kerjakan tiket lewat PR, tinjau PR, laporan harian. Tidak pernah merge atau menulis ke produksi."
+hermes_requires: ">=1.0.0"
+author: "Pygmalion Indonesia"
+license: "Proprietary"
+
+env_requires:
+  - name: GH_TOKEN
+    description: "Token GitHub fine-grained khusus agen, hanya repo piygmalion/aceh-tangguh: Contents RW, Pull requests RW, Issues RW, Actions R, Metadata R. Tanpa Administration dan Secrets. Boleh dikosongkan bila memakai `gh auth login` di GH_CONFIG_DIR profil."
+    required: false
+    default: ""
