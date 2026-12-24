@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 const patchSchema = z.object({
   table: z.string(),
   id: z.string().min(1),
-  patch: z.record(z.unknown()),
+  patch: z.record(z.string(), z.unknown()),
 });
 
 export async function GET(req: NextRequest) {
@@ -144,7 +144,7 @@ export async function PATCH(req: NextRequest) {
 const writeSchema = z.object({
   table: z.string(),
   id: z.string().min(1).optional(),
-  row: z.record(z.unknown()).optional(),
+  row: z.record(z.string(), z.unknown()).optional(),
 });
 
 export async function POST(req: NextRequest) {

@@ -33,7 +33,7 @@ export const kejadianSubmitSchema = z.object({
   jenis_bencana: z.enum(LAPORAN_JENIS_SLUGS),
   lokasi: lokasiSchema,
   pelapor: pelaporSchema,
-  jawaban: z.record(z.unknown()).default({}),
+  jawaban: z.record(z.string(), z.unknown()).default({}),
   addendum: z.string().max(500).optional(),
   consent: z.literal(true),
 });
@@ -57,7 +57,7 @@ export const penangananSubmitSchema = z.object({
   jenis_bantuan: z.array(z.string()).default([]),
   jumlah_penerima_estimasi: z.number().int().positive().optional(),
   rating_kepuasan: z.number().int().min(1).max(5).optional(),
-  jawaban: z.record(z.unknown()).default({}),
+  jawaban: z.record(z.string(), z.unknown()).default({}),
   addendum: z.string().max(500).optional(),
   // Pelapor selalu mengirim NIK dan telepon/email, jadi persetujuan wajib (B9).
   consent: z.literal(true),

@@ -1,6 +1,7 @@
 import { randomUUID } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
+import { bacaJsonTerbatas, BATAS_BODY } from "@/lib/security/batas-body";
 import { guardPublicPost } from "@/lib/security/public-post";
 import { pathKarantinaVideo, periksaPermintaanUnggahLangsung } from "@/lib/laporan/unggah-langsung";
 
@@ -20,8 +21,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Layanan unggah belum siap. Coba lagi nanti." }, { status: 503 });
   }
 
-  const body = await req.json().catch(() => null);
-  const cek = periksaPermintaanUnggahLangsung(body);
+  const body = await bacaJsonTerbatas(req, BATAS_BODY.kecil);
+  if (body.terlaluBesar) return body.terlaluBesar;
+  const cek = periksaPermintaanUnggahLangsung(body.data ?? null);
   if (!cek.ok) return NextResponse.json({ error: cek.pesan }, { status: 400 });
 
   // Masuk karantina; baru bisa dilampirkan setelah /upload/periksa memindahkannya.

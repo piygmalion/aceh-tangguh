@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isStaticExport } from "@/lib/preview/env";
+import { bacaJsonTerbatas, BATAS_BODY } from "@/lib/security/batas-body";
 import { guardPublicPost } from "@/lib/security/public-post";
 import { loadGuideFaqCatalog } from "@/lib/panduan/faq-cms";
 import { GUIDE_INTENTS } from "@/lib/panduan/intents";
@@ -61,7 +62,9 @@ export async function POST(req: NextRequest) {
   const guard = await guardPublicPost(req, "panduan-ask", 20);
   if (guard) return guard;
 
-  const json = (await req.json().catch(() => null)) as Record<string, unknown> | null;
+  const body = await bacaJsonTerbatas(req, BATAS_BODY.kecil);
+  if (body.terlaluBesar) return body.terlaluBesar;
+  const json = (body.data ?? null) as Record<string, unknown> | null;
   const query = sanitizeUnknownQuery(typeof json?.query === "string" ? json.query : "");
   if (query.length < 2) {
     return NextResponse.json({ ok: false }, { status: 422 });

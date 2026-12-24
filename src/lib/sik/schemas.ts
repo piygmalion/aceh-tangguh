@@ -59,7 +59,7 @@ export const kejadianWizardSchema = z.object({
   is_bencana: z.boolean().optional(),
   status: z.enum(["draft", "aktif", "selesai", "diarsipkan"]).optional(),
   fase_data: z.enum(FASE_DATA).optional(),
-  laporan_id: z.string().uuid().optional().nullable(),
+  laporan_id: z.guid().optional().nullable(),
   lokasi: z
     .array(
       z.object({
@@ -165,7 +165,7 @@ const pengungsiCellSchema = z.object({
 });
 
 export const pengungsianKajiSchema = z.object({
-  tempat_pengungsian_id: z.string().uuid(),
+  tempat_pengungsian_id: z.guid(),
   tanggal: z.string().min(8),
   jumlah_kk: int0,
   jiwa: z.record(z.string(), pengungsiCellSchema).optional().nullable(),
@@ -178,7 +178,7 @@ export const faseDataSchema = z.object({
 });
 
 export const verifikasiSchema = z.object({
-  laporan_id: z.string().uuid(),
+  laporan_id: z.guid(),
 });
 
 export const permintaanPelatihanSchema = z.object({

@@ -6,6 +6,7 @@ import {
   extensionForMime,
   isAllowedUploadField,
 } from "@/lib/security/magic-bytes";
+import { bacaFormTerbatas, BATAS_BODY } from "@/lib/security/batas-body";
 import { guardPublicPost } from "@/lib/security/public-post";
 import {
   isReencodableImageMime,
@@ -26,7 +27,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Layanan unggah belum siap. Coba lagi nanti." }, { status: 503 });
   }
 
-  const form = await req.formData();
+  const body = await bacaFormTerbatas(req, BATAS_BODY.unggah);
+  if (body.terlaluBesar) return body.terlaluBesar;
+  const form = body.data;
+  if (!form) {
+    return NextResponse.json({ error: "Format permintaan tidak valid." }, { status: 400 });
+  }
   const file = form.get("file");
   const laporanTipe = String(form.get("laporan_tipe") ?? "").trim();
   const fieldKey = String(form.get("field_key") ?? "").trim();

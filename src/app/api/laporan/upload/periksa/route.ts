@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
 import { detectMimeFromMagic } from "@/lib/security/magic-bytes";
+import { bacaJsonTerbatas, BATAS_BODY } from "@/lib/security/batas-body";
 import { guardPublicPost } from "@/lib/security/public-post";
 import { MAKS_BYTE_VIDEO, pathVideoLangsungValid, pathVideoTerverifikasi } from "@/lib/laporan/unggah-langsung";
 import { bersihkanMetadataVideo } from "@/lib/laporan/strip-video-meta";
@@ -22,8 +23,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Layanan unggah belum siap. Coba lagi nanti." }, { status: 503 });
   }
 
-  const body = (await req.json().catch(() => null)) as { path?: unknown } | null;
-  const path = body?.path;
+  const body = await bacaJsonTerbatas(req, BATAS_BODY.kecil);
+  if (body.terlaluBesar) return body.terlaluBesar;
+  const path = (body.data as { path?: unknown } | null | undefined)?.path;
   if (!pathVideoLangsungValid(path)) {
     return NextResponse.json({ error: "Berkas tidak valid." }, { status: 400 });
   }
