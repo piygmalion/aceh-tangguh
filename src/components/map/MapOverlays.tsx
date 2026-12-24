@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import type { FeatureCollection } from "geojson";
 import { useMemo } from "react";
+import { useTranslations } from "next-intl";
 import { Layer, Popup, Source } from "react-map-gl/maplibre";
 import { MapFeatureCard, fetchFeatureCard } from "@/components/map/MapFeatureCard";
 import { toFeatureCard } from "@/lib/feature-card";
@@ -25,6 +26,7 @@ import {
   overlayAttribution,
 } from "@/lib/overlay-layers";
 import type { OverlayLayerKey } from "@/lib/types";
+import { isOverlaySementara } from "@/lib/overlay-sementara";
 
 const EMPTY_FC: FeatureCollection = { type: "FeatureCollection", features: [] };
 
@@ -312,6 +314,8 @@ function OverlayPopup({
   const lng = Number.isFinite(hit.lng) ? hit.lng : 96.5;
   const lat = Number.isFinite(hit.lat) ? hit.lat : 4.3;
   const card = data ?? (isError ? overlayFallbackCard(hit) : null);
+  const t = useTranslations("map");
+  const sementara = isOverlaySementara(hit.key);
 
   return (
     <Popup
@@ -325,6 +329,14 @@ function OverlayPopup({
       onClose={onClose}
       closeOnClick={false}
     >
+      {sementara ? (
+        <p
+          role="note"
+          className="mb-1 rounded-md border border-[var(--warn)] bg-[var(--warn-dim)] px-2 py-1 text-[0.8125rem] leading-snug text-[var(--text)]"
+        >
+          <strong>{t("overlaySementara")}.</strong> {t("overlaySementaraHint")}
+        </p>
+      ) : null}
       <MapFeatureCard
         card={card}
         loading={isFetching && !data}
