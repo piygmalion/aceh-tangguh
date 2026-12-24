@@ -47,7 +47,8 @@
     "emergency117Label": "Call Center BNPB",
     "emergencyPusdalops": "Pusdalops",
     "emergencyMissing": "belum ada",
-    "emergencyClock": "WIB"
+    "emergencyClock": "WIB",
+    "aksesibilitas": "Aksesibilitas"
   },
   "hero": {
     "title": "Siaga untuk Aceh yang tangguh,<br></br>tanggapi untuk penanganan lebih baik",
@@ -1961,5 +1962,37 @@
       "lead": "Petugas BPBA masuk ke konsol untuk moderasi dan data internal.",
       "button": "Masuk ke sistem"
     }
+  },
+  "aksesibilitas": {
+    "title": "Pernyataan Aksesibilitas",
+    "lead": "SIK Aceh berupaya agar informasi kebencanaan bisa dipakai semua warga, termasuk pengguna pembaca layar, papan ketik, dan pembesaran layar. Target kami adalah WCAG 2.2 tingkat AA.",
+    "backHome": "Beranda",
+    "status": {
+      "title": "Status kepatuhan",
+      "body": "Sebagian sesuai dengan WCAG 2.2 AA. Audit 15 Desember 2026 menemukan 11 masalah di halaman publik; 10 sudah diperbaiki. Setiap perubahan kode diperiksa otomatis dengan axe-core sebelum digabungkan."
+    },
+    "batasan": {
+      "title": "Batasan yang diketahui",
+      "lead": "Bagian berikut belum sepenuhnya aksesibel. Kami sedang memperbaikinya.",
+      "peta": "Peta interaktif digambar di kanvas sehingga titik di peta tidak dibacakan pembaca layar. Gunakan halaman Data Bencana untuk data yang sama dalam bentuk tabel.",
+      "legenda": "Legenda status di halaman peta belum berada di dalam wilayah halaman (landmark) yang bernama.",
+      "grafik": "Sebagian grafik di dasbor belum punya tabel data alternatif.",
+      "admin": "Konsol admin untuk staf BPBA dan BPBD belum selesai diaudit.",
+      "pembacaLayar": "Situs belum diuji langsung dengan pembaca layar (TalkBack, NVDA, VoiceOver); pengujian dijadwalkan."
+    },
+    "alternatif": {
+      "title": "Dalam keadaan darurat",
+      "body": "Jangan menunggu situs ini. Bila Anda kesulitan memakai formulir laporan saat darurat, hubungi langsung nomor di halaman",
+      "nomorPenting": "Nomor Penting"
+    },
+    "kontak": {
+      "title": "Laporkan hambatan",
+      "body": "TODO_KONTAK_AKSESIBILITAS"
+    },
+    "metode": {
+      "title": "Cara kami menguji",
+      "body": "Pemindaian otomatis axe-core pada desktop dan ponsel, tema terang dan gelap; uji manual dengan papan ketik; dan pemeriksaan tampilan pada lebar 320 piksel."
+    },
+    "diperbarui": "Terakhir diperbarui 15 Desember 2026."
   }
 }
