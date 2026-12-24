@@ -47,7 +47,9 @@ export function KegiatanSlideshow() {
 
   const items = data?.kegiatan ?? [];
   const intervalMs = (data?.metadata.interval_detik || KEGIATAN_INTERVAL_DETIK) * 1000;
-  const [index, setIndex] = useState(0);
+  const [indexMentah, setIndex] = useState(0);
+  // Daftar bisa memendek setelah refetch; indeks dijepit saat render, bukan lewat efek.
+  const index = items.length === 0 ? 0 : Math.min(indexMentah, items.length - 1);
   const [hovering, setHovering] = useState(false);
   // WCAG 2.2.2: slide berganti sendiri lebih dari 5 detik, jadi harus bisa dijeda.
   const [paused, setPaused] = useState(false);
@@ -60,14 +62,6 @@ export function KegiatanSlideshow() {
     mq.addEventListener("change", apply);
     return () => mq.removeEventListener("change", apply);
   }, []);
-
-  useEffect(() => {
-    if (items.length === 0) {
-      setIndex(0);
-      return;
-    }
-    setIndex((current) => Math.min(current, items.length - 1));
-  }, [items.length]);
 
   const goTo = useCallback(
     (next: number) => {

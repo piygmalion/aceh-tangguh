@@ -43,15 +43,15 @@ export function MediaBackdrop({
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const apply = () => setReducedMotion(mq.matches);
+    const apply = () => {
+      setReducedMotion(mq.matches);
+      // Kembali ke slide pertama saat gerak dikurangi, agar putaran mulai dari awal lagi nanti.
+      if (mq.matches) setIndex(0);
+    };
     apply();
     mq.addEventListener("change", apply);
     return () => mq.removeEventListener("change", apply);
   }, []);
-
-  useEffect(() => {
-    if (reducedMotion) setIndex(0);
-  }, [reducedMotion]);
 
   const cycling =
     slides.length > 1 && !videoSrc && !reducedMotion && !paused && !hoverPaused;
