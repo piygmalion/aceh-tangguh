@@ -1,8 +1,16 @@
+import type { Metadata } from "next";
+import { judulHalaman } from "@/i18n/judul-halaman";
+import { RemahRoti } from "@/components/RemahRoti";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
 import { DATA_SOURCES } from "@/lib/data-sources";
-import { Link } from "@/i18n/routing";
+
+export async function generateMetadata(props: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  return judulHalaman(props, "sumberData");
+}
 
 export default async function SumberDataPage(
   props: {
@@ -11,6 +19,7 @@ export default async function SumberDataPage(
 ) {
   const params = await props.params;
   setRequestLocale(params.locale);
+  const nav = await getTranslations("nav");
   const t = await getTranslations("sumberData");
   const locale = params.locale;
 
@@ -18,15 +27,7 @@ export default async function SumberDataPage(
     <>
       <SiteNav />
       <main id="konten" tabIndex={-1} className="mx-auto max-w-3xl px-4 pb-16 pt-28">
-        <p className="text-sm text-[var(--text-dim)]">
-          <Link href="/" className="hover:text-[var(--primary)]">
-            {t("backHome")}
-          </Link>
-          {" · "}
-          <Link href="/metodologi" className="hover:text-[var(--primary)]">
-            {t("seeMetodologi")}
-          </Link>
-        </p>
+        <RemahRoti items={[{ label: nav("home"), href: "/" }]} current={nav("sumberData")} />
         <h1 className="mt-4 text-3xl font-semibold tracking-tight md:text-4xl">
           {t("title")}
         </h1>

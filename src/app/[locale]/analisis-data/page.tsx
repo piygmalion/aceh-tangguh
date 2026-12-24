@@ -1,9 +1,17 @@
+import type { Metadata } from "next";
+import { judulHalaman } from "@/i18n/judul-halaman";
+import { RemahRoti } from "@/components/RemahRoti";
 import { Suspense } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
 import { AnalisisWorkspace } from "@/components/analisis/AnalisisWorkspace";
-import { Link } from "@/i18n/routing";
+
+export async function generateMetadata(props: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  return judulHalaman(props, "analisisData");
+}
 
 export default async function AnalisisDataPage(
   props: {
@@ -12,6 +20,7 @@ export default async function AnalisisDataPage(
 ) {
   const params = await props.params;
   setRequestLocale(params.locale);
+  const nav = await getTranslations("nav");
   const t = await getTranslations("analisisData");
   const tn = await getTranslations("nav");
 
@@ -19,27 +28,7 @@ export default async function AnalisisDataPage(
     <>
       <SiteNav />
       <main id="konten" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-16 pt-28">
-        <p className="text-sm text-[var(--text-dim)]">
-          <Link href="/" className="hover:text-[var(--primary)]">
-            {t("backHome")}
-          </Link>
-          {" · "}
-          <Link href="/data-bencana" className="hover:text-[var(--primary)]">
-            {t("seeTable")}
-          </Link>
-          {" · "}
-          <Link href="/peta" className="hover:text-[var(--primary)]">
-            {t("seeMap")}
-          </Link>
-          {" · "}
-          <Link href="/metodologi" className="hover:text-[var(--primary)]">
-            {t("seeMetode")}
-          </Link>
-          {" · "}
-          <Link href="/sumber-data" className="hover:text-[var(--primary)]">
-            {t("seeSumber")}
-          </Link>
-        </p>
+        <RemahRoti items={[{ label: nav("home"), href: "/" }, { label: nav("data") }]} current={nav("analisisData")} />
         <p className="type-kicker mt-4 text-[var(--eyebrow)]">{t("kicker")}</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">
           {t("title")}

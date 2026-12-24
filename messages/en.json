@@ -1,7 +1,22 @@
 {
   "meta": {
     "title": "SIK Aceh",
-    "description": "Sistem Informasi Kebencanaan Aceh — Aceh Disaster Information System"
+    "description": "Sistem Informasi Kebencanaan Aceh — Aceh Disaster Information System",
+    "halaman": {
+      "peta": "Map",
+      "dataBencana": "Events table",
+      "analisisData": "Disaster data analysis",
+      "publikasi": "Publications",
+      "sumberData": "Data sources",
+      "metodologi": "Methodology",
+      "destana": "Disaster-resilient villages",
+      "nomorPenting": "Emergency numbers",
+      "pelatihan": "Education and training",
+      "mitra": "Disaster partners",
+      "lapor": "Report",
+      "laporKejadian": "Report incident",
+      "laporPenanganan": "Report response"
+    }
   },
   "staticPreview": {
     "kicker": "GitHub Pages preview",
@@ -1963,5 +1978,13 @@
       "lead": "BPBA staff sign in to the console for moderation and internal data.",
       "button": "Enter the system"
     }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "lead": "This address does not exist or has moved. Choose one of the destinations below.",
+    "home": "Back to home",
+    "peta": "Open the map",
+    "lapor": "Report an incident",
+    "nomorPenting": "Emergency numbers"
   }
 }
