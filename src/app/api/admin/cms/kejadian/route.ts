@@ -15,7 +15,7 @@ const upsertSchema = z.object({
   desa: z.string().nullable().optional(),
   longitude: z.number().min(94).max(99).nullable().optional(),
   latitude: z.number().min(2).max(6).nullable().optional(),
-  payload: z.record(z.unknown()).optional(),
+  payload: z.record(z.string(), z.unknown()).optional(),
 });
 
 export async function GET(req: NextRequest) {

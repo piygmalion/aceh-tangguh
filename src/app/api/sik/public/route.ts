@@ -4,6 +4,7 @@ import { loadPublishedFaqCms } from "@/lib/panduan/faq-cms";
 import { loadKejadianOperasiPublik } from "@/lib/sik/public";
 import { tarikhFromWaktu } from "@/lib/sik/juklak";
 import { permintaanPelatihanSchema } from "@/lib/sik/schemas";
+import { bacaJsonTerbatas, BATAS_BODY } from "@/lib/security/batas-body";
 import { guardPublicPost } from "@/lib/security/public-post";
 import { rateLimitAsync } from "@/lib/security/rate-limit";
 
@@ -127,8 +128,9 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const blocked = await guardPublicPost(req, "sik-public-pelatihan", 8);
   if (blocked) return blocked;
-  const json = await req.json().catch(() => null);
-  const parsed = permintaanPelatihanSchema.safeParse(json);
+  const body = await bacaJsonTerbatas(req, BATAS_BODY.kecil);
+  if (body.terlaluBesar) return body.terlaluBesar;
+  const parsed = permintaanPelatihanSchema.safeParse(body.data ?? null);
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }

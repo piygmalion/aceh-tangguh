@@ -37,7 +37,7 @@ function requireStaffLaporanClient():
 
 const patchSchema = z.object({
   tipe: z.enum(["kejadian", "penanganan"]),
-  id: z.string().uuid(),
+  id: z.guid(),
   status: z.enum([
     "draft",
     "submitted",

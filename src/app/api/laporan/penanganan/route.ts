@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { penangananSubmitSchema } from "@/lib/laporan/schemas";
 import { pesanValidasi } from "@/lib/laporan/api-error";
 import { LaporanConfigError, submitPenanganan } from "@/lib/laporan/service";
+import { bacaJsonTerbatas, BATAS_BODY } from "@/lib/security/batas-body";
 import { guardPublicPost } from "@/lib/security/public-post";
 import { LokasiDiLuarAcehError } from "@/lib/laporan/crypto";
 import { validasiJawaban } from "@/lib/laporan/validasi-jawaban";
@@ -13,10 +14,10 @@ export async function POST(req: NextRequest) {
   const blocked = await guardPublicPost(req, "laporan-penanganan", 8);
   if (blocked) return blocked;
 
-  let json: unknown;
-  try {
-    json = await req.json();
-  } catch {
+  const body = await bacaJsonTerbatas(req, BATAS_BODY.laporan);
+  if (body.terlaluBesar) return body.terlaluBesar;
+  const json = body.data;
+  if (json === undefined) {
     return NextResponse.json({ error: "Format permintaan tidak valid." }, { status: 400 });
   }
 

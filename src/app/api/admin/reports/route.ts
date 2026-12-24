@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 const STATUSES: ReportStatus[] = ["queued", "published", "rejected"];
 
 const patchSchema = z.object({
-  id: z.string().uuid(),
+  id: z.guid(),
   status: z.enum(["queued", "published", "rejected"]),
 });
 

@@ -18,7 +18,7 @@ const upsertSchema = z.object({
   description: z.string().max(2000).nullable().optional(),
   published_at: z.string().nullable().optional(),
   tags: z.array(z.string()).optional(),
-  payload: z.record(z.unknown()).optional(),
+  payload: z.record(z.string(), z.unknown()).optional(),
 });
 
 export async function GET(req: NextRequest) {
