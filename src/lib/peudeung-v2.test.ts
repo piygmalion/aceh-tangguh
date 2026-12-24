@@ -64,7 +64,8 @@ describe("Hijau-oranye chrome locks (struktur Peudeung v2)", () => {
     assert.equal(en.nav.emergencyMissing, "not available");
     const idMap = JSON.parse(read("messages/id.json")) as { map: Record<string, string> };
     assert.match(idMap.map.statusNote, /PVMBG/);
-    assert.match(idMap.map.statusNote, /bukan hex resmi/);
+    // Salinan awam (audit desain D3): tetap menyatakan warna bukan kode resmi PVMBG.
+    assert.match(idMap.map.statusNote, /bukan kode warna resmi/);
   });
 
   it("keeps the emergency strip whole on phones (320–430px)", () => {

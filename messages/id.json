@@ -11,7 +11,7 @@
     "adminLead": "Konsol staf membutuhkan server Next.js dan sesi Supabase. Deploy aplikasi lengkap (bukan GitHub Pages) untuk masuk.",
     "backHome": "Kembali ke beranda",
     "banner": "Pratinjau statis GitHub Pages — data dari fixtures. Admin, laporan, dan API tidak berjalan di sini.",
-    "fixtureBanner": "Mode offline — menampilkan snapshot fixture karena data live Supabase belum tersedia."
+    "fixtureBanner": "Mode luring: menampilkan salinan data terakhir karena data langsung belum tersedia."
   },
   "nav": {
     "skipToContent": "Lewati ke konten utama",
@@ -115,7 +115,7 @@
     "tooltipTahun": "{meninggal} meninggal/hilang · {rusak} rumah rusak",
     "attribution": "Sumber data: Badan Nasional Penanggulangan Bencana (BNPB), Data Informasi Bencana Indonesia (DIBI), dasbor publik “Data Informasi Bencana Indonesia”. Ditampilkan hanya untuk Provinsi Aceh (filter provinsi=Aceh, is_bencana=true).",
     "updated": "Diambil {time}.",
-    "fixtureNote": "Menampilkan snapshot fixture karena API DIBI tidak tersedia.",
+    "fixtureNote": "Menampilkan salinan data terakhir karena DIBI sedang tidak menjawab.",
     "sourceLink": "Buka dasbor DIBI BNPB"
   },
   "mapTeaser": {
@@ -212,7 +212,7 @@
     "statusWaspada": "Waspada",
     "statusSiaga": "Siaga",
     "statusAwas": "Awas",
-    "statusNote": "Pendekatan warna hijau, kuning, dan oranye PVMBG, bukan hex resmi.",
+    "statusNote": "Warna hijau, kuning, dan oranye mengikuti pendekatan warna PVMBG, bukan kode warna resminya.",
     "areaOff": "Tidak aktif",
     "themeLight": "Terang",
     "themeDark": "Gelap",
@@ -233,7 +233,7 @@
     "krbSedang": "Sedang",
     "krbTinggi": "Tinggi",
     "coordApprox": "Koordinat perkiraan",
-    "coordOffshore": "Lepas pantai / di luar bbox",
+    "coordOffshore": "Lepas pantai atau di luar wilayah Aceh",
     "coordApproxLegend": "Chip “Koordinat perkiraan” menandai lon/lat integer terpotong dari sumber — bukan GPS presisi. Titik tidak digeser.",
     "basemapPositron": "Sederhana",
     "basemapDark": "Gelap",
@@ -246,9 +246,9 @@
     "basemapKindRaster": "Raster",
     "basemapKindVector": "Vektor OSM",
     "basemapKindImagery": "Citra",
-    "basemapHint": "Vektor PMTiles milik sendiri (terang dan gelap) bila URL terpasang; jika tidak, kanvas tema. Esri · Sentinel-2.",
+    "basemapHint": "Peta dasar Aceh milik sendiri (terang dan gelap); bila gagal dimuat, latar tetap polos. Satelit: Esri · Sentinel-2.",
     "basemapUnavailable": "Peta dasar belum tersedia. Lapisan lain tetap bisa dipakai.",
-    "basemapVectorOptional": "Peta dasar memakai arsip PMTiles sendiri.",
+    "basemapVectorOptional": "Peta dasar memakai peta Aceh milik sendiri.",
     "sentinelFreshness": "Mosaik tahunan {year}. Adegan L2A terbaru di Aceh: {date} ({cloud}% awan).",
     "geospasial": "Geospasial",
     "overlayLiveStale": "Data tertunda",
@@ -667,53 +667,58 @@
   },
   "sumberData": {
     "title": "Sumber data",
-    "lead": "Daftar dataset, batas wilayah, peta dasar, dan media yang dipakai SIK Aceh. Inventaris disusun dari pipeline Drive → fixture aplikasi.",
+    "lead": "Daftar data, batas wilayah, peta dasar, dan media yang dipakai SIK Aceh. Untuk tiap sumber kami tulis isinya, pemiliknya, kapan diperbarui, dan dipakai di bagian mana.",
     "source": "Sumber",
     "license": "Lisensi",
     "date": "Tanggal / versi",
     "format": "Format",
     "usedFor": "Digunakan untuk",
     "link": "Tautan",
-    "disclaimer": "Dataset operasional internal tidak dipublikasikan ulang sebagai berkas mentah di sini. Lapisan peta yang terbuka tersedia melalui API publik aplikasi. Metodologi penggabungan dijelaskan di halaman Metodologi.",
+    "disclaimer": "Data operasional internal tidak dibagikan ulang sebagai berkas mentah di sini. Cara data digabungkan dijelaskan di halaman Metodologi.",
     "backHome": "Beranda",
-    "seeMetodologi": "Metodologi"
+    "seeMetodologi": "Metodologi",
+    "toc": "Daftar isi",
+    "dari": "Dari",
+    "diperbarui": "Diperbarui",
+    "dipakai": "Dipakai untuk",
+    "bukaSumber": "Buka sumber ({situs})"
   },
   "metodologi": {
     "title": "Metodologi",
-    "lead": "Cara kami menggabungkan angka R3P dengan geometri kab/kota dan desa, tanpa menyalin teks sumber lain — ringkasan dari pipeline inventaris SIK Aceh.",
+    "lead": "Cara kami menggabungkan angka kerusakan rumah dengan batas kabupaten/kota dan desa, serta dari mana angka di beranda dan peta berasal.",
     "backHome": "Beranda",
     "seeSumber": "Sumber data",
     "s1": {
-      "title": "Aggregasi kerusakan R3P",
-      "body": "Nilai choropleth diambil dari Compiled R3P: jumlah rumah rusak ringan, sedang, dan berat (RR+RS+RB) per kab/kota dan per desa. Untuk tingkat kab, baris desa digulung ke 23 kab/kota Aceh; seluruh kab Drive berhasil dipasangkan ke poligon GADM."
+      "title": "Agregasi kerusakan rumah",
+      "body": "Warna sebaran kerusakan di peta berasal dari data rencana rehabilitasi dan rekonstruksi (R3P): jumlah rumah rusak ringan, sedang, dan berat per kabupaten/kota dan per desa. Angka kabupaten adalah jumlah dari desa-desanya; ke-23 kabupaten/kota Aceh berhasil dipasangkan dengan batas wilayahnya."
     },
     "s2": {
       "title": "Normalisasi nama",
-      "body": "Sebelum pencocokan, nama desa dan kecamatan dibersihkan: awalan seperti Gp, Gampong, Desa, Kel, Meunasah, Mns, dan Dusun dihapus; singkatan lokal (MT, GLP, KR) diperluas; ejaan Acehnese diseragamkan (misalnya glumpang/glmpang, lhok→lok, oe→ue, baroh→baro, kuta/kute→kota); angka Romawi dan Arab diseragamkan; teks dalam kurung dibuang. Jika dua baris R3P bentrok pada kunci yang sama, baris dengan kerusakan lebih tinggi yang dipakai."
+      "body": "Sebelum dicocokkan, nama desa dan kecamatan dibersihkan: awalan seperti Gp, Gampong, Desa, Kel, Meunasah, Mns, dan Dusun dihapus; singkatan lokal diperluas; ejaan Aceh diseragamkan (misalnya lhok jadi lok, baroh jadi baro, kuta jadi kota); angka Romawi dan Arab diseragamkan; keterangan dalam kurung dibuang. Bila dua baris data menunjuk desa yang sama, baris dengan kerusakan lebih besar yang dipakai."
     },
     "s3": {
       "title": "Pencocokan geometri desa",
-      "body": "Geometri desa diambil dari Geoportal Aceh (Peta_Administrasi_Desa / ADMINISTRASI_AR_DESA, 6.508 poligon). Atribut kerusakan dan nama resmi berasal dari profil_desa di repositori data-bencana-aceh. Kunci join adalah 10 digit kdepum (titik Kemendagri dihapus) = kode_desa_kelurahan BPS; feature.id ArcGIS tidak dipakai. Kode hanya dicap bila baris profil sudah punya kode itu — tidak ada kode yang diciptakan. Empat baris profil tanpa kode tetap lookup ?id= saja. Poligon resmi tanpa pasangan profil (kdepum kosong atau desa geo-only) tetap leftover tanpa kode."
+      "body": "Batas desa diambil dari Geoportal Aceh (6.508 desa resmi). Angka kerusakan dan nama resmi desa berasal dari profil desa. Keduanya dipasangkan memakai kode desa 10 digit dari Kemendagri dan BPS. Kode desa tidak pernah dikarang: desa yang tidak punya kode di profil tetap tampil tanpa kode."
     },
     "s4": {
-      "title": "Tercile / bucket warna",
-      "body": "Nilai positif dibagi tiga bucket (rendah / sedang / tinggi) memakai ambang tercile. Untuk kab: ambang sekitar 1.362 dan 10.795. Untuk desa: sekitar 106 dan 1.184. Bucket ini mewarnai isian poligon di peta."
+      "title": "Pembagian kelas warna",
+      "body": "Nilai kerusakan dibagi menjadi tiga kelas yang jumlah anggotanya kira-kira sama: rendah, sedang, dan tinggi. Untuk kabupaten, batas kelasnya sekitar 1.362 dan 10.795 rumah. Untuk desa, sekitar 106 dan 1.184 rumah. Kelas inilah yang menentukan warna wilayah di peta."
     },
     "s5": {
       "title": "Batasan & pembaruan",
-      "body": "Sebagian kecil nama desa tetap tidak tertaut (nama ambigu atau tanpa geometri andal). Inventaris Drive diperbarui lewat skrip build lokal; lapisan peta dilayani sebagai GeoJSON API, dengan opsi ubin vektor PMTiles untuk performa. Angka di beranda dan peta mengikuti snapshot fixture yang sedang di-deploy."
+      "body": "Sebagian kecil nama desa belum bisa dipasangkan karena namanya ambigu atau batas wilayahnya belum andal. Data diperbarui oleh tim pengelola, dan angka di beranda serta peta mengikuti salinan data terakhir yang dipasang di situs."
     },
     "s6": {
       "title": "Dashboard DIBI Aceh",
-      "body": "Bagian beranda “Dashboard bencana Aceh” menarik agregat dari dasbor publik DIBI BNPB (https://dibi.bnpb.go.id/superset/dashboard/2/), dataset Dampak kejadian bencana. Setiap kueri menyertakan filter provinsi=Aceh dan is_bencana=true, plus kategori bencana default DIBI. Ini memakai API internal Apache Superset (bukan kanal CKAN resmi Satu Data Bencana); jika layanan DIBI gagal, aplikasi jatuh ke snapshot fixture. Estimasi kerugian rumah mengikuti satuan juta rupiah sebagaimana dilabeli di DIBI."
+      "body": "Bagian “Dashboard bencana Aceh” di beranda mengambil angka dari dasbor publik Data Informasi Bencana Indonesia (DIBI) milik BNPB, khusus Provinsi Aceh dan khusus kejadian bencana. Jalur ini bukan kanal data resmi Satu Data Bencana, jadi bila DIBI tidak menjawab, situs menampilkan salinan terakhir yang tersimpan. Perkiraan kerugian rumah memakai satuan juta rupiah seperti di DIBI."
     },
     "s7": {
       "title": "Peta dasar, performa, dan Sentinel",
-      "body": "Peta memakai MapLibre (GPU). Basemap operasional adalah vektor PMTiles milik sendiri (terang dan gelap) bila NEXT_PUBLIC_BASEMAP_PMTILES_URL terpasang. Jika URL kosong atau ubin gagal, kanvas tetap warna tema dan muncul pemberitahuan singkat; lapisan lain tetap hidup. Tidak ada ubin OSM publik dan tidak ada Carto. Satelit HD memakai Esri World Imagery. Opsi Sentinel-2 adalah mosaik tahunan Cloudless EOX (Copernicus, 10 m) — cocok sebagai latar, bukan citra “hari ini”, karena Aceh hampir selalu berawan. Adegan Sentinel-2 L2A terbaru di-query lewat STAC (Element84) sebagai denyut arsip, bukan sebagai basemap. Titik lokasi dirender sebagai GeoJSON terkluster di GPU, bukan marker HTML, agar ribuan fasilitas tetap ringan. Overlay wilayah tetap PMTiles. Rincian arsitektur: docs/basemap.md."
+      "body": "Peta dasar bawaan adalah peta Aceh milik sendiri dalam gaya terang dan gelap, dibangun dari data OpenStreetMap. Bila peta dasar gagal dimuat, latar tetap polos dan muncul pemberitahuan singkat; lapisan lain tetap bekerja. Citra satelit resolusi tinggi memakai Esri World Imagery. Pilihan Sentinel-2 adalah gabungan citra tahunan bebas awan dari Copernicus, cocok sebagai latar tetapi bukan citra hari ini, karena langit Aceh hampir selalu berawan. Ribuan titik fasilitas digambar berkelompok agar peta tetap ringan."
     },
     "s8": {
       "title": "Peringatan dini beranda",
-      "body": "Strip Hazard di beranda diganti bagian Peringatan Dini: tiga kartu (cuaca, MAGMA, Sipongi) yang gagal secara independen. Cuaca merangkum /api/weather yang sudah ada (BMKG / Open-Meteo + snapshot) — hanya kondisi yang perlu perhatian (hujan lebat/ekstrem, angin kencang, petir); IRBI cuaca ekstrem tidak dipakai sebagai peringatan palsu. MAGMA mem-parse umpan publik beranda magma.esdm.go.id (daftar markersGempa), lalu magma.vsi.esdm.go.id bila perlu, kemudian memfilter Aceh (bbox ~95–98,3BT / 2–6,15LU atau teks wilayah). Jika MAGMA langsung gagal (HTTP error, WAF, timeout, atau HTML tak terbaca), kartu gempa kosong dan berlabel tertunda — snapshot fixture terakhir tidak ditampilkan sebagai kejadian terkini. Sipongi memakai GeoJSON publik peta opsroom (indoHotspot), provinsi Aceh, kepercayaan medium/tinggi saja; jika unduhan Sipongi gagal, kartu itu tetap menampilkan snapshot fixture terakhir plus label “data tertunda”. Angka gempa/hotspot tidak pernah diciptakan. Jalur hazard lama dan alias peta ?hazard= tetap ada, bukan umpan operasional hidup."
+      "body": "Bagian Peringatan Dini di beranda berisi kartu cuaca, gempa (MAGMA), dan titik panas (SiPongi). Tiap kartu berdiri sendiri, jadi satu sumber gagal tidak menjatuhkan yang lain. Kartu cuaca hanya menampilkan kondisi yang perlu diwaspadai: hujan lebat atau ekstrem, angin kencang, dan petir. Kartu gempa hanya memuat kejadian di sekitar Aceh; bila MAGMA tidak terjangkau, kartu kosong dan berlabel tertunda, bukan menampilkan data lama sebagai kejadian terkini. Kartu titik panas memuat titik di Aceh dengan tingkat kepercayaan sedang dan tinggi; bila SiPongi gagal, kartu menampilkan salinan terakhir dengan label “data tertunda”. Angka gempa dan titik panas tidak pernah dikarang."
     }
   },
   "prrpkaChart": {
@@ -728,7 +733,7 @@
     "play": "Putar",
     "autoplay": "Putar otomatis",
     "slidesAria": "Slide visualisasi PRRPKA / Rencana Induk",
-    "sourceNote": "Sumber: Kepgub Aceh No. 300.2/666/2026 · fixture PRRPKA 2026–2028",
+    "sourceNote": "Sumber: Kepgub Aceh No. 300.2/666/2026 · rencana induk PRRPKA 2026–2028",
     "downloadDoc": "Unduh dokumen asli (Kepgub Renduk PRRPKA)",
     "unit": {
       "rumah": "unit",
@@ -794,7 +799,7 @@
     "seeMap": "Lihat di peta",
     "loading": "Memuat IRBI…",
     "error": "Gagal memuat data IRBI.",
-    "sourceNote": "BNPB IRBI 2025 · fixture SIK Aceh",
+    "sourceNote": "Sumber: BNPB, IRBI 2025",
     "hazard_banjir": "Banjir",
     "hazard_gempabumi": "Gempa",
     "hazard_tsunami": "Tsunami",
@@ -835,7 +840,7 @@
   },
   "dataBencana": {
     "title": "Tabel Kejadian",
-    "lead": "Daftar kejadian bencana Aceh dari fixture BPBA/BNPB — filter, cari, lihat detail, dan unduh.",
+    "lead": "Daftar kejadian bencana di Aceh yang dihimpun dari BPBA dan BNPB. Saring, cari, lihat rinciannya, dan unduh.",
     "backHome": "Beranda",
     "seeMap": "Peta",
     "analisis": {
@@ -980,7 +985,7 @@
     "unitKejadian": "kejadian",
     "unitRumah": "rumah",
     "unitKorban": "orang",
-    "mapCaption": "Batas kabupaten dari fixtures situs. Nama yang tidak cocok hanya tampil di batang.",
+    "mapCaption": "Batas kabupaten/kota dari peta SIK Aceh. Nama yang tidak cocok hanya tampil di grafik batang.",
     "selectJenis": "Filter jenis {jenis}",
     "selectKab": "Filter kabupaten {kabupaten}",
     "ancaman": "Jenis ancaman (IRBI/KRB)",
@@ -1097,7 +1102,7 @@
   "anggaranBencana": {
     "title": "Anggaran Bencana",
     "lead": "Ringkasan dan penelusuran anggaran penanganan bencana dalam Penjabaran APBA. Angka dimuat untuk staf yang sudah masuk.",
-    "source": "Sumber: PERGUB Penjabaran APBA Nomor 4 Tahun 2026 · fixture SIK Aceh",
+    "source": "Sumber: Peraturan Gubernur Penjabaran APBA Nomor 4 Tahun 2026",
     "backHome": "Beranda",
     "seeData": "Data bencana",
     "seeSumber": "Sumber data",
@@ -1264,7 +1269,7 @@
     "opsStatusAria": "Saring status",
     "console": "Konsol staf",
     "loginTitle": "Masuk staf",
-    "loginLead": "Gunakan akun Supabase Auth yang sudah didaftarkan sebagai admin.",
+    "loginLead": "Masuk dengan akun staf yang sudah didaftarkan oleh admin.",
     "email": "Email",
     "password": "Kata sandi",
     "signIn": "Masuk",
@@ -1279,7 +1284,7 @@
     "passwordConfirm": "Ulangi kata sandi",
     "passwordTooShort": "Kata sandi minimal 8 karakter.",
     "passwordMismatch": "Kata sandi tidak sama.",
-    "notConfigured": "Supabase belum dikonfigurasi.",
+    "notConfigured": "Layanan masuk staf belum disiapkan di server ini.",
     "deniedTitle": "Akses ditolak",
     "deniedLead": "Akun ini masuk, tetapi belum memiliki profil staf. Minta super_admin menambahkan baris di admin_profiles.",
     "deniedShort": "Tidak ada akses",
