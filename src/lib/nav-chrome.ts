@@ -5,6 +5,10 @@ export const NAV_ACCENT_HOVER =
 
 export const NAV_ACCENT_MARKED = "bg-[var(--accent-dim)] font-medium text-[var(--accent)]";
 
+/** Tombol Lapor di header dan menu ponsel: oranye bakar, teks putih 7,2:1 (audit desain D4). */
+export const NAV_LAPOR_FILL =
+  "bg-[var(--aksi)] font-semibold text-[var(--aksi-fg)] shadow-sm transition hover:bg-[var(--aksi-hover)] active:bg-[var(--aksi-pressed)]";
+
 export const NAV_UTILITY_HOVER =
   "hover:border-[var(--accent)] hover:bg-[var(--accent-dim)] hover:text-[var(--accent)] focus-visible:border-[var(--accent)] focus-visible:bg-[var(--accent-dim)] focus-visible:text-[var(--accent)] active:text-[var(--accent-pressed)]";
 

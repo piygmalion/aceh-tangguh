@@ -16,7 +16,8 @@ type MeResponse = {
   profile: AdminProfile | null;
 };
 
-export function AuthMenu() {
+/** `labelSelalu`: teks Masuk tetap terlihat di layar sempit (dipakai di menu ponsel). */
+export function AuthMenu({ labelSelalu = false }: { labelSelalu?: boolean } = {}) {
   const t = useTranslations("nav");
   const ta = useTranslations("admin");
   const router = useRouter();
@@ -92,7 +93,7 @@ export function AuthMenu() {
         aria-label={t("login")}
       >
         <LogIn size={16} strokeWidth={2.2} />
-        <span className="hidden sm:inline">{t("login")}</span>
+        <span className={labelSelalu ? "inline" : "hidden sm:inline"}>{t("login")}</span>
       </Link>
     );
   }
