@@ -54,7 +54,9 @@ describe("FE-71 visual-4", () => {
   it("aligns the mobile Laporkan control with the other drawer links", () => {
     const nav = read("src/components/SiteNav.tsx");
     const mobile = nav.slice(nav.indexOf('data-nav-ia="mobile"'));
-    assert.match(mobile, /shape="row"/);
+    // Audit desain D4: menu ponsel memakai dua tautan Lapor di atas (nav-ponsel-lapor.test.ts), bukan dropdown.
+    assert.match(mobile, /laporItems\.map/);
+    assert.doesNotMatch(mobile, /<ReportLaporDropdown/);
     assert.doesNotMatch(mobile, /px-1 py-2/);
     const desktop = nav.slice(0, nav.indexOf('data-nav-ia="mobile"'));
     assert.match(desktop, /<ReportLaporDropdown active=\{laporActive\} surface="brand" \/>/);
