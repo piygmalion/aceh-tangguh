@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { selCsv } from "@/lib/csv";
 import { useQuery } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Download, MapPin, Search } from "lucide-react";
 import { AnalisisTeaser } from "@/components/analisis/AnalisisTeaser";
 import { AdminPager } from "@/components/admin/AdminListChrome";
@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { StatusChip } from "@/components/ui/StatusChip";
 import { Link } from "@/i18n/routing";
+import { formatHariTanggal } from "@/lib/format-hari-tanggal";
 import { fetchPublicApi } from "@/lib/preview/public-api";
 import { qk } from "@/lib/qk";
 import { formatStatusLabel, normalizeStatus } from "@/lib/status-vocab";
@@ -63,6 +64,11 @@ function truncate(text: string | undefined, max = 120): string {
 function formatNumber(n: number | null | undefined): string {
   if (n == null || Number.isNaN(n)) return "—";
   return n.toLocaleString("id-ID");
+}
+
+/** Angka dampak yang layak ditampilkan di kartu ponsel: ada dan lebih dari nol. */
+function adaAngka(n: number | null | undefined): n is number {
+  return typeof n === "number" && Number.isFinite(n) && n > 0;
 }
 
 function hasCoords(row: KejadianRow): boolean {
@@ -164,6 +170,7 @@ const selectClassName =
 export function KejadianTable() {
   const t = useTranslations("dataBencana");
   const tStatus = useTranslations("statusVocab");
+  const locale = useLocale() === "en" ? "en" : "id";
   const { state: applied, replace, reset } = useListUrlState(
     parseKejadianListSearchParams,
     kejadianListStateToParams,
@@ -474,7 +481,89 @@ export function KejadianTable() {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="md:hidden" data-kejadian-kartu-ponsel>
+          {isLoading && !data ? (
+            <p className="px-4 py-10 text-center text-sm text-[var(--text-dim)]">
+              {t("loading")}
+            </p>
+          ) : isError ? (
+            <p className="px-4 py-10 text-center text-sm text-[var(--danger)]">
+              {t("error")}
+            </p>
+          ) : !data?.items.length ? (
+            <p className="px-4 py-10 text-center text-sm text-[var(--text-dim)]">
+              {t("empty")}
+            </p>
+          ) : (
+            <ul aria-label={t("title")} className="flex flex-col">
+              {data.items.map((row, idx) => {
+                const judulId = `kejadian-kartu-${idx}-judul`;
+                const waktuId = `kejadian-kartu-${idx}-waktu`;
+                const adaMeninggal = adaAngka(row.jumlah_korban?.meninggal);
+                const adaPengungsi = adaAngka(row.pengungsi);
+                return (
+                  <li
+                    key={row.id}
+                    className="border-b border-[color:color-mix(in_srgb,var(--glass-border)_70%,transparent)] px-4 py-4"
+                  >
+                    <article aria-labelledby={judulId} className="flex flex-col gap-2 text-sm">
+                      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+                        <h3 id={judulId} className="min-w-0 max-w-full truncate text-base font-semibold">
+                          {row.jenis_bencana}
+                        </h3>
+                        <StatusChip
+                          raw={row.penanganan?.status_proses}
+                          layer="disasterEvents"
+                          className={cn("shrink-0 whitespace-nowrap px-2 py-0.5", TYPE_FLOOR_CLASS)}
+                        />
+                      </div>
+                      <p id={waktuId}>
+                        {formatHariTanggal(row.hari_tanggal, locale)}
+                        {row.jam && row.jam !== "-" ? (
+                          <span className="text-[var(--text-dim)]">{` · ${row.jam}`}</span>
+                        ) : null}
+                      </p>
+                      <p className="line-clamp-2 text-[var(--text-dim)]">
+                        {row.lokasi?.teks_lengkap || "—"}
+                      </p>
+                      {adaMeninggal || adaPengungsi ? (
+                        <dl className="flex flex-wrap gap-x-4 gap-y-1">
+                          {adaMeninggal ? (
+                            <div className="flex gap-1.5">
+                              <dt className="text-[var(--text-dim)]">{t("detail.meninggal")}</dt>
+                              <dd className="font-semibold tabular-nums">
+                                {formatNumber(row.jumlah_korban?.meninggal)}
+                              </dd>
+                            </div>
+                          ) : null}
+                          {adaPengungsi ? (
+                            <div className="flex gap-1.5">
+                              <dt className="text-[var(--text-dim)]">{t("detail.pengungsi")}</dt>
+                              <dd className="font-semibold tabular-nums">
+                                {formatNumber(row.pengungsi)}
+                              </dd>
+                            </div>
+                          ) : null}
+                        </dl>
+                      ) : null}
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="mt-1 min-h-11 w-full"
+                        aria-describedby={`${judulId} ${waktuId}`}
+                        onClick={() => setDetail(row)}
+                      >
+                        {t("cols.detail")}
+                      </Button>
+                    </article>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+
+        <div className="hidden overflow-x-auto md:block" data-kejadian-tabel-desktop>
           <table className="min-w-[960px] w-full border-collapse text-left text-sm">
             <thead>
               <tr className={cn("border-b border-[var(--glass-border)] bg-[color:color-mix(in_srgb,var(--bg-muted)_40%,transparent)] text-[var(--text-dim)]", TYPE_KICKER_CLASS)}>
@@ -531,7 +620,7 @@ export function KejadianTable() {
                         </div>
                       </td>
                       <td className="px-3 py-3 whitespace-nowrap">
-                        <div>{row.hari_tanggal}</div>
+                        <div>{formatHariTanggal(row.hari_tanggal, locale)}</div>
                         {row.jam && row.jam !== "-" ? (
                           <div className="text-xs text-[var(--text-dim)]">{row.jam}</div>
                         ) : null}
@@ -629,7 +718,7 @@ export function KejadianTable() {
 
               <dt className="font-medium text-[var(--text-dim)]">{t("detail.waktu")}</dt>
               <dd>
-                {detail.hari_tanggal}
+                {formatHariTanggal(detail.hari_tanggal, locale)}
                 {detail.jam && detail.jam !== "-" ? ` · ${detail.jam}` : ""}
               </dd>
 
