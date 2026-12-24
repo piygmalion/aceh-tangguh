@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { harapkanFixture } from "./lingkungan";
 
-const BANNER_FIXTURE = /Mode offline — menampilkan snapshot fixture/;
+const BANNER_FIXTURE = /Mode luring: menampilkan salinan data terakhir/;
 
 test.describe("Alur 4: peta publik", () => {
   test("basemap dan lapisan overlay termuat", async ({ page }) => {

@@ -133,14 +133,14 @@ describe("FE-62 beranda mengikuti urutan SIAGA", () => {
     const enMap = JSON.parse(read("messages/en.json")) as { map: Record<string, string> };
     assert.equal(
       idMap.map.basemapHint,
-      "Vektor PMTiles milik sendiri (terang dan gelap) bila URL terpasang; jika tidak, kanvas tema. Esri · Sentinel-2.",
+      "Peta dasar Aceh milik sendiri (terang dan gelap); bila gagal dimuat, latar tetap polos. Satelit: Esri · Sentinel-2.",
     );
     assert.equal(
       enMap.map.basemapHint,
-      "Owned PMTiles vector (light and dark) when a URL is set; otherwise the theme canvas. Esri · Sentinel-2.",
+      "Our own Aceh basemap (light and dark); if it fails to load, the background stays plain. Satellite: Esri · Sentinel-2.",
     );
-    assert.match(idMap.map.basemapVectorOptional, /PMTiles sendiri/);
-    assert.match(enMap.map.basemapVectorOptional, /own PMTiles/);
+    assert.match(idMap.map.basemapVectorOptional, /peta Aceh milik sendiri/);
+    assert.match(enMap.map.basemapVectorOptional, /our own Aceh map/);
     assert.equal(idMap.map.basemapKindRaster, "Raster");
     assert.equal(enMap.map.basemapKindRaster, "Raster");
     const stat = read("src/components/beranda/primitives.tsx");
