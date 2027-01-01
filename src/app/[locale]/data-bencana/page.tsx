@@ -1,9 +1,17 @@
+import type { Metadata } from "next";
+import { judulHalaman } from "@/i18n/judul-halaman";
+import { RemahRoti } from "@/components/RemahRoti";
 import { Suspense } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
 import { KejadianTable } from "@/components/kejadian/KejadianTable";
-import { Link } from "@/i18n/routing";
+
+export async function generateMetadata(props: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  return judulHalaman(props, "dataBencana");
+}
 
 export default async function DataBencanaPage(
   props: {
@@ -12,6 +20,7 @@ export default async function DataBencanaPage(
 ) {
   const params = await props.params;
   setRequestLocale(params.locale);
+  const nav = await getTranslations("nav");
   const t = await getTranslations("dataBencana");
   const tn = await getTranslations("nav");
 
@@ -19,19 +28,7 @@ export default async function DataBencanaPage(
     <>
       <SiteNav />
       <main id="konten" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-16 pt-28">
-        <p className="text-sm text-[var(--text-dim)]">
-          <Link href="/" className="hover:text-[var(--primary)]">
-            {t("backHome")}
-          </Link>
-          {" · "}
-          <Link href="/peta" className="hover:text-[var(--primary)]">
-            {t("seeMap")}
-          </Link>
-          {" · "}
-          <Link href="/analisis-data" className="hover:text-[var(--primary)]">
-            {tn("analisisData")}
-          </Link>
-        </p>
+        <RemahRoti items={[{ label: nav("home"), href: "/" }, { label: nav("data") }]} current={nav("dataBencana")} />
         <h1 className="mt-4 text-3xl font-semibold tracking-tight md:text-4xl">
           {t("title")}
         </h1>
