@@ -85,6 +85,11 @@ export function SiteFooter() {
                 {tn("metodologi")}
               </Link>
             </li>
+            <li>
+              <Link className="transition hover:underline" href="/aksesibilitas">
+                {tn("aksesibilitas")}
+              </Link>
+            </li>
           </ul>
         </nav>
         <nav aria-label={t("sumberData")} data-footer-sumber>

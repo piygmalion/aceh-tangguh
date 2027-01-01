@@ -39,6 +39,10 @@ export const routing = defineRouting({
       id: "/metodologi",
       en: "/methodology",
     },
+    "/aksesibilitas": {
+      id: "/aksesibilitas",
+      en: "/accessibility",
+    },
     "/admin": "/admin",
     "/admin/operasi": "/admin/operasi",
     "/admin/login": "/admin/login",
