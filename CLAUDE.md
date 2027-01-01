@@ -35,6 +35,7 @@ Fakta berikut sudah memakan waktu di sesi sebelumnya. Periksa ulang bila tampak 
 - **Lapisan bahaya InaRISK di peta masih placeholder grid.** Jangan menyebutnya data resmi di salinan atau laporan.
 - **Warna chrome situs sekarang hijau lumut `--accent` `#2b2e1d` dan oranye bakar `--aksi` `#993808`** (PR #219). `--merah-peudeung` masih ada untuk status awas. Sumber kebenaran adalah `src/app/globals.css`, bukan ringkasan visual di `AGENTS.md`.
 - **Batas peringatan lint** ada di skrip `lint` (`--max-warnings`). Jumlah peringatan tidak boleh naik.
+- **`npx next dev` menulis ulang `AGENTS.md` dan `next-env.d.ts`** (fitur `agentRules` Next 16.5). Kembalikan keduanya dengan `git checkout` sebelum commit.
 - **Aksesibilitas:** tautan lompat ke `#konten`, dialog lewat Radix, carousel punya tombol jeda. Pelanggaran axe `serious`/`critical` menggagalkan e2e.
 
 ## Aturan per area
