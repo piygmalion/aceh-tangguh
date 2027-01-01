@@ -240,7 +240,9 @@ describe("FE-72 map chrome at 390", () => {
     assert.match(lapor, /shape = "pill"/);
     const nav = read("src/components/SiteNav.tsx");
     const mobile = nav.slice(nav.indexOf('data-nav-ia="mobile"'));
-    assert.match(mobile, /shape="row"/);
+    // Audit desain D4: menu ponsel memakai dua tautan Lapor di atas (nav-ponsel-lapor.test.ts), bukan dropdown.
+    assert.match(mobile, /laporItems\.map/);
+    assert.doesNotMatch(mobile, /<ReportLaporDropdown/);
     const desktop = nav.slice(0, nav.indexOf('data-nav-ia="mobile"'));
     assert.doesNotMatch(desktop, /shape="row"/);
   });

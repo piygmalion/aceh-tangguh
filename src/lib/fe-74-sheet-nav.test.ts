@@ -107,7 +107,9 @@ describe("FE-74 sheet wheel, credit, and Laporkan accordion", () => {
     assert.match(lapor, /absolute right-0 top-full/);
     const nav = read("src/components/SiteNav.tsx");
     const mobile = nav.slice(nav.indexOf('data-nav-ia="mobile"'));
-    assert.match(mobile, /shape="row"/);
+    // Audit desain D4: menu ponsel memakai dua tautan Lapor di atas (nav-ponsel-lapor.test.ts), bukan dropdown.
+    assert.match(mobile, /laporItems\.map/);
+    assert.doesNotMatch(mobile, /<ReportLaporDropdown/);
     const desktop = nav.slice(0, nav.indexOf('data-nav-ia="mobile"'));
     assert.doesNotMatch(desktop, /shape="row"/);
   });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Menu, X } from "lucide-react";
+import { ChevronDown, Megaphone, Menu, Phone, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/routing";
 import { LocaleSwitch } from "@/components/LocaleSwitch";
@@ -9,7 +9,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { AuthMenu } from "@/components/admin/AuthMenu";
 import { ReportLaporDropdown } from "@/components/laporan/ReportLaporDropdown";
 import { EmergencyStrip } from "@/components/EmergencyStrip";
-import { NAV_ACCENT_HOVER, NAV_UTILITY_HOVER, navInteractiveClass } from "@/lib/nav-chrome";
+import { NAV_ACCENT_HOVER, NAV_LAPOR_FILL, NAV_UTILITY_HOVER, navInteractiveClass } from "@/lib/nav-chrome";
 import { TYPE_KICKER_CLASS } from "@/lib/type-floor";
 import { cn } from "@/lib/utils";
 
@@ -103,6 +103,10 @@ export function SiteNav() {
   ];
 
   const laporActive = pathname === "/lapor" || pathname.startsWith("/lapor/");
+  const laporItems = [
+    { href: "/lapor/kejadian" as const, label: t("laporKejadian") },
+    { href: "/lapor/penanganan" as const, label: t("laporPenanganan") },
+  ];
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -218,7 +222,16 @@ export function SiteNav() {
               <LocaleSwitch />
               <ThemeToggle />
             </div>
-            <AuthMenu />
+            <div className="hidden lg:block">
+              <AuthMenu />
+            </div>
+            <Link
+              href="/lapor"
+              className={cn(NAV_LAPOR_FILL, "inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-sm lg:hidden")}
+            >
+              <Megaphone size={16} aria-hidden />
+              {t("laporShort")}
+            </Link>
             <button
               ref={menuButtonRef}
               type="button"
@@ -264,6 +277,21 @@ export function SiteNav() {
               </button>
             </div>
             <nav className="flex flex-col gap-1" aria-label="Mobile" data-nav-ia="mobile">
+              <div className={cn("px-3 text-[var(--primary-fg)]", TYPE_KICKER_CLASS)}>{t("lapor")}</div>
+              <div className="mb-2 grid gap-2">
+                {laporItems.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={closeFromLink}
+                    aria-current={isActive(item.href) ? "page" : undefined}
+                    className={cn(NAV_LAPOR_FILL, "inline-flex h-12 w-full items-center gap-2 rounded-xl px-4 text-base")}
+                  >
+                    <Megaphone size={18} aria-hidden />
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
               <Link
                 href={peta.href}
                 onClick={closeFromLink}
@@ -297,10 +325,26 @@ export function SiteNav() {
                   {item.label}
                 </Link>
               ))}
-              <div className="py-2">
-                <ReportLaporDropdown active={laporActive} surface="brand" shape="row" />
-              </div>
             </nav>
+            <div className="mt-3 border-t border-white/30 pt-3">
+              <AuthMenu labelSelalu />
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-white/30 pt-3" aria-label={t("emergencyAria")} role="group">
+              <a
+                href="tel:112"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/40 px-3 text-sm font-semibold text-[var(--primary-fg)]"
+              >
+                <Phone size={16} aria-hidden />
+                112 · {t("emergency112Short")}
+              </a>
+              <a
+                href="tel:117"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/40 px-3 text-sm font-semibold text-[var(--primary-fg)]"
+              >
+                <Phone size={16} aria-hidden />
+                117 · {t("emergency117Short")}
+              </a>
+            </div>
             <div className="mt-3 flex items-center justify-between gap-3 border-t border-white/30 pt-3 sm:hidden">
               <LocaleSwitch />
               <ThemeToggle />
